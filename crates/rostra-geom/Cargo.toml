@@ -11,7 +11,9 @@ description = "Parametric 3D geometry, watertight checks, stylized humanoid rig,
 
 [dependencies]
 glam.workspace = true
+gltf = { version = "1.4", features = ["extensions", "extras"] }
 manifold-rust = "0.19"
+parry3d = "0.31"
 rostra-ir = { path = "../rostra-ir" }
 serde.workspace = true
 serde_json.workspace = true

@@ -28,7 +28,7 @@ fn ensure_watertight(mesh: &TriMesh) -> Result<(), GeomError> {
     Ok(())
 }
 
-fn write_bytes(out: &Path, bytes: &[u8]) -> Result<(), GeomError> {
+pub(crate) fn write_bytes(out: &Path, bytes: &[u8]) -> Result<(), GeomError> {
     if let Some(parent) = out.parent()
         && !parent.as_os_str().is_empty()
     {
@@ -43,10 +43,42 @@ fn write_bytes(out: &Path, bytes: &[u8]) -> Result<(), GeomError> {
     })
 }
 
-fn pad_to_4(buf: &mut Vec<u8>, byte: u8) {
+pub(crate) fn pad_to_4(buf: &mut Vec<u8>, byte: u8) {
     while !buf.len().is_multiple_of(4) {
         buf.push(byte);
     }
+}
+
+/// Frame a glTF JSON document and binary payload into a 4-byte-aligned GLB v2 byte buffer.
+pub(crate) fn pack_glb_bytes(
+    gltf: &serde_json::Value,
+    bin_raw: &[u8],
+) -> Result<Vec<u8>, GeomError> {
+    let mut json_bytes =
+        serde_json::to_vec(gltf).map_err(|e| GeomError::Serialization(e.to_string()))?;
+    pad_to_4(&mut json_bytes, 0x20);
+    let mut bin = bin_raw.to_vec();
+    pad_to_4(&mut bin, 0x00);
+
+    let total_len = 12 + 8 + json_bytes.len() + 8 + bin.len();
+    let total_u32 = u32::try_from(total_len)
+        .map_err(|_| GeomError::Serialization("glb output exceeds 4 GiB".to_owned()))?;
+    let json_len_u32 = u32::try_from(json_bytes.len())
+        .map_err(|_| GeomError::Serialization("glb json chunk exceeds 4 GiB".to_owned()))?;
+    let bin_len_u32 = u32::try_from(bin.len())
+        .map_err(|_| GeomError::Serialization("glb bin chunk exceeds 4 GiB".to_owned()))?;
+
+    let mut bytes = Vec::with_capacity(total_len);
+    bytes.extend_from_slice(&GLB_MAGIC.to_le_bytes());
+    bytes.extend_from_slice(&GLB_VERSION.to_le_bytes());
+    bytes.extend_from_slice(&total_u32.to_le_bytes());
+    bytes.extend_from_slice(&json_len_u32.to_le_bytes());
+    bytes.extend_from_slice(&CHUNK_JSON.to_le_bytes());
+    bytes.extend_from_slice(&json_bytes);
+    bytes.extend_from_slice(&bin_len_u32.to_le_bytes());
+    bytes.extend_from_slice(&CHUNK_BIN.to_le_bytes());
+    bytes.extend_from_slice(&bin);
+    Ok(bytes)
 }
 
 /// Export a watertight mesh as a glTF 2.0 binary (`.glb`) without creating `out` on error.
@@ -149,28 +181,7 @@ pub fn export_glb(mesh: &TriMesh, out: &Path) -> Result<(), GeomError> {
         ]
     });
 
-    let mut json_bytes =
-        serde_json::to_vec(&gltf).map_err(|e| GeomError::Serialization(e.to_string()))?;
-    pad_to_4(&mut json_bytes, 0x20);
-
-    let total_len = 12 + 8 + json_bytes.len() + 8 + bin.len();
-    let total_u32 = u32::try_from(total_len)
-        .map_err(|_| GeomError::Serialization("glb output exceeds 4 GiB".to_owned()))?;
-    let json_len_u32 = u32::try_from(json_bytes.len())
-        .map_err(|_| GeomError::Serialization("glb json chunk exceeds 4 GiB".to_owned()))?;
-    let bin_len_u32 = u32::try_from(bin.len())
-        .map_err(|_| GeomError::Serialization("glb bin chunk exceeds 4 GiB".to_owned()))?;
-
-    let mut bytes = Vec::with_capacity(total_len);
-    bytes.extend_from_slice(&GLB_MAGIC.to_le_bytes());
-    bytes.extend_from_slice(&GLB_VERSION.to_le_bytes());
-    bytes.extend_from_slice(&total_u32.to_le_bytes());
-    bytes.extend_from_slice(&json_len_u32.to_le_bytes());
-    bytes.extend_from_slice(&CHUNK_JSON.to_le_bytes());
-    bytes.extend_from_slice(&json_bytes);
-    bytes.extend_from_slice(&bin_len_u32.to_le_bytes());
-    bytes.extend_from_slice(&CHUNK_BIN.to_le_bytes());
-    bytes.extend_from_slice(&bin);
+    let bytes = pack_glb_bytes(&gltf, &bin)?;
     write_bytes(out, &bytes)
 }
 

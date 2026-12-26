@@ -137,6 +137,10 @@ pub enum GeomError {
     CsgFailed { op_node_id: String, reason: String },
     #[error("invalid semantic selector '{selector}'")]
     InvalidSelector { selector: String },
+    #[error("invalid asset '{id}': {reason}")]
+    InvalidAsset { id: String, reason: String },
+    #[error("failed to load glTF/VRM from '{path}': {message}")]
+    GltfLoad { path: String, message: String },
     #[error("empty mesh cannot be exported")]
     EmptyMesh,
     #[error("mesh index out of bounds at triangle {triangle}: index {index} >= {vertex_count}")]
