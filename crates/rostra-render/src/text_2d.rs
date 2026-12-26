@@ -5,7 +5,9 @@ use std::path::{Path, PathBuf};
 
 use cosmic_text::{Attrs, Buffer, Color, Family, FontSystem, Metrics, Shaping, SwashCache};
 use fontdb::Database;
-use rostra_geom::{EMBEDDED_LATIN_FONT_BYTES, FontRegistry, ResolvedFontReport};
+use rostra_geom::{
+    EMBEDDED_LATIN_FONT_BYTES, FontRegistry, ResolvedFontReport, safe_font_files_in_dir,
+};
 use rostra_ir::TypographyAsset;
 
 use crate::device::RenderContext;
@@ -44,7 +46,11 @@ fn build_font_system_for_report(
         db.load_font_data(bytes);
     }
     for dir in font_dirs {
-        db.load_fonts_dir(dir);
+        for path in safe_font_files_in_dir(dir) {
+            if let Ok(bytes) = fs::read(path) {
+                db.load_font_data(bytes);
+            }
+        }
     }
     db.load_font_data(EMBEDDED_LATIN_FONT_BYTES.to_vec());
     if report.fell_back_to_os {

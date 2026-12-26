@@ -18,6 +18,7 @@ mod puppet_2d_svg;
 pub mod selectors;
 mod vrm_decode;
 pub mod vrm_gltf;
+mod vrm_uri;
 
 pub use actions::{blend_poses, sample_action_clips, sample_action_primitive};
 pub use csg::build_parametric_3d;
@@ -25,7 +26,7 @@ pub use export::{export_glb, export_obj, export_stl_binary};
 pub use export_scene::{ResolvedAssetBank, export_scene_glb};
 pub use fonts::{
     EMBEDDED_LATIN_FONT_BYTES, EMBEDDED_LATIN_FONT_FAMILY, ENV_FONT_ERROR_CODE, FontRegistry,
-    ResolvedFontReport,
+    ResolvedFontReport, safe_font_files_in_dir,
 };
 pub use humanoid::{
     Bone, BoneColliderProxy, BonePoseMap, HUMANOID_BONES, HUMANOID_EXPRESSIONS, RiggedCharacter,
@@ -38,4 +39,4 @@ pub use puppet_2d::{
     PuppetFill, PuppetPart, PuppetPath, PuppetStroke, load_puppet_2d,
 };
 pub use selectors::{SelectorTolerance, SemanticSelector, select_semantic_faces};
-pub use vrm_gltf::load_gltf_or_vrm;
+pub use vrm_gltf::{load_gltf_or_vrm, load_gltf_or_vrm_with_resolver};

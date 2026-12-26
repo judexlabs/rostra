@@ -329,25 +329,40 @@ impl FontRegistry {
     }
 }
 
-fn load_dir_fonts(dir: &Path, db: &mut Database, faces: &mut HashMap<ID, FaceMeta>) {
-    let Ok(entries) = fs::read_dir(dir) else {
-        return;
+/// Return sorted font files inside `dir`, skipping symlinks whose canonical target escapes `dir`.
+pub fn safe_font_files_in_dir(dir: &Path) -> Vec<PathBuf> {
+    let (Ok(canon_dir), Ok(entries)) = (fs::canonicalize(dir), fs::read_dir(dir)) else {
+        return Vec::new();
     };
     let mut paths: Vec<PathBuf> = entries
         .filter_map(Result::ok)
-        .map(|e| e.path())
-        .filter(|p| {
-            p.is_file()
-                && p.extension().and_then(|e| e.to_str()).is_some_and(|ext| {
+        .filter_map(|e| {
+            let p = e.path();
+            let meta = fs::symlink_metadata(&p).ok()?;
+            let resolved = if meta.file_type().is_symlink() {
+                let target = fs::canonicalize(&p).ok()?;
+                target.starts_with(&canon_dir).then_some(target)?
+            } else {
+                p
+            };
+            let ok_ext = resolved
+                .extension()
+                .and_then(|s| s.to_str())
+                .is_some_and(|ext| {
                     matches!(
                         ext.to_ascii_lowercase().as_str(),
                         "ttf" | "otf" | "ttc" | "otc"
                     )
-                })
+                });
+            (resolved.is_file() && ok_ext).then_some(resolved)
         })
         .collect();
     paths.sort();
-    for path in paths {
+    paths
+}
+
+fn load_dir_fonts(dir: &Path, db: &mut Database, faces: &mut HashMap<ID, FaceMeta>) {
+    for path in safe_font_files_in_dir(dir) {
         let Ok(raw) = fs::read(&path) else { continue };
         let hash = blake3::hash(&raw).to_hex().to_string();
         let bytes: Arc<[u8]> = Arc::from(raw.as_slice());

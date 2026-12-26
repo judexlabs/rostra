@@ -91,7 +91,9 @@ pub(crate) fn inspect_workspace(
     out_dir: &Path,
     strict_gpu: bool,
 ) -> Result<EnrichedInspectReport, CliError> {
-    fs::create_dir_all(out_dir).map_err(|e| CliError::io(out_dir.display().to_string(), e))?;
+    let out_dir = crate::assets::refuse_symlink_output(&ws.sandbox, out_dir)?;
+    fs::create_dir_all(&out_dir).map_err(|e| CliError::io(out_dir.display().to_string(), e))?;
+    let out_dir = out_dir.as_path();
 
     let mut ctx = RenderContext::new_headless(strict_gpu)?;
     let gpu_assets = GpuAssetBank::from_resolved(&ws.bank);
@@ -131,7 +133,10 @@ pub(crate) fn inspect_workspace(
         let cam_fb = bundle.fb;
 
         let mut views = BTreeMap::new();
-        let cam_path = out_dir.join(format!("frame_{frame_idx:06}_camera.png"));
+        let cam_path = crate::assets::refuse_symlink_output(
+            &ws.sandbox,
+            &out_dir.join(format!("frame_{frame_idx:06}_camera.png")),
+        )?;
         write_rgba_png(&cam_path, w, h, &cam_fb.beauty_rgba)?;
         views.insert("camera".to_owned(), cam_path.display().to_string());
 
@@ -155,14 +160,20 @@ pub(crate) fn inspect_workspace(
                 vf.camera.target = target;
                 vf.camera.up = up;
                 let fb = render_3d_passes(&mut ctx, &vf, &card_bank)?;
-                let tile_path = out_dir.join(format!("frame_{frame_idx:06}_{name}.png"));
+                let tile_path = crate::assets::refuse_symlink_output(
+                    &ws.sandbox,
+                    &out_dir.join(format!("frame_{frame_idx:06}_{name}.png")),
+                )?;
                 write_rgba_png(&tile_path, w, h, &fb.beauty_rgba)?;
                 views.insert(name.to_owned(), tile_path.display().to_string());
                 tiles.push(fb.beauty_rgba);
             }
             tiles.push(cam_fb.beauty_rgba);
             let grid = stitch_2x2_rgba(&tiles, w, h);
-            let grid_path = out_dir.join(format!("frame_{frame_idx:06}_4view.png"));
+            let grid_path = crate::assets::refuse_symlink_output(
+                &ws.sandbox,
+                &out_dir.join(format!("frame_{frame_idx:06}_4view.png")),
+            )?;
             write_rgba_png(&grid_path, w * 2, h * 2, &grid)?;
             views.insert("grid".to_owned(), grid_path.display().to_string());
         }
@@ -208,7 +219,8 @@ pub(crate) fn inspect_workspace(
         frames: enriched_frames,
     };
     let report_json = serde_json::to_vec_pretty(&payload)?;
-    let report_path = out_dir.join("inspect-report.json");
+    let report_path =
+        crate::assets::refuse_symlink_output(&ws.sandbox, &out_dir.join("inspect-report.json"))?;
     fs::write(&report_path, &report_json)
         .map_err(|e| CliError::io(report_path.display().to_string(), e))?;
 
@@ -216,6 +228,7 @@ pub(crate) fn inspect_workspace(
 }
 
 pub(crate) fn write_rgba_png(path: &Path, w: u32, h: u32, rgba: &[u8]) -> Result<(), CliError> {
+    crate::assets::check_not_symlink(path)?;
     let img = RgbaImage::from_raw(w, h, rgba.to_vec())
         .ok_or_else(|| CliError::input(format!("invalid RGBA buffer size for {w}x{h}")))?;
     let file = fs::File::create(path).map_err(|e| CliError::io(path.display().to_string(), e))?;

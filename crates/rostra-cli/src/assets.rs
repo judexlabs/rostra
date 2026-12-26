@@ -6,8 +6,8 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 use rostra_geom::{
-    Puppet2dScene, ResolvedAssetBank, build_parametric_3d, build_stylized_humanoid,
-    load_gltf_or_vrm, load_puppet_2d,
+    GeomError, Puppet2dScene, ResolvedAssetBank, build_parametric_3d, build_stylized_humanoid,
+    load_gltf_or_vrm_with_resolver, load_puppet_2d,
 };
 use rostra_ir::{
     AssetSpec, EvaluatedTimeline, GovernanceMode, ProfileId, Puppet2dAsset, RostraConfig, SceneIr,
@@ -93,7 +93,9 @@ impl LoadedWorkspace {
             } else {
                 self.base_dir.join(p)
             };
-            dirs.push(self.sandbox.resolve_read(&joined)?);
+            let resolved = self.sandbox.resolve_read(&joined)?;
+            validate_font_dir_entries(&self.sandbox, &resolved)?;
+            dirs.push(resolved);
         }
         Ok(dirs)
     }
@@ -221,7 +223,18 @@ pub fn load_asset_bank(
                         resolved.display()
                     )));
                 }
-                let rig = load_gltf_or_vrm(&resolved, spec.height_meters.unwrap_or(1.65))?;
+                let rig = load_gltf_or_vrm_with_resolver(
+                    &resolved,
+                    spec.height_meters.unwrap_or(1.65),
+                    |uri_path| {
+                        sandbox
+                            .resolve_read(uri_path)
+                            .map_err(|e| GeomError::Security {
+                                code: crate::sandbox::SEC_ESCAPE_ERROR_CODE,
+                                message: e.to_string(),
+                            })
+                    },
+                )?;
                 bank.characters.insert(spec.id.clone(), rig);
             }
             AssetSpec::Puppet2d(spec) => {
@@ -284,6 +297,60 @@ pub fn load_asset_bank(
     }
 
     Ok((bank, vector_scenes))
+}
+
+/// Refuse writing directly onto a symlink destination (in-workspace or escaping) with `RST-SEC-001`.
+pub(crate) fn check_not_symlink(path: &Path) -> Result<(), CliError> {
+    if let Ok(meta) = fs::symlink_metadata(path)
+        && meta.file_type().is_symlink()
+    {
+        return Err(CliError::input(format!(
+            "{}: refusing to write through symlink '{}'",
+            crate::sandbox::SEC_ESCAPE_ERROR_CODE,
+            path.display()
+        )));
+    }
+    Ok(())
+}
+
+/// Refuse symlink destinations and resolve `path` strictly within `sandbox` for writing.
+pub(crate) fn refuse_symlink_output(
+    sandbox: &WorkspaceSandbox,
+    path: &Path,
+) -> Result<PathBuf, CliError> {
+    check_not_symlink(path)?;
+    let resolved = sandbox.resolve_write(path)?;
+    check_not_symlink(&resolved)?;
+    Ok(resolved)
+}
+
+/// Walk entries inside `dir` and verify none escape `sandbox` via symlinks (`RST-SEC-001`).
+pub(crate) fn validate_font_dir_entries(
+    sandbox: &WorkspaceSandbox,
+    dir: &Path,
+) -> Result<(), CliError> {
+    if !dir.is_dir() {
+        return Ok(());
+    }
+    let mut visited = std::collections::BTreeSet::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(cur) = stack.pop() {
+        if !visited.insert(cur.clone()) {
+            continue;
+        }
+        let entries = match fs::read_dir(&cur) {
+            Ok(it) => it,
+            Err(_) => continue,
+        };
+        for entry in entries.flatten() {
+            let p = entry.path();
+            let resolved = sandbox.resolve_read(&p)?;
+            if resolved.is_dir() {
+                stack.push(resolved);
+            }
+        }
+    }
+    Ok(())
 }
 
 fn resolve_asset_path(raw: &str, base_dir: &Path) -> PathBuf {

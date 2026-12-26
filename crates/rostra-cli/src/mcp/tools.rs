@@ -64,8 +64,7 @@ fn tool_check(sandbox: &WorkspaceSandbox, args: &Map<String, Value>) -> Result<V
         return Err(ToolFailure::msg("sampleStep must be >= 1"));
     }
     if strict_env && loaded.ws.scene.project.audio_track.is_some() {
-        let _ = resolve_ffmpeg_binary(loaded.ws.config_ffmpeg_path().as_deref(), true)
-            .map_err(CliError::from)?;
+        let _ = resolve_ffmpeg_binary(None, true).map_err(CliError::from)?;
     }
     let rendered = if static_only {
         None
@@ -138,7 +137,7 @@ fn tool_fix(sandbox: &WorkspaceSandbox, args: &Map<String, Value>) -> Result<Val
         && !result.applied_fixes.is_empty()
         && let Some(path) = loaded.scene_file.as_deref()
     {
-        let out_path = sandbox.resolve_write(path).map_err(CliError::from)?;
+        let out_path = crate::assets::refuse_symlink_output(sandbox, path)?;
         let serialized = serde_json::to_string_pretty(&fixed_val).map_err(CliError::from)? + "\n";
         let _validated = parse_scene_json(&serialized).map_err(CliError::from)?;
         fs::write(&out_path, serialized)
@@ -183,12 +182,11 @@ fn tool_inspect(
         }
     };
     let out_dir = match opt_str(args, "outDir")? {
-        Some(raw) => sandbox
-            .resolve_write(Path::new(raw))
-            .map_err(CliError::from)?,
-        None => sandbox
-            .resolve_write(&loaded.ws.base_dir.join(".rostra/inspect"))
-            .map_err(CliError::from)?,
+        Some(raw) => crate::assets::refuse_symlink_output(sandbox, Path::new(raw))?,
+        None => crate::assets::refuse_symlink_output(
+            sandbox,
+            &loaded.ws.base_dir.join(".rostra/inspect"),
+        )?,
     };
     let strict_gpu = opt_bool(args, "strictGpu", false)?;
     let report = inspect_workspace(&loaded.ws, &frames, view_mode, &out_dir, strict_gpu)?;

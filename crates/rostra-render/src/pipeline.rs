@@ -12,7 +12,9 @@ use rostra_ir::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::cache::{CachedFrame, load_cached_frame, store_cached_frame, write_rgba8_png};
+use crate::cache::{
+    CachedFrame, load_cached_frame, refuse_symlink_dest, store_cached_frame, write_rgba8_png,
+};
 use crate::control_pack::{ControlPackFrameEntry, ControlPackWriter};
 use crate::device::RenderContext;
 use crate::error::RenderError;
@@ -156,9 +158,11 @@ pub fn render_sequence(
     }
 
     let png_out_root = resolve_output_root(req.out_path);
+    refuse_symlink_dest(&png_out_root)?;
     let write_png_frames = ffmpeg_pipe.is_none();
     let frames_dir = if write_png_frames {
         let dir = png_out_root.join("frames");
+        refuse_symlink_dest(&dir)?;
         fs::create_dir_all(&dir)?;
         Some(dir)
     } else {
@@ -290,6 +294,7 @@ pub fn render_sequence(
 
     fs::create_dir_all(&png_out_root)?;
     let manifest_path = png_out_root.join("render-manifest.json");
+    refuse_symlink_dest(&manifest_path)?;
     let summary = RenderSummary {
         total_frames: req.timeline.total_frames,
         rendered_frames: selected_frames.len() as u32,

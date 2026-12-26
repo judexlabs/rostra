@@ -11,7 +11,7 @@ use rostra_render::{
 };
 use serde_json::{Map, Value, json};
 
-use crate::assets::parse_frame_range;
+use crate::assets::{parse_frame_range, refuse_symlink_output};
 use crate::commands::inspect::write_rgba_png;
 use crate::error::CliError;
 use crate::metrics_bridge::{card_only_bank, compute_refined_frame_metrics, render_frame_with_2d};
@@ -48,12 +48,8 @@ pub(super) fn tool_render_preview(
     let strict_gpu = opt_bool(args, "strictGpu", false)?;
     let strict_env = opt_bool(args, "strictEnv", false)?;
     let out_dir = match opt_str(args, "outDir")? {
-        Some(raw) => sandbox
-            .resolve_write(Path::new(raw))
-            .map_err(CliError::from)?,
-        None => sandbox
-            .resolve_write(&loaded.ws.base_dir.join(".rostra/preview"))
-            .map_err(CliError::from)?,
+        Some(raw) => refuse_symlink_output(sandbox, Path::new(raw))?,
+        None => refuse_symlink_output(sandbox, &loaded.ws.base_dir.join(".rostra/preview"))?,
     };
     fs::create_dir_all(&out_dir).map_err(|e| CliError::io(out_dir.display().to_string(), e))?;
 
@@ -99,10 +95,22 @@ pub(super) fn tool_render_preview(
     let pose = project_pose_body18_with_assets(frame, &gpu_bank, pw, ph);
     let pose_rgb = render_pose_image_rgb(&pose);
 
-    let beauty_p = out_dir.join(format!("frame_{frame_idx:06}_beauty.png"));
-    let depth_p = out_dir.join(format!("frame_{frame_idx:06}_depth.png"));
-    let mask_p = out_dir.join(format!("frame_{frame_idx:06}_mask.png"));
-    let pose_p = out_dir.join(format!("frame_{frame_idx:06}_pose.png"));
+    let beauty_p = refuse_symlink_output(
+        sandbox,
+        &out_dir.join(format!("frame_{frame_idx:06}_beauty.png")),
+    )?;
+    let depth_p = refuse_symlink_output(
+        sandbox,
+        &out_dir.join(format!("frame_{frame_idx:06}_depth.png")),
+    )?;
+    let mask_p = refuse_symlink_output(
+        sandbox,
+        &out_dir.join(format!("frame_{frame_idx:06}_mask.png")),
+    )?;
+    let pose_p = refuse_symlink_output(
+        sandbox,
+        &out_dir.join(format!("frame_{frame_idx:06}_pose.png")),
+    )?;
     write_rgba_png(&beauty_p, pw, ph, &bundle.fb.beauty_rgba)?;
     write_l16_png(&depth_p, pw, ph, &bundle.fb.depth_u16)?;
     write_rgb_png(&mask_p, pw, ph, &bundle.fb.mask_rgb)?;
@@ -146,15 +154,9 @@ pub(super) fn tool_render_video(
     )?;
     let loaded = load_mcp_workspace(sandbox, args, false)?;
     let out_raw = req_str(args, "outPath")?;
-    let out_path = sandbox
-        .resolve_write(Path::new(out_raw))
-        .map_err(CliError::from)?;
+    let out_path = refuse_symlink_output(sandbox, Path::new(out_raw))?;
     let cp_dir = match opt_str(args, "controlPackDir")? {
-        Some(raw) => Some(
-            sandbox
-                .resolve_write(Path::new(raw))
-                .map_err(CliError::from)?,
-        ),
+        Some(raw) => Some(refuse_symlink_output(sandbox, Path::new(raw))?),
         None if loaded.ws.scene.outputs.control_pack.enabled => {
             let def = Path::new(&loaded.ws.scene.outputs.control_pack.dir);
             let joined = if def.is_absolute() {
@@ -162,14 +164,12 @@ pub(super) fn tool_render_video(
             } else {
                 loaded.ws.base_dir.join(def)
             };
-            Some(sandbox.resolve_write(&joined).map_err(CliError::from)?)
+            Some(refuse_symlink_output(sandbox, &joined)?)
         }
         None => None,
     };
     let cache_dir = match opt_str(args, "cacheDir")? {
-        Some(raw) => sandbox
-            .resolve_write(Path::new(raw))
-            .map_err(CliError::from)?,
+        Some(raw) => refuse_symlink_output(sandbox, Path::new(raw))?,
         None => loaded.ws.cache_dir()?,
     };
     let only_frames = match opt_str(args, "onlyFrames")? {
@@ -177,7 +177,6 @@ pub(super) fn tool_render_video(
         None => None,
     };
     let font_dirs = loaded.ws.collect_font_dirs()?;
-    let ffmpeg_path = loaded.ws.config_ffmpeg_path();
     let gpu_assets = GpuAssetBank::from_resolved(&loaded.ws.bank);
     let mut ctx =
         RenderContext::new_headless(opt_bool(args, "strictGpu", false)?).map_err(CliError::from)?;
@@ -195,7 +194,7 @@ pub(super) fn tool_render_video(
             only_frames,
             no_cache: opt_bool(args, "noCache", false)?,
             strict_env: opt_bool(args, "strictEnv", false)?,
-            ffmpeg_path: ffmpeg_path.as_deref(),
+            ffmpeg_path: None,
             font_dirs: &font_dirs,
             compute_metrics: true,
         },
@@ -214,9 +213,7 @@ pub(super) fn tool_export_model(
     )?;
     let loaded = load_mcp_workspace(sandbox, args, false)?;
     let asset_id = req_str(args, "assetId")?;
-    let out_path = sandbox
-        .resolve_write(Path::new(req_str(args, "outPath")?))
-        .map_err(CliError::from)?;
+    let out_path = refuse_symlink_output(sandbox, Path::new(req_str(args, "outPath")?))?;
     let asset = loaded
         .ws
         .scene

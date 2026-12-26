@@ -143,6 +143,8 @@ pub enum GeomError {
     GltfLoad { path: String, message: String },
     #[error("{code}: {message}")]
     EnvFont { code: &'static str, message: String },
+    #[error("{code}: {message}")]
+    Security { code: &'static str, message: String },
     #[error("empty mesh cannot be exported")]
     EmptyMesh,
     #[error("mesh index out of bounds at triangle {triangle}: index {index} >= {vertex_count}")]

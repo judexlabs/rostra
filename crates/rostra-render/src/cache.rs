@@ -130,10 +130,23 @@ pub fn store_cached_frame(
     Ok(())
 }
 
+pub(crate) fn refuse_symlink_dest(path: &Path) -> Result<(), RenderError> {
+    if let Ok(meta) = fs::symlink_metadata(path)
+        && meta.file_type().is_symlink()
+    {
+        return Err(RenderError::InvalidInput(format!(
+            "RST-SEC-001: refusing to write through symlink '{}'",
+            path.display()
+        )));
+    }
+    Ok(())
+}
+
 fn write_atomic(
     target: &Path,
     writer: impl FnOnce(&Path) -> Result<(), RenderError>,
 ) -> Result<(), RenderError> {
+    refuse_symlink_dest(target)?;
     let file_name = target
         .file_name()
         .and_then(|n| n.to_str())
@@ -161,6 +174,7 @@ pub(crate) fn write_rgba8_png(
             data.len()
         )));
     }
+    refuse_symlink_dest(path)?;
     let file = File::create(path)?;
     let encoder = PngEncoder::new(BufWriter::new(file));
     encoder
@@ -181,6 +195,7 @@ pub(crate) fn write_rgb8_png(
             data.len()
         )));
     }
+    refuse_symlink_dest(path)?;
     let file = File::create(path)?;
     let encoder = PngEncoder::new(BufWriter::new(file));
     encoder
@@ -205,6 +220,7 @@ pub(crate) fn write_gray16_png(
     for &sample in data {
         be_bytes.extend_from_slice(&sample.to_be_bytes());
     }
+    refuse_symlink_dest(path)?;
     let file = File::create(path)?;
     let encoder = PngEncoder::new(BufWriter::new(file));
     encoder

@@ -32,7 +32,7 @@ Use this skill alongside `stage-craft` (which teaches scene authoring discipline
 
 ## Sandbox & Environment Codes
 
-- **`RST-SEC-001`:** All tool path arguments and scene-referenced files (`audioTrack`, `fontPath`, `gltf_vrm.path`, `svgPath`, `configPath`, `outPath`, `outDir`, `controlPackDir`, `cacheDir`) must stay inside the bound MCP workspace root. Never work around traversal or symlink rejections.
+- **`RST-SEC-001`:** All tool path arguments, scene-referenced files (`audioTrack`, `fontPath`, `fontDirs`, `gltf_vrm.path` and external `.gltf` buffer/image URIs, `svgPath`, `configPath`, `outPath`, `outDir`, `controlPackDir`, `cacheDir`), and symlinked destinations are confined strictly inside the bound MCP workspace root. MCP mode also disallows workspace `rostra.toml` `ffmpeg_path` overrides and uses host `ROSTRA_FFMPEG_PATH` or `PATH` only. Never work around traversal or symlink rejections.
 - **`RST-ENV-001`:** Missing `ffmpeg` under `strictEnv: true` (default mode falls back to lossless PNG frames with explicit report status).
 - **`RST-ENV-002`:** Missing hardware GPU adapter under `strictGpu: true` (default mode falls back to software rendering with explicit backend status).
 - **`RST-ENV-003`:** Strict font fallback or missing glyph under `strictEnv: true`.

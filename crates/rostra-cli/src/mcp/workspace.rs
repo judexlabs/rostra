@@ -12,7 +12,9 @@ use rostra_ir::{
 use rostra_render::{ENV_FONT_ERROR_CODE, RenderError};
 use serde_json::{Map, Value};
 
-use crate::assets::{LoadedWorkspace, load_asset_bank};
+use crate::assets::{
+    LoadedWorkspace, check_not_symlink, load_asset_bank, validate_font_dir_entries,
+};
 use crate::error::CliError;
 use crate::sandbox::{SEC_ESCAPE_ERROR_CODE, WorkspaceSandbox};
 
@@ -36,6 +38,7 @@ impl From<CliError> for ToolFailure {
     fn from(err: CliError) -> Self {
         let code = match &err {
             CliError::Sandbox(sb) => Some(sb.code()),
+            CliError::Geom(rostra_geom::GeomError::Security { code, .. }) => Some(*code),
             CliError::Render(RenderError::EnvFfmpeg { code, .. })
             | CliError::Render(RenderError::EnvGpu { code, .. }) => Some(*code),
             _ => {
@@ -134,6 +137,14 @@ pub(super) fn load_mcp_workspace(
     };
 
     let mut scene = parse_scene_json(&raw_scene).map_err(CliError::from)?;
+    if config.ffmpeg_path.is_some() {
+        return Err(ToolFailure {
+            code: Some(SEC_ESCAPE_ERROR_CODE),
+            message: format!(
+                "{SEC_ESCAPE_ERROR_CODE}: workspace rostra.toml ffmpeg_path overrides are disallowed in MCP mode; use host ROSTRA_FFMPEG_PATH or PATH"
+            ),
+        });
+    }
     if let Some(p) = profile_override {
         scene.project.profile = p;
         config.default_profile = p;
@@ -201,7 +212,8 @@ fn validate_scene_paths(
         } else {
             base_dir.join(dir)
         };
-        let _ = sandbox.resolve_read(&candidate)?;
+        let resolved_dir = sandbox.resolve_read(&candidate)?;
+        validate_font_dir_entries(sandbox, &resolved_dir)?;
     }
     let cache = if config.cache_dir.is_absolute() {
         config.cache_dir.clone()
@@ -217,6 +229,7 @@ fn validate_scene_paths(
 }
 
 pub(super) fn write_rgb_png(path: &Path, w: u32, h: u32, rgb: &[u8]) -> Result<(), CliError> {
+    check_not_symlink(path)?;
     let file = fs::File::create(path).map_err(|e| CliError::io(path.display().to_string(), e))?;
     PngEncoder::new(file)
         .write_image(rgb, w, h, ColorType::Rgb8.into())
@@ -224,6 +237,7 @@ pub(super) fn write_rgb_png(path: &Path, w: u32, h: u32, rgb: &[u8]) -> Result<(
 }
 
 pub(super) fn write_l16_png(path: &Path, w: u32, h: u32, gray: &[u16]) -> Result<(), CliError> {
+    check_not_symlink(path)?;
     let mut bytes = Vec::with_capacity(gray.len() * 2);
     for &px in gray {
         bytes.extend_from_slice(&px.to_be_bytes());

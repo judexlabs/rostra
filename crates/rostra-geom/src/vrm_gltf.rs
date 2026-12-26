@@ -1,7 +1,7 @@
 //! External glTF 2.0 and VRM 1.0 loader (Decision 2A: humanoid bones, morphs, base PBR textures).
 
 use std::collections::{HashMap, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use glam::{Mat4, Vec3};
 use serde_json::Value;
@@ -11,6 +11,7 @@ use crate::humanoid::{
 };
 use crate::mesh::GeomError;
 use crate::vrm_decode::{ExpressionBind, extract_mesh_and_expressions, image_to_rgba8};
+use crate::vrm_uri::import_gltf_with_resolver;
 
 const VRM_TO_ROSTRA_BONES: [(&str, &str); 19] = [
     ("hips", "hips"),
@@ -324,16 +325,26 @@ fn should_flip_to_plus_z(skeleton: &Skeleton, is_vrm_zero: bool) -> bool {
 
 /// Load a glTF 2.0 / `.glb` / VRM 1.0 character, normalizing facing to `+Z` and height to `target_height_m`.
 pub fn load_gltf_or_vrm(path: &Path, target_height_m: f32) -> Result<RiggedCharacter, GeomError> {
+    load_gltf_or_vrm_with_resolver(path, target_height_m, |p| Ok(p.to_path_buf()))
+}
+
+/// Load a glTF 2.0 / `.glb` / VRM 1.0 character validating every external buffer and image URI
+/// through `resolve_uri` before any filesystem read occurs.
+pub fn load_gltf_or_vrm_with_resolver<F>(
+    path: &Path,
+    target_height_m: f32,
+    resolve_uri: F,
+) -> Result<RiggedCharacter, GeomError>
+where
+    F: FnMut(&Path) -> Result<PathBuf, GeomError>,
+{
     if !target_height_m.is_finite() || target_height_m <= 0.0 {
         return Err(GeomError::InvalidAsset {
             id: path.display().to_string(),
             reason: "target_height_m must be finite and > 0".to_owned(),
         });
     }
-    let (doc, buffers, images) = gltf::import(path).map_err(|e| GeomError::GltfLoad {
-        path: path.display().to_string(),
-        message: e.to_string(),
-    })?;
+    let (doc, buffers, images) = import_gltf_with_resolver(path, resolve_uri)?;
 
     let meta = parse_vrm_metadata(&doc);
     let (parents, worlds) = compute_node_worlds_and_parents(&doc, path)?;

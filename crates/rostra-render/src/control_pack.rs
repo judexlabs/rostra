@@ -10,7 +10,8 @@ use rostra_ir::EvaluatedTimeline;
 use serde::{Deserialize, Serialize};
 
 use crate::cache::{
-    CachedFrame, frame_cache_dir, write_gray16_png, write_rgb8_png, write_rgba8_png,
+    CachedFrame, frame_cache_dir, refuse_symlink_dest, write_gray16_png, write_rgb8_png,
+    write_rgba8_png,
 };
 use crate::error::RenderError;
 
@@ -72,6 +73,7 @@ impl ControlPackWriter {
         channels: &[String],
         resolution: [u32; 2],
     ) -> Result<Self, RenderError> {
+        refuse_symlink_dest(out_dir)?;
         fs::create_dir_all(out_dir)?;
         let ch_set: BTreeSet<String> = if channels.is_empty() {
             ["depth", "normal", "mask", "pose", "camera"]
@@ -83,27 +85,32 @@ impl ControlPackWriter {
         };
 
         let beauty_dir = out_dir.join("beauty");
+        refuse_symlink_dest(&beauty_dir)?;
         fs::create_dir_all(&beauty_dir)?;
-        if ch_set.contains("depth") {
-            fs::create_dir_all(out_dir.join("depth"))?;
-        }
-        if ch_set.contains("normal") {
-            fs::create_dir_all(out_dir.join("normal"))?;
-        }
-        if ch_set.contains("mask") {
-            fs::create_dir_all(out_dir.join("mask"))?;
-        }
-        if ch_set.contains("pose") {
-            fs::create_dir_all(out_dir.join("pose_img"))?;
+        for (ch, sub) in [
+            ("depth", "depth"),
+            ("normal", "normal"),
+            ("mask", "mask"),
+            ("pose", "pose_img"),
+        ] {
+            if ch_set.contains(ch) {
+                let d = out_dir.join(sub);
+                refuse_symlink_dest(&d)?;
+                fs::create_dir_all(&d)?;
+            }
         }
 
         let camera_writer = if ch_set.contains("camera") {
-            Some(BufWriter::new(File::create(out_dir.join("camera.jsonl"))?))
+            let p = out_dir.join("camera.jsonl");
+            refuse_symlink_dest(&p)?;
+            Some(BufWriter::new(File::create(p)?))
         } else {
             None
         };
         let pose_writer = if ch_set.contains("pose") {
-            Some(BufWriter::new(File::create(out_dir.join("pose.jsonl"))?))
+            let p = out_dir.join("pose.jsonl");
+            refuse_symlink_dest(&p)?;
+            Some(BufWriter::new(File::create(p)?))
         } else {
             None
         };
@@ -235,7 +242,9 @@ impl ControlPackWriter {
             resolved_fonts: resolved_fonts.to_vec(),
         };
         let manifest_json = serde_json::to_vec_pretty(&manifest)?;
-        fs::write(self.out_dir.join("manifest.json"), manifest_json)?;
+        let manifest_path = self.out_dir.join("manifest.json");
+        refuse_symlink_dest(&manifest_path)?;
+        fs::write(manifest_path, manifest_json)?;
         Ok(manifest)
     }
 }
@@ -269,6 +278,7 @@ fn copy_or_write_rgba(
     h: u32,
     data: &[u8],
 ) -> Result<(), RenderError> {
+    refuse_symlink_dest(dst)?;
     if from_cache && src.is_file() {
         fs::copy(src, dst)?;
         Ok(())
@@ -285,6 +295,7 @@ fn copy_or_write_rgb(
     h: u32,
     data: &[u8],
 ) -> Result<(), RenderError> {
+    refuse_symlink_dest(dst)?;
     if from_cache && src.is_file() {
         fs::copy(src, dst)?;
         Ok(())
@@ -301,6 +312,7 @@ fn copy_or_write_l16(
     h: u32,
     data: &[u16],
 ) -> Result<(), RenderError> {
+    refuse_symlink_dest(dst)?;
     if from_cache && src.is_file() {
         fs::copy(src, dst)?;
         Ok(())
