@@ -93,7 +93,8 @@ fn eval_light(
     roughness: f32,
     f0: vec3<f32>,
 ) -> vec3<f32> {
-    let h = normalize(v + l);
+    let hv = v + l;
+    let h = normalize(select(n, hv, dot(hv, hv) > 1e-6));
     let ndl = max(dot(n, l), 0.0);
     let ndv = max(dot(n, v), 1e-4);
     let ndh = max(dot(n, h), 0.0);

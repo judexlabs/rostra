@@ -1,7 +1,9 @@
 //! Shared GPU mesh/skinning/morph/texture upload helpers reused by Pass 1 and Pass 2.
 
+use std::collections::HashMap;
+
 use glam::Mat4;
-use rostra_geom::{blend_poses, sample_action_clips};
+use rostra_geom::{TriMesh, blend_poses, sample_action_clips};
 use rostra_ir::{EntityTransform, EvaluatedFrame};
 use wgpu::util::DeviceExt;
 
@@ -103,50 +105,15 @@ pub(crate) fn prepare_mesh_draw(
         usage: wgpu::BufferUsages::STORAGE,
     });
 
-    let morph_count = mesh.morph_targets.len().min(MAX_MORPH_TARGETS);
-    let mut morph_weights = [[0.0_f32; 4]; 4];
-    let mut pos_deltas: Vec<[f32; 4]> = Vec::new();
-    let mut nrm_deltas: Vec<[f32; 4]> = Vec::new();
-    if morph_count > 0 {
-        pos_deltas.reserve(morph_count * vert_count);
-        nrm_deltas.reserve(morph_count * vert_count);
-        for (ti, target) in mesh.morph_targets.iter().take(morph_count).enumerate() {
-            let mut weight = entity.expressions.get(&target.name).copied().unwrap_or(0.0);
-            if let Some(visemes) = frame.active_visemes.get(&entity.entity_id) {
-                for (name, vw) in visemes {
-                    if name == &target.name {
-                        weight = weight.max(*vw);
-                    }
-                }
-            }
-            morph_weights[ti / 4][ti % 4] = weight.clamp(-1.0, 2.0);
-            for vi in 0..vert_count {
-                let dp = target
-                    .position_deltas
-                    .get(vi)
-                    .copied()
-                    .unwrap_or([0.0, 0.0, 0.0]);
-                let dn = target
-                    .normal_deltas
-                    .get(vi)
-                    .copied()
-                    .unwrap_or([0.0, 0.0, 0.0]);
-                pos_deltas.push([dp[0], dp[1], dp[2], 0.0]);
-                nrm_deltas.push([dn[0], dn[1], dn[2], 0.0]);
-            }
-        }
-    } else {
-        pos_deltas.push([0.0; 4]);
-        nrm_deltas.push([0.0; 4]);
-    }
+    let morphs = pack_active_morph_targets(mesh, asset, frame, entity, vert_count);
     let morph_pos_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("mesh-morph-pos"),
-        contents: bytemuck::cast_slice(&pos_deltas),
+        contents: bytemuck::cast_slice(&morphs.pos_deltas),
         usage: wgpu::BufferUsages::STORAGE,
     });
     let morph_nrm_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("mesh-morph-nrm"),
-        contents: bytemuck::cast_slice(&nrm_deltas),
+        contents: bytemuck::cast_slice(&morphs.nrm_deltas),
         usage: wgpu::BufferUsages::STORAGE,
     });
 
@@ -203,11 +170,11 @@ pub(crate) fn prepare_mesh_draw(
         pbr_params: [
             metallic,
             roughness,
-            morph_count as f32,
+            morphs.count as f32,
             if has_skin { 1.0 } else { 0.0 },
         ],
         morph_meta: [vert_count as f32, use_texture, 0.0, 0.0],
-        morph_weights,
+        morph_weights: morphs.weights,
     };
     let entity_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("mesh-entity-uniform"),
@@ -275,4 +242,124 @@ fn upload_albedo_texture(
         tex.create_view(&wgpu::TextureViewDescriptor::default()),
         used,
     )
+}
+
+struct PackedMorphTargets {
+    count: usize,
+    weights: [[f32; 4]; 4],
+    pos_deltas: Vec<[f32; 4]>,
+    nrm_deltas: Vec<[f32; 4]>,
+}
+
+fn pack_active_morph_targets(
+    mesh: &TriMesh,
+    asset: &GpuMeshAsset,
+    frame: &EvaluatedFrame,
+    entity: &EntityTransform,
+    vert_count: usize,
+) -> PackedMorphTargets {
+    let target_len = mesh.morph_targets.len();
+    let mut morph_weights = [[0.0_f32; 4]; 4];
+    if target_len == 0 {
+        return PackedMorphTargets {
+            count: 0,
+            weights: morph_weights,
+            pos_deltas: vec![[0.0; 4]],
+            nrm_deltas: vec![[0.0; 4]],
+        };
+    }
+
+    let expr_lower: HashMap<String, usize> = asset
+        .expressions
+        .iter()
+        .filter(|(_, idx)| **idx < target_len)
+        .map(|(k, idx)| (k.to_ascii_lowercase(), *idx))
+        .collect();
+    let name_exact: HashMap<&str, usize> = mesh
+        .morph_targets
+        .iter()
+        .enumerate()
+        .map(|(i, t)| (t.name.as_str(), i))
+        .collect();
+    let name_lower: HashMap<String, usize> = mesh
+        .morph_targets
+        .iter()
+        .enumerate()
+        .map(|(i, t)| (t.name.to_ascii_lowercase(), i))
+        .collect();
+
+    let resolve_index = |key: &str| -> Option<usize> {
+        asset
+            .expressions
+            .get(key)
+            .copied()
+            .filter(|&i| i < target_len)
+            .or_else(|| expr_lower.get(&key.to_ascii_lowercase()).copied())
+            .or_else(|| name_exact.get(key).copied())
+            .or_else(|| name_lower.get(&key.to_ascii_lowercase()).copied())
+    };
+
+    let mut resolved = vec![0.0_f32; target_len];
+    let mut merge = |key: &str, raw_w: f32| {
+        if !raw_w.is_finite() {
+            return;
+        }
+        if let Some(ti) = resolve_index(key) {
+            let clamped = raw_w.clamp(-1.0, 2.0);
+            if clamped.abs() > resolved[ti].abs() {
+                resolved[ti] = clamped;
+            }
+        }
+    };
+    for (key, &w) in &entity.expressions {
+        merge(key, w);
+    }
+    if let Some(visemes) = frame.active_visemes.get(&entity.entity_id) {
+        for (key, w) in visemes {
+            merge(key, *w);
+        }
+    }
+
+    let mut active: Vec<(usize, f32)> = resolved
+        .into_iter()
+        .enumerate()
+        .filter(|(_, w)| w.abs() > 1e-6)
+        .collect();
+    if active.is_empty() {
+        return PackedMorphTargets {
+            count: 0,
+            weights: morph_weights,
+            pos_deltas: vec![[0.0; 4]],
+            nrm_deltas: vec![[0.0; 4]],
+        };
+    }
+    active.sort_by(|a, b| b.1.abs().total_cmp(&a.1.abs()).then_with(|| a.0.cmp(&b.0)));
+    active.truncate(MAX_MORPH_TARGETS);
+
+    let mut pos_deltas = Vec::with_capacity(active.len() * vert_count);
+    let mut nrm_deltas = Vec::with_capacity(active.len() * vert_count);
+    for (slot, (ti, weight)) in active.iter().enumerate() {
+        morph_weights[slot / 4][slot % 4] = *weight;
+        let target = &mesh.morph_targets[*ti];
+        for vi in 0..vert_count {
+            let dp = target
+                .position_deltas
+                .get(vi)
+                .copied()
+                .unwrap_or([0.0, 0.0, 0.0]);
+            let dn = target
+                .normal_deltas
+                .get(vi)
+                .copied()
+                .unwrap_or([0.0, 0.0, 0.0]);
+            pos_deltas.push([dp[0], dp[1], dp[2], 0.0]);
+            nrm_deltas.push([dn[0], dn[1], dn[2], 0.0]);
+        }
+    }
+    PackedMorphTargets {
+        count: active.len(),
+        weights: morph_weights,
+        pos_deltas,
+        nrm_deltas,
+    }
 }
