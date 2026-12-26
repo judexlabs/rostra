@@ -44,42 +44,59 @@ const REQUIRED_LICENSES = [
   { path: 'crates/rostra-geom/assets/Inter-Regular.ttf', mustContain: [] },
 ];
 
-const SELF_CHECK_FILES = new Set([
-  'crates/rostra-cli/tests/plugin_manifests.rs',
-  'tools/release/verify.mjs',
-  'tools/release/verify.test.mjs',
-]);
-
-const FILE_URL_TEST_FILES = new Set([
-  ...SELF_CHECK_FILES,
-  'crates/rostra-cli/tests/mcp_security_fixes.rs',
-]);
+const EXACT_LINE_ALLOW = {
+  'local absolute path': new Map([
+    [
+      'crates/rostra-cli/tests/plugin_manifests.rs',
+      new Set(['"' + '/Us' + 'ers/' + '",', '"' + '/ho' + 'me/' + '",', '"C' + ':\\\\",']),
+    ],
+  ]),
+  'file URI scheme': new Map([
+    ['crates/rostra-cli/tests/plugin_manifests.rs', new Set(['"' + 'file:' + '//",'])],
+    [
+      'crates/rostra-cli/tests/mcp_security_fixes.rs',
+      new Set([
+        'minimal_gltf_with_buffer_uri("' + 'file:' + '///etc/passwd"),',
+        '"gltf ' + 'file:' + '// scheme",',
+      ]),
+    ],
+  ]),
+  'private repository or internal domain': new Map([
+    [
+      'crates/rostra-cli/tests/plugin_manifests.rs',
+      new Set(['"inquest' + '-private",', '".github' + '-private",']),
+    ],
+    [
+      'tools/release/verify.mjs',
+      new Set([
+        'regex: /\\.github' +
+          '-private|inquest' +
+          '-private|judexlabs\\/curia|curia\\.judexlabs\\.com|id\\.judexlabs\\.com/,',
+      ]),
+    ],
+  ]),
+};
 
 const HYGIENE_RULES = [
   {
     label: 'local absolute path',
-    regex: /\/Users\/|\/home\/|C:\\/,
-    allow: SELF_CHECK_FILES,
+    regex: /\/Users\/|\/home\/|\x43:\\/,
   },
   {
     label: 'sibling file dependency',
     regex: /file:\.\.\//,
-    allow: new Set(['tools/release/verify.mjs', 'tools/release/verify.test.mjs']),
   },
   {
-    label: 'file:// URL',
+    label: 'file URI scheme',
     regex: /file:\/\//,
-    allow: FILE_URL_TEST_FILES,
   },
   {
     label: 'private repository or internal domain',
     regex: /\.github-private|inquest-private|judexlabs\/curia|curia\.judexlabs\.com|id\.judexlabs\.com/,
-    allow: SELF_CHECK_FILES,
   },
   {
     label: 'potential secret or private key',
     regex: /ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----/,
-    allow: new Set(),
   },
 ];
 
@@ -269,11 +286,16 @@ function checkHygiene(rootDir, files, errors) {
     const buf = fs.readFileSync(full);
     if (buf.includes(0)) continue;
     const text = buf.toString('utf8');
+    const lines = text.split(/\r?\n/);
 
-    for (const rule of HYGIENE_RULES) {
-      if (rule.allow.has(rel)) continue;
-      if (rule.regex.test(text)) {
-        errors.push(`hygiene violation (${rule.label}) in ${rel}`);
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i] ?? '';
+      const trimmed = line.trim();
+      for (const rule of HYGIENE_RULES) {
+        if (!rule.regex.test(line)) continue;
+        const allowedLines = EXACT_LINE_ALLOW[rule.label]?.get(rel);
+        if (allowedLines?.has(trimmed)) continue;
+        errors.push(`hygiene violation (${rule.label}) in ${rel}:${i + 1}`);
       }
     }
   }

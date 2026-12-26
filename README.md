@@ -129,7 +129,7 @@ The `rostra mcp` stdio server exposes 8 workspace-sandboxed tools:
 - **Repair & inspection:** `rostra_fix`, `rostra_inspect`
 - **Rendering & export:** `rostra_render_preview`, `rostra_render_video`, `rostra_export_model`
 
-All path arguments, referenced assets (including external `.gltf` buffer/image URIs and fonts), and symlinked destinations are confined inside the bound workspace root (`RST-SEC-001`), and MCP mode ignores workspace `rostra.toml` `ffmpeg_path` overrides in favor of host `ROSTRA_FFMPEG_PATH` or `PATH`.
+All path arguments, referenced assets (including external `.gltf` buffer/image URIs and fonts), and symlinked destinations are confined inside the bound workspace root (`RST-SEC-001`), and MCP mode rejects workspace `rostra.toml` / `configPath` `ffmpeg_path` overrides with `RST-SEC-001` (only host `ROSTRA_FFMPEG_PATH` or `PATH` is accepted).
 
 ## Verification
 

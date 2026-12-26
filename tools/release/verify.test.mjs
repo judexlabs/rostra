@@ -110,3 +110,27 @@ test('verifyRepository flags local paths, private refs, sibling deps, and secret
     fs.rmSync(fx.dir, { recursive: true, force: true });
   }
 });
+
+test('verifyRepository catches unapproved leaks added to allowlisted test files', () => {
+  const fx = makeMinimalFixture();
+  try {
+    const fakeLeak = '/' + 'Users' + '/alice/secret';
+    fx.write(
+      'crates/rostra-cli/tests/plugin_manifests.rs',
+      `        "${'/' + 'Users/'}",\n        "${fakeLeak}",\n`,
+    );
+    fx.write(
+      'crates/rostra-cli/tests/mcp_security_fixes.rs',
+      `        minimal_gltf_with_buffer_uri("${'file:' + '///etc/passwd'}"),\n        let leaked = "${fakeLeak}";\n`,
+    );
+    const result = verifyRepository(fx.dir, { checkSpecs: false });
+    assert.equal(result.ok, false);
+    const joined = result.errors.join('\n');
+    assert.doesNotMatch(joined, /plugin_manifests\.rs:1/);
+    assert.doesNotMatch(joined, /mcp_security_fixes\.rs:1/);
+    assert.match(joined, /plugin_manifests\.rs:2/);
+    assert.match(joined, /mcp_security_fixes\.rs:2/);
+  } finally {
+    fs.rmSync(fx.dir, { recursive: true, force: true });
+  }
+});

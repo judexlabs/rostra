@@ -39,7 +39,7 @@ pnpm --dir packages/rostra-sdk test
 
 ## Installing Tagged Releases (`scripts/install.sh`)
 
-Once a `rostra@<version>` release is published on [GitHub Releases](https://github.com/judexlabs/rostra/releases), `scripts/install.sh` downloads the archive for your POSIX platform, mandatorily verifies its SHA-256 checksum against `SHA256SUMS.txt` (failing closed on missing tools, missing entries, or mismatched digests), rejects unsafe archive entries or symlinks, and installs the binary into `ROSTRA_INSTALL_DIR`.
+Once a `rostra@<version>` release is published on [GitHub Releases](https://github.com/judexlabs/rostra/releases), `scripts/install.sh` downloads the archive for your POSIX platform, mandatorily verifies its SHA-256 checksum against `SHA256SUMS.txt` (failing closed on missing tools, missing entries, or mismatched digests), inspects archive entry types with `tar -tvzf` to reject symlinks, hardlinks, special files, and traversal paths before extraction, extracts only the regular binary, and installs it into `ROSTRA_INSTALL_DIR`.
 
 Preview the resolved target, tag, URLs, and destination without downloading:
 
@@ -83,7 +83,7 @@ sudo apt-get install -y --no-install-recommends ffmpeg libvulkan1 mesa-vulkan-dr
 
 `rostra` resolves `ffmpeg` in order:
 
-1. Explicit `ffmpeg_path` in `rostra.toml` (CLI only; ignored by `rostra mcp` for workspace isolation).
+1. Explicit `ffmpeg_path` in `rostra.toml` (CLI only; `rostra mcp` rejects workspace `rostra.toml` / `configPath` `ffmpeg_path` overrides with `RST-SEC-001`).
 2. Host environment variable `ROSTRA_FFMPEG_PATH`.
 3. `ffmpeg` on `PATH`.
 

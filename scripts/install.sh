@@ -39,8 +39,16 @@ need_cmd() {
   command -v "$1" >/dev/null 2>&1 || err "required command not found: $1"
 }
 
+reject_cntrl() {
+  label="$1"
+  val="$2"
+  cleaned="$(printf '%sX' "$val" | tr -d '[:cntrl:]')"
+  [ "$cleaned" = "${val}X" ] || err "${label} contains control characters"
+}
+
 validate_base_url() {
   url="$1"
+  reject_cntrl "ROSTRA_RELEASE_BASE_URL" "$url"
   case "$url" in
     https://*) ;;
     *) err "ROSTRA_RELEASE_BASE_URL must start with https://" ;;
@@ -57,6 +65,7 @@ validate_base_url() {
 
 validate_version() {
   ver="$1"
+  reject_cntrl "ROSTRA_VERSION" "$ver"
   case "$ver" in
     "" | *".."* | *"/"* | *"\\"*)
       err "invalid release version: ${ver}"
@@ -69,6 +78,7 @@ validate_version() {
 
 validate_install_dir() {
   dir="$1"
+  reject_cntrl "ROSTRA_INSTALL_DIR" "$dir"
   case "$dir" in
     /*) ;;
     *) err "ROSTRA_INSTALL_DIR must be an absolute path: ${dir}" ;;
@@ -79,9 +89,6 @@ validate_install_dir() {
       err "unsafe path in ROSTRA_INSTALL_DIR: ${dir}"
       ;;
   esac
-  # Reject embedded newlines or control characters.
-  sanitized="$(printf '%s' "$dir" | tr -d '[:cntrl:]')"
-  [ "$sanitized" = "$dir" ] || err "ROSTRA_INSTALL_DIR contains control characters"
 }
 
 fetch_to() {
@@ -160,15 +167,49 @@ resolve_version() {
 
 verify_archive_entries() {
   archive_file="$1"
-  listing="$(tar -tzf "$archive_file")"
-  [ -n "$listing" ] || err "archive is empty: ${archive_file}"
-  printf '%s\n' "$listing" | while IFS= read -r entry; do
+  expected_bin="$2"
+  verbose_listing="$(tar -tvzf "$archive_file")" || err "failed to list archive entries: ${archive_file}"
+  [ -n "$verbose_listing" ] || err "archive is empty: ${archive_file}"
+  printf '%s\n' "$verbose_listing" | while IFS= read -r line; do
+    [ -n "$line" ] || err "malformed empty entry in archive listing"
+    case "$line" in
+      -* | d*) ;;
+      *) err "disallowed non-regular archive entry type: ${line}" ;;
+    esac
+    case "$line" in
+      *" -> "* | *" link to "*)
+        err "disallowed link entry in archive: ${line}"
+        ;;
+    esac
+  done || exit 1
+
+  names_listing="$(tar -tzf "$archive_file")" || err "failed to read archive names: ${archive_file}"
+  [ -n "$names_listing" ] || err "archive is empty: ${archive_file}"
+  found_bin=0
+  verbose_count="$(printf '%s\n' "$verbose_listing" | wc -l | tr -d ' ')"
+  names_count="$(printf '%s\n' "$names_listing" | wc -l | tr -d ' ')"
+  [ "$verbose_count" = "$names_count" ] || err "archive listing mismatch (possible embedded newline)"
+
+  # Read entry names without subshell so found_bin updates are preserved.
+  old_ifs="$IFS"
+  IFS='
+'
+  for entry in $names_listing; do
+    IFS="$old_ifs"
     case "$entry" in
-      /* | .. | ../* | */.. | */../* | *\\*)
+      /* | .. | ../* | */.. | */../* | *\\* | "")
         err "unsafe entry in archive: ${entry}"
         ;;
     esac
+    if ! printf '%s\n' "$entry" | grep -Eq '^[A-Za-z0-9._/-]+$'; then
+      err "disallowed characters in archive entry: ${entry}"
+    fi
+    if [ "$entry" = "$expected_bin" ]; then
+      found_bin=1
+    fi
   done
+  IFS="$old_ifs"
+  [ "$found_bin" -eq 1 ] || err "expected binary missing inside archive: ${expected_bin}"
 }
 
 parse_args() {
@@ -260,11 +301,14 @@ main() {
   actual="$(compute_sha256 "$archive_path")"
   [ "$actual" = "$expected" ] || err "SHA-256 mismatch for ${archive_name} (expected ${expected}, got ${actual})"
 
-  verify_archive_entries "$archive_path"
-  tar -xzf "$archive_path" -C "$TMPDIR_WORK"
+  bin_member="${archive_dir}/rostra"
+  verify_archive_entries "$archive_path" "$bin_member"
+  tar -xzf "$archive_path" -C "$TMPDIR_WORK" -- "$bin_member"
 
-  extracted_bin="${TMPDIR_WORK}/${archive_dir}/rostra"
-  [ -f "$extracted_bin" ] && [ ! -L "$extracted_bin" ] || err "expected regular binary missing inside archive: ${archive_dir}/rostra"
+  extracted_dir="${TMPDIR_WORK}/${archive_dir}"
+  extracted_bin="${TMPDIR_WORK}/${bin_member}"
+  [ -d "$extracted_dir" ] && [ ! -L "$extracted_dir" ] || err "unsafe archive directory: ${archive_dir}"
+  [ -f "$extracted_bin" ] && [ ! -L "$extracted_bin" ] || err "expected regular binary missing inside archive: ${bin_member}"
 
   dest_bin="${INSTALL_DIR}/rostra"
   [ ! -d "$dest_bin" ] || err "destination path is a directory: ${dest_bin}"

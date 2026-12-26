@@ -24,4 +24,4 @@ Initial Phase 1 release candidate (source-only; not yet published to GitHub Rele
 ### Security
 
 - Confined all MCP tool paths, referenced assets (including external `.gltf` buffer/image URIs and font directories), and symlinked output destinations inside the bound workspace root (`RST-SEC-001`).
-- Disabled workspace `rostra.toml` `ffmpeg_path` overrides in MCP mode so only host `ROSTRA_FFMPEG_PATH` or `PATH` is accepted.
+- Rejected workspace `rostra.toml` / `configPath` `ffmpeg_path` overrides in MCP mode with `RST-SEC-001` so only host `ROSTRA_FFMPEG_PATH` or `PATH` is accepted.
