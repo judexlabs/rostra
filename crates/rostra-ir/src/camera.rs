@@ -41,7 +41,11 @@ pub(crate) fn interpolate_transform(
             let t = b.easing.or(a.easing).unwrap_or(Easing::Linear).apply(raw_t);
             let p0 = a.position.map_or(base_pos, Vec3::from_array);
             let p1 = b.position.map_or(p0, Vec3::from_array);
-            let r0 = rotation_from_inputs(a.rotation_deg, a.rotation_quat);
+            let r0 = if a.rotation_deg.is_some() || a.rotation_quat.is_some() {
+                rotation_from_inputs(a.rotation_deg, a.rotation_quat)
+            } else {
+                base_rot
+            };
             let r1 = if b.rotation_deg.is_some() || b.rotation_quat.is_some() {
                 rotation_from_inputs(b.rotation_deg, b.rotation_quat)
             } else {
@@ -49,7 +53,8 @@ pub(crate) fn interpolate_transform(
             };
             let s0 = a.scale.map_or(base_scale, Vec3::from_array);
             let s1 = b.scale.map_or(s0, Vec3::from_array);
-            (p0.lerp(p1, t), r0.slerp(r1, t), s0.lerp(s1, t), a.teleport)
+            let teleport = entry.teleport || (a.teleport && local_frame == a.frame);
+            (p0.lerp(p1, t), r0.slerp(r1, t), s0.lerp(s1, t), teleport)
         }
         (Some(a), _) => (
             a.position.map_or(base_pos, Vec3::from_array),
@@ -59,7 +64,7 @@ pub(crate) fn interpolate_transform(
                 base_rot
             },
             a.scale.map_or(base_scale, Vec3::from_array),
-            a.teleport || entry.teleport,
+            entry.teleport || (a.teleport && local_frame == a.frame),
         ),
         (None, Some(b)) => (
             b.position.map_or(base_pos, Vec3::from_array),

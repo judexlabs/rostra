@@ -201,7 +201,13 @@ pub(crate) fn solve_shot_frame(
         .constraints
         .iter()
         .filter_map(|c| match c {
-            ConstraintSpec::AttachTo { entity_id, .. } => Some(entity_id.clone()),
+            ConstraintSpec::AttachTo {
+                entity_id,
+                parent_id,
+                ..
+            } if parent_id != entity_id && entities.contains_key(parent_id) => {
+                Some(entity_id.clone())
+            }
             _ => None,
         })
         .collect();

@@ -36,6 +36,7 @@ pub struct EvaluatedFrame {
     pub pixels_per_unit: f32,
     pub look: LookConfig,
     pub asset_hashes: BTreeMap<String, String>,
+    pub mask_colors: BTreeMap<String, String>,
     pub entities: BTreeMap<String, EntityTransform>,
     pub camera: SolvedCamera,
     pub active_visemes: BTreeMap<String, Vec<(String, f32)>>,
@@ -132,6 +133,8 @@ pub fn evaluate_timeline(
                 .cloned()
                 .collect();
 
+            let mask_colors =
+                resolve_frame_mask_colors(&solved.entities, &cast_mask_palette, &prop_mask_palette);
             frames.push(EvaluatedFrame {
                 frame: global_frame,
                 shot_id: solved.shot_id,
@@ -141,6 +144,7 @@ pub fn evaluate_timeline(
                 pixels_per_unit: scene.project.pixels_per_unit,
                 look: scene.look.clone(),
                 asset_hashes: asset_hashes.clone(),
+                mask_colors,
                 entities: solved.entities,
                 camera: solved.camera,
                 active_visemes,
@@ -221,6 +225,25 @@ fn build_mask_palettes(scene: &SceneIr) -> (BTreeMap<String, String>, BTreeMap<S
     }
 
     (cast_palette, prop_palette)
+}
+
+fn resolve_frame_mask_colors(
+    entities: &BTreeMap<String, EntityTransform>,
+    cast_palette: &BTreeMap<String, String>,
+    prop_palette: &BTreeMap<String, String>,
+) -> BTreeMap<String, String> {
+    let mut colors = BTreeMap::new();
+    for (entity_id, entity) in entities {
+        let color = entity
+            .actor_id
+            .as_ref()
+            .and_then(|aid| cast_palette.get(aid))
+            .or_else(|| prop_palette.get(entity_id));
+        if let Some(hex) = color {
+            colors.insert(entity_id.clone(), hex.clone());
+        }
+    }
+    colors
 }
 
 fn derive_unique_color(id: &str, used: &mut BTreeSet<String>) -> String {

@@ -87,6 +87,13 @@ pub fn compute_frame_hash(frame: &EvaluatedFrame, ctx: &FrameHashContext) -> Str
         hash_opt_str(&mut hasher, frame.asset_hashes.get(id).map(String::as_str));
     }
 
+    // Mask palette colors resolved for this frame
+    hasher.update(&(frame.mask_colors.len() as u64).to_le_bytes());
+    for (id, color) in &frame.mask_colors {
+        hash_str(&mut hasher, id);
+        hash_str(&mut hasher, color);
+    }
+
     // Entities (sorted by BTreeMap key)
     hasher.update(&(frame.entities.len() as u64).to_le_bytes());
     for (id, e) in &frame.entities {

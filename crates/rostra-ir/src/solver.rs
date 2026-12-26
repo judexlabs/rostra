@@ -38,7 +38,6 @@ pub(crate) fn topo_order(
             _ => None,
         };
         if let Some((child, parent)) = edge
-            && child != parent
             && entities.contains_key(child)
             && entities.contains_key(parent)
         {
@@ -109,7 +108,7 @@ pub(crate) fn apply_entity_constraints(
                 offset,
                 rotation_deg,
                 ..
-            } if cid == entity_id => {
+            } if cid == entity_id && parent_id != entity_id => {
                 if let Some(parent) = entities.get(parent_id).cloned() {
                     let parent_mat = bone
                         .as_deref()
@@ -127,7 +126,7 @@ pub(crate) fn apply_entity_constraints(
                 entity_id: cid,
                 support_id,
                 offset,
-            } if cid == entity_id => {
+            } if cid == entity_id && support_id != entity_id => {
                 if attached_ids.contains(entity_id) {
                     residuals.push(ConstraintResidual {
                         constraint_type: "on_top_of".to_owned(),
@@ -188,7 +187,7 @@ pub(crate) fn apply_entity_constraints(
             ConstraintSpec::FaceTarget {
                 entity_id: cid,
                 target_id,
-            } if cid == entity_id => {
+            } if cid == entity_id && target_id != entity_id => {
                 let target_pos = entities.get(target_id).map(|t| t.position);
                 if let (Some(tpos), Some(ent)) = (target_pos, entities.get_mut(entity_id)) {
                     let delta = Vec3::new(tpos.x - ent.position.x, 0.0, tpos.z - ent.position.z);
