@@ -84,8 +84,12 @@ impl PartBuilder {
                 let n = Vec3::new(ct * sp / rx, st / ry, ct * cp / rz)
                     .normalize_or_zero()
                     .to_array();
-                let vzone = if zone == FaceZone::HeadFront && cp > 0.35 && st.abs() < 0.72 {
-                    FaceZone::HeadFront
+                let vzone = if zone == FaceZone::HeadFront {
+                    if cp > 0.35 && st.abs() < 0.72 {
+                        FaceZone::HeadFront
+                    } else {
+                        FaceZone::None
+                    }
                 } else {
                     zone
                 };

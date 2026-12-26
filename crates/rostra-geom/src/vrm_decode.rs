@@ -1,12 +1,19 @@
 //! glTF mesh/morph extraction and image pixel conversion helpers for `vrm_gltf`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use glam::{Mat4, Vec3};
 use serde_json::Value;
 
 use crate::humanoid::{HUMANOID_EXPRESSIONS, TextureData};
 use crate::mesh::{GeomError, MorphTargetDelta, TriMesh, unit_face_normal_f64};
+
+/// Per-node morph target bind parsed from `VRMC_vrm.expressions.preset.*.morphTargetBinds`.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct ExpressionBind {
+    pub node: Option<usize>,
+    pub local_index: usize,
+}
 
 /// Convert any decoded `gltf::image::Data` pixel layout into tightly packed RGBA8 bytes.
 pub(crate) fn image_to_rgba8(img: &gltf::image::Data, name: String) -> TextureData {
@@ -97,27 +104,111 @@ fn read_target_names(mesh: &gltf::Mesh) -> Vec<String> {
         .unwrap_or_default()
 }
 
+struct MorphAccumulator {
+    names: Vec<String>,
+    pos: Vec<Vec<[f32; 3]>>,
+    norm: Vec<Vec<[f32; 3]>>,
+    name_to_global: HashMap<String, usize>,
+    node_target_to_global: HashMap<(usize, usize), usize>,
+}
+
+impl MorphAccumulator {
+    fn new() -> Self {
+        Self {
+            names: Vec::new(),
+            pos: Vec::new(),
+            norm: Vec::new(),
+            name_to_global: HashMap::new(),
+            node_target_to_global: HashMap::new(),
+        }
+    }
+
+    fn resolve_slot(
+        &mut self,
+        node_idx: usize,
+        local_ti: usize,
+        local_name: Option<&str>,
+        base_vert: usize,
+        node_used: &mut HashSet<usize>,
+    ) -> usize {
+        if let Some(&g) = self.node_target_to_global.get(&(node_idx, local_ti)) {
+            node_used.insert(g);
+            return g;
+        }
+        if let Some(name) = local_name
+            && let Some(&g) = self.name_to_global.get(name)
+            && !node_used.contains(&g)
+        {
+            self.node_target_to_global.insert((node_idx, local_ti), g);
+            node_used.insert(g);
+            return g;
+        }
+        let g = self.pos.len();
+        let resolved_name = local_name
+            .map(str::to_owned)
+            .unwrap_or_else(|| format!("target_n{node_idx}_{local_ti}"));
+        self.names.push(resolved_name.clone());
+        self.pos.push(vec![[0.0; 3]; base_vert]);
+        self.norm.push(vec![[0.0; 3]; base_vert]);
+        if let Some(name) = local_name {
+            self.name_to_global.entry(name.to_owned()).or_insert(g);
+        }
+        self.node_target_to_global.insert((node_idx, local_ti), g);
+        node_used.insert(g);
+        g
+    }
+
+    fn append_deltas(&mut self, slot: usize, base_vert: usize, dp: &[[f32; 3]], dn: &[[f32; 3]]) {
+        if self.pos[slot].len() < base_vert {
+            self.pos[slot].resize(base_vert, [0.0; 3]);
+            self.norm[slot].resize(base_vert, [0.0; 3]);
+        }
+        self.pos[slot].extend_from_slice(dp);
+        self.norm[slot].extend_from_slice(dn);
+    }
+
+    fn finalize(
+        mut self,
+        total_v: usize,
+    ) -> (Vec<MorphTargetDelta>, HashMap<(usize, usize), usize>) {
+        let mut out = Vec::with_capacity(self.pos.len());
+        for ti in 0..self.pos.len() {
+            self.pos[ti].resize(total_v, [0.0; 3]);
+            self.norm[ti].resize(total_v, [0.0; 3]);
+            out.push(MorphTargetDelta {
+                name: self.names[ti].clone(),
+                position_deltas: std::mem::take(&mut self.pos[ti]),
+                normal_deltas: std::mem::take(&mut self.norm[ti]),
+            });
+        }
+        (out, self.node_target_to_global)
+    }
+}
+
 /// Extract combined geometry, remapped skinning buffers, morph targets, and expression indices.
 pub(crate) fn extract_mesh_and_expressions(
     doc: &gltf::Document,
     buffers: &[gltf::buffer::Data],
-    vrm_expressions: &HashMap<String, usize>,
+    vrm_expression_binds: &HashMap<String, Vec<ExpressionBind>>,
     worlds: &HashMap<usize, Mat4>,
     skin_to_bone: &HashMap<usize, u16>,
 ) -> Result<(TriMesh, HashMap<String, usize>), GeomError> {
     let mut mesh = TriMesh::default();
-    let mut morph_names: Vec<String> = Vec::new();
-    let mut morph_pos: Vec<Vec<[f32; 3]>> = Vec::new();
-    let mut morph_norm: Vec<Vec<[f32; 3]>> = Vec::new();
+    let mut morphs = MorphAccumulator::new();
+    let mut first_mesh_node: Option<usize> = None;
 
     for node in doc.nodes() {
         let Some(gltf_mesh) = node.mesh() else {
             continue;
         };
+        let node_idx = node.index();
+        if first_mesh_node.is_none() {
+            first_mesh_node = Some(node_idx);
+        }
         let node_world = if node.skin().is_some() {
             Mat4::IDENTITY
         } else {
-            worlds.get(&node.index()).copied().unwrap_or(Mat4::IDENTITY)
+            worlds.get(&node_idx).copied().unwrap_or(Mat4::IDENTITY)
         };
         let joint_remap: Vec<u16> = node
             .skin()
@@ -128,6 +219,7 @@ pub(crate) fn extract_mesh_and_expressions(
             })
             .unwrap_or_default();
         let target_names = read_target_names(&gltf_mesh);
+        let mut node_used_globals = HashSet::new();
 
         for prim in gltf_mesh.primitives() {
             let reader = prim.reader(|b| buffers.get(b.index()).map(|d| d.0.as_slice()));
@@ -196,20 +288,17 @@ pub(crate) fn extract_mesh_and_expressions(
             }
 
             for (ti, (dp_opt, dn_opt, _)) in reader.read_morph_targets().enumerate() {
-                while morph_pos.len() <= ti {
-                    let name = target_names
-                        .get(morph_pos.len())
-                        .filter(|s| !s.is_empty())
-                        .cloned()
-                        .unwrap_or_else(|| format!("target_{}", morph_pos.len()));
-                    morph_names.push(name);
-                    morph_pos.push(vec![[0.0; 3]; base_vert]);
-                    morph_norm.push(vec![[0.0; 3]; base_vert]);
-                }
-                if morph_pos[ti].len() < base_vert {
-                    morph_pos[ti].resize(base_vert, [0.0; 3]);
-                    morph_norm[ti].resize(base_vert, [0.0; 3]);
-                }
+                let local_name = target_names
+                    .get(ti)
+                    .map(String::as_str)
+                    .filter(|s| !s.is_empty());
+                let slot = morphs.resolve_slot(
+                    node_idx,
+                    ti,
+                    local_name,
+                    base_vert,
+                    &mut node_used_globals,
+                );
                 let dp_vals: Vec<[f32; 3]> = dp_opt
                     .map(|it| {
                         it.map(|d| node_world.transform_vector3(Vec3::from_array(d)).to_array())
@@ -222,8 +311,7 @@ pub(crate) fn extract_mesh_and_expressions(
                             .collect()
                     })
                     .unwrap_or_else(|| vec![[0.0; 3]; vcount]);
-                morph_pos[ti].extend(dp_vals);
-                morph_norm[ti].extend(dn_vals);
+                morphs.append_deltas(slot, base_vert, &dp_vals, &dn_vals);
             }
 
             mesh.positions.extend(positions);
@@ -240,25 +328,33 @@ pub(crate) fn extract_mesh_and_expressions(
     fill_missing_normals(&mut mesh);
 
     let total_v = mesh.positions.len();
-    for ti in 0..morph_pos.len() {
-        morph_pos[ti].resize(total_v, [0.0; 3]);
-        morph_norm[ti].resize(total_v, [0.0; 3]);
-        mesh.morph_targets.push(MorphTargetDelta {
-            name: morph_names[ti].clone(),
-            position_deltas: std::mem::take(&mut morph_pos[ti]),
-            normal_deltas: std::mem::take(&mut morph_norm[ti]),
-        });
-    }
+    let (morph_targets, node_target_to_global) = morphs.finalize(total_v);
+    let morph_len = morph_targets.len();
+    mesh.morph_targets = morph_targets;
 
-    let mut expressions = vrm_expressions.clone();
+    let mut expressions = HashMap::new();
+    for (expr, binds) in vrm_expression_binds {
+        for bind in binds {
+            let target_node = bind.node.or(first_mesh_node);
+            if let Some(n) = target_node
+                && let Some(&g_idx) = node_target_to_global.get(&(n, bind.local_index))
+                && g_idx < morph_len
+            {
+                expressions.insert(expr.clone(), g_idx);
+                break;
+            }
+        }
+    }
     for (ti, mt) in mesh.morph_targets.iter().enumerate() {
         if let Some(std_name) = HUMANOID_EXPRESSIONS
             .iter()
             .find(|&&e| e.eq_ignore_ascii_case(&mt.name))
+            && !vrm_expression_binds.contains_key(*std_name)
         {
             expressions.entry((*std_name).to_owned()).or_insert(ti);
         }
     }
+    expressions.retain(|_, &mut idx| idx < morph_len);
     Ok((mesh, expressions))
 }
 

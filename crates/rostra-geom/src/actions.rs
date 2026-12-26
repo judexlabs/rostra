@@ -49,14 +49,15 @@ pub fn sample_action_primitive(
             set_deg(&mut pose, "spine", [2.0, -stride * 4.0, -stride * 1.5]);
             set_deg(&mut pose, "chest", [1.5, -stride * 4.5, 0.0]);
             set_deg(&mut pose, "upper_leg_l", [stride * 28.0, 0.0, 0.0]);
-            set_deg(&mut pose, "lower_leg_l", [-lift_l * 34.0, 0.0, 0.0]);
+            // Right-handed +Y up / +Z forward / +X left: +X bends downward leg backward (-Z).
+            set_deg(&mut pose, "lower_leg_l", [lift_l * 34.0, 0.0, 0.0]);
             set_deg(
                 &mut pose,
                 "foot_l",
                 [lift_l * 12.0 - stride * 8.0, 0.0, 0.0],
             );
             set_deg(&mut pose, "upper_leg_r", [opp * 28.0, 0.0, 0.0]);
-            set_deg(&mut pose, "lower_leg_r", [-lift_r * 34.0, 0.0, 0.0]);
+            set_deg(&mut pose, "lower_leg_r", [lift_r * 34.0, 0.0, 0.0]);
             set_deg(&mut pose, "foot_r", [lift_r * 12.0 - opp * 8.0, 0.0, 0.0]);
             set_deg(&mut pose, "upper_arm_l", [opp * 22.0, 0.0, 10.0]);
             set_deg(
@@ -82,12 +83,13 @@ pub fn sample_action_primitive(
         }
         ActionPrimitive::PointAt => {
             let steady = (t * TAU * 0.5 + phi).sin() * 1.5;
-            set_deg(&mut pose, "chest", [2.0, -10.0, 0.0]);
-            set_deg(&mut pose, "head", [-2.0, 10.0, 0.0]);
-            set_deg(&mut pose, "shoulder_r", [0.0, -6.0, 0.0]);
-            set_deg(&mut pose, "upper_arm_r", [-82.0 + steady, -8.0, -8.0]);
-            set_deg(&mut pose, "lower_arm_r", [-12.0, 0.0, 0.0]);
-            set_deg(&mut pose, "hand_r", [4.0, 0.0, 0.0]);
+            // T-pose right arm extends along -X; Ry(+θ) swings -X forward toward +Z, Rz(-θ) levels it.
+            set_deg(&mut pose, "chest", [2.0, 4.0, 0.0]);
+            set_deg(&mut pose, "head", [-2.0, -4.0, 0.0]);
+            set_deg(&mut pose, "shoulder_r", [0.0, 6.0, 0.0]);
+            set_deg(&mut pose, "upper_arm_r", [0.0, 76.0 + steady, -16.0]);
+            set_deg(&mut pose, "lower_arm_r", [0.0, 4.0, -6.0]);
+            set_deg(&mut pose, "hand_r", [0.0, 0.0, 0.0]);
         }
         ActionPrimitive::Nod => {
             let nod = (t * TAU * 1.6 + phi).sin();
@@ -176,6 +178,45 @@ pub fn blend_poses(base: &BonePoseMap, overlay: &BonePoseMap, weight: f32) -> Bo
     out
 }
 
+fn action_primitive_tag(primitive: ActionPrimitive) -> u64 {
+    match primitive {
+        ActionPrimitive::IdleBreath => 0,
+        ActionPrimitive::WalkCycle => 1,
+        ActionPrimitive::Wave => 2,
+        ActionPrimitive::PointAt => 3,
+        ActionPrimitive::Nod => 4,
+        ActionPrimitive::ShakeHead => 5,
+        ActionPrimitive::Sit => 6,
+        ActionPrimitive::TurnTo => 7,
+        ActionPrimitive::HoldProp => 8,
+        ActionPrimitive::PresentGesture => 9,
+    }
+}
+
+fn stable_clip_seed(base_seed: u64, clip: &ActionClip) -> u64 {
+    let mut hash = 0xcbf2_9ce4_8422_2325_u64;
+    let mix = |h: &mut u64, bytes: &[u8]| {
+        for &b in bytes {
+            *h ^= u64::from(b);
+            *h = h.wrapping_mul(0x0100_0000_01b3);
+        }
+    };
+    mix(&mut hash, &base_seed.to_le_bytes());
+    mix(
+        &mut hash,
+        &action_primitive_tag(clip.primitive).to_le_bytes(),
+    );
+    mix(&mut hash, &clip.start_frame.to_le_bytes());
+    mix(&mut hash, &clip.end_frame.to_le_bytes());
+    if let Some(target) = clip.target_id.as_deref() {
+        mix(&mut hash, &[1]);
+        mix(&mut hash, target.as_bytes());
+    } else {
+        mix(&mut hash, &[0]);
+    }
+    hash
+}
+
 /// Evaluate and additively combine all active `ActionClip` entries at `local_frame`.
 pub fn sample_action_clips(
     clips: &[ActionClip],
@@ -184,7 +225,7 @@ pub fn sample_action_clips(
     seed: u64,
 ) -> BonePoseMap {
     let mut pose = BonePoseMap::new();
-    for (idx, clip) in clips.iter().enumerate() {
+    for clip in clips {
         if local_frame < clip.start_frame || local_frame >= clip.end_frame {
             continue;
         }
@@ -195,7 +236,7 @@ pub fn sample_action_clips(
             1.0
         };
         let scaled_frame = (elapsed as f32 * speed).round() as u32;
-        let clip_seed = seed.wrapping_add((idx as u64).wrapping_mul(0x517C_C1B7_2722_0A95));
+        let clip_seed = stable_clip_seed(seed, clip);
         let sampled = sample_action_primitive(&clip.primitive, scaled_frame, fps, clip_seed);
         pose = blend_poses(&pose, &sampled, clip.weight);
     }

@@ -46,8 +46,9 @@ impl Skeleton {
     /// Compute rest-pose world positions for every bone by walking the parent hierarchy.
     pub fn world_bind_positions(&self) -> Vec<[f32; 3]> {
         let mut cache: Vec<Option<Vec3>> = vec![None; self.bones.len()];
+        let mut visiting = vec![false; self.bones.len()];
         for idx in 0..self.bones.len() {
-            resolve_bind_pos(&self.bones, idx, &mut cache);
+            resolve_bind_pos(&self.bones, idx, &mut cache, &mut visiting);
         }
         cache
             .into_iter()
@@ -67,8 +68,9 @@ impl Skeleton {
     /// Evaluate posed world-space bone matrices from local bone rotations.
     pub fn world_transforms(&self, pose: &BonePoseMap) -> Vec<Mat4> {
         let mut cache: Vec<Option<Mat4>> = vec![None; self.bones.len()];
+        let mut visiting = vec![false; self.bones.len()];
         for idx in 0..self.bones.len() {
-            resolve_posed_mat(&self.bones, idx, pose, &mut cache);
+            resolve_posed_mat(&self.bones, idx, pose, &mut cache, &mut visiting);
         }
         cache
             .into_iter()
@@ -77,16 +79,28 @@ impl Skeleton {
     }
 }
 
-fn resolve_bind_pos(bones: &[Bone], idx: usize, cache: &mut [Option<Vec3>]) -> Vec3 {
+fn resolve_bind_pos(
+    bones: &[Bone],
+    idx: usize,
+    cache: &mut [Option<Vec3>],
+    visiting: &mut [bool],
+) -> Vec3 {
     if let Some(p) = cache[idx] {
         return p;
     }
+    if visiting[idx] {
+        return Vec3::ZERO;
+    }
+    visiting[idx] = true;
     let bone = &bones[idx];
     let local = Vec3::from_array(bone.local_translation);
     let world = match bone.parent {
-        Some(pi) if pi != idx && pi < bones.len() => resolve_bind_pos(bones, pi, cache) + local,
+        Some(pi) if pi != idx && pi < bones.len() => {
+            resolve_bind_pos(bones, pi, cache, visiting) + local
+        }
         _ => local,
     };
+    visiting[idx] = false;
     cache[idx] = Some(world);
     world
 }
@@ -96,10 +110,15 @@ fn resolve_posed_mat(
     idx: usize,
     pose: &BonePoseMap,
     cache: &mut [Option<Mat4>],
+    visiting: &mut [bool],
 ) -> Mat4 {
     if let Some(m) = cache[idx] {
         return m;
     }
+    if visiting[idx] {
+        return Mat4::IDENTITY;
+    }
+    visiting[idx] = true;
     let bone = &bones[idx];
     let rot = pose
         .get(&bone.name)
@@ -109,10 +128,11 @@ fn resolve_posed_mat(
     let local = Mat4::from_rotation_translation(rot, Vec3::from_array(bone.local_translation));
     let world = match bone.parent {
         Some(pi) if pi != idx && pi < bones.len() => {
-            resolve_posed_mat(bones, pi, pose, cache) * local
+            resolve_posed_mat(bones, pi, pose, cache, visiting) * local
         }
         _ => local,
     };
+    visiting[idx] = false;
     cache[idx] = Some(world);
     world
 }

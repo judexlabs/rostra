@@ -13,7 +13,7 @@ description = "Parametric 3D geometry, watertight checks, stylized humanoid rig,
 glam.workspace = true
 gltf = { version = "1.4", features = ["extensions", "extras"] }
 manifold-rust = "0.19"
-parry3d = "0.31"
+parry3d = "0.27"
 rostra-ir = { path = "../rostra-ir" }
 serde.workspace = true
 serde_json.workspace = true

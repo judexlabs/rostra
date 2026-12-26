@@ -10,7 +10,7 @@ use crate::humanoid::{
     Bone, HUMANOID_BONES, RiggedCharacter, Skeleton, TextureData, build_bone_colliders,
 };
 use crate::mesh::GeomError;
-use crate::vrm_decode::{extract_mesh_and_expressions, image_to_rgba8};
+use crate::vrm_decode::{ExpressionBind, extract_mesh_and_expressions, image_to_rgba8};
 
 const VRM_TO_ROSTRA_BONES: [(&str, &str); 19] = [
     ("hips", "hips"),
@@ -52,7 +52,7 @@ const VRM_EXPRESSION_MAP: [(&str, &str); 12] = [
 struct VrmMetadata {
     is_vrm_zero: bool,
     node_to_bone: HashMap<usize, String>,
-    expression_to_morph: HashMap<String, usize>,
+    expression_binds: HashMap<String, Vec<ExpressionBind>>,
 }
 
 fn parse_vrm_metadata(doc: &gltf::Document) -> VrmMetadata {
@@ -60,7 +60,7 @@ fn parse_vrm_metadata(doc: &gltf::Document) -> VrmMetadata {
         is_vrm_zero: doc.extension_value("VRM").is_some()
             && doc.extension_value("VRMC_vrm").is_none(),
         node_to_bone: HashMap::new(),
-        expression_to_morph: HashMap::new(),
+        expression_binds: HashMap::new(),
     };
     // Decision 2A: VRMC_springBone and VRMC_materials_mtoon are intentionally ignored.
     let Some(vrm) = doc.extension_value("VRMC_vrm") else {
@@ -95,26 +95,40 @@ fn parse_vrm_metadata(doc: &gltf::Document) -> VrmMetadata {
         .and_then(Value::as_object)
     {
         for (vrm_expr, rostra_expr) in VRM_EXPRESSION_MAP {
-            if let Some(morph_idx) = presets
+            if let Some(arr) = presets
                 .get(vrm_expr)
                 .and_then(|p| p.get("morphTargetBinds"))
                 .and_then(Value::as_array)
-                .and_then(|arr| arr.first())
-                .and_then(|b| b.get("index"))
-                .and_then(Value::as_u64)
-                .and_then(|v| usize::try_from(v).ok())
             {
-                meta.expression_to_morph
-                    .insert(rostra_expr.to_owned(), morph_idx);
+                let mut binds = Vec::with_capacity(arr.len());
+                for b in arr {
+                    let node = b
+                        .get("node")
+                        .and_then(Value::as_u64)
+                        .and_then(|v| usize::try_from(v).ok());
+                    if let Some(local_index) = b
+                        .get("index")
+                        .and_then(Value::as_u64)
+                        .and_then(|v| usize::try_from(v).ok())
+                    {
+                        binds.push(ExpressionBind { node, local_index });
+                    }
+                }
+                if !binds.is_empty() {
+                    meta.expression_binds.insert(rostra_expr.to_owned(), binds);
+                }
             }
         }
     }
     meta
 }
 
+type NodeGraph = (HashMap<usize, Option<usize>>, HashMap<usize, Mat4>);
+
 fn compute_node_worlds_and_parents(
     doc: &gltf::Document,
-) -> (HashMap<usize, Option<usize>>, HashMap<usize, Mat4>) {
+    path: &Path,
+) -> Result<NodeGraph, GeomError> {
     let mut parents: HashMap<usize, Option<usize>> = HashMap::new();
     let mut worlds: HashMap<usize, Mat4> = HashMap::new();
     for node in doc.nodes() {
@@ -123,20 +137,64 @@ fn compute_node_worlds_and_parents(
             parents.insert(child.index(), Some(node.index()));
         }
     }
+    let mut visiting = HashSet::new();
+    let mut visited = HashSet::new();
     for scene in doc.scenes() {
         for root in scene.nodes() {
-            walk_node(&root, Mat4::IDENTITY, &mut worlds);
+            walk_node(
+                &root,
+                Mat4::IDENTITY,
+                path,
+                &mut visiting,
+                &mut visited,
+                &mut worlds,
+            )?;
         }
     }
-    (parents, worlds)
+    // Catch disconnected cyclic components that are unreachable from scene roots.
+    for node in doc.nodes() {
+        if visited.contains(&node.index()) {
+            continue;
+        }
+        walk_node(
+            &node,
+            Mat4::IDENTITY,
+            path,
+            &mut visiting,
+            &mut visited,
+            &mut worlds,
+        )?;
+    }
+    Ok((parents, worlds))
 }
 
-fn walk_node(node: &gltf::Node, parent_world: Mat4, worlds: &mut HashMap<usize, Mat4>) {
-    let world = parent_world * Mat4::from_cols_array_2d(&node.transform().matrix());
-    worlds.insert(node.index(), world);
-    for child in node.children() {
-        walk_node(&child, world, worlds);
+fn walk_node(
+    node: &gltf::Node,
+    parent_world: Mat4,
+    path: &Path,
+    visiting: &mut HashSet<usize>,
+    visited: &mut HashSet<usize>,
+    worlds: &mut HashMap<usize, Mat4>,
+) -> Result<(), GeomError> {
+    let idx = node.index();
+    if visiting.contains(&idx) {
+        return Err(GeomError::GltfLoad {
+            path: path.display().to_string(),
+            message: format!("cycle detected in glTF node graph at node {idx}"),
+        });
     }
+    if visited.contains(&idx) {
+        return Ok(());
+    }
+    visiting.insert(idx);
+    let world = parent_world * Mat4::from_cols_array_2d(&node.transform().matrix());
+    worlds.insert(idx, world);
+    for child in node.children() {
+        walk_node(&child, world, path, visiting, visited, worlds)?;
+    }
+    visiting.remove(&idx);
+    visited.insert(idx);
+    Ok(())
 }
 
 fn extract_skeleton(
@@ -144,7 +202,8 @@ fn extract_skeleton(
     meta: &VrmMetadata,
     parents: &HashMap<usize, Option<usize>>,
     worlds: &HashMap<usize, Mat4>,
-) -> (Skeleton, HashMap<usize, u16>) {
+    path: &Path,
+) -> Result<(Skeleton, HashMap<usize, u16>), GeomError> {
     let mut ordered_nodes: Vec<usize> = Vec::new();
     let mut seen = HashSet::new();
 
@@ -197,8 +256,15 @@ fn extract_skeleton(
             });
 
         let mut cursor = parents.get(&node_idx).copied().flatten();
+        let mut seen_parents = HashSet::from([node_idx]);
         let mut parent_skel = None;
         while let Some(pid) = cursor {
+            if !seen_parents.insert(pid) {
+                return Err(GeomError::GltfLoad {
+                    path: path.display().to_string(),
+                    message: format!("cycle detected in glTF bone parent chain at node {pid}"),
+                });
+            }
             if let Some(&psi) = node_to_skel.get(&pid) {
                 parent_skel = Some(psi);
                 break;
@@ -233,7 +299,7 @@ fn extract_skeleton(
         name_to_index,
     };
     skeleton.recompute_inverse_bind_matrices();
-    (skeleton, skin_to_bone)
+    Ok((skeleton, skin_to_bone))
 }
 
 fn should_flip_to_plus_z(skeleton: &Skeleton, is_vrm_zero: bool) -> bool {
@@ -270,12 +336,12 @@ pub fn load_gltf_or_vrm(path: &Path, target_height_m: f32) -> Result<RiggedChara
     })?;
 
     let meta = parse_vrm_metadata(&doc);
-    let (parents, worlds) = compute_node_worlds_and_parents(&doc);
-    let (mut skeleton, skin_to_bone) = extract_skeleton(&doc, &meta, &parents, &worlds);
+    let (parents, worlds) = compute_node_worlds_and_parents(&doc, path)?;
+    let (mut skeleton, skin_to_bone) = extract_skeleton(&doc, &meta, &parents, &worlds, path)?;
     let (mut mesh, expressions) = extract_mesh_and_expressions(
         &doc,
         &buffers,
-        &meta.expression_to_morph,
+        &meta.expression_binds,
         &worlds,
         &skin_to_bone,
     )?;
@@ -329,19 +395,12 @@ pub fn load_gltf_or_vrm(path: &Path, target_height_m: f32) -> Result<RiggedChara
         }
     }
     for bone in &mut skeleton.bones {
-        if bone.parent.is_none() {
-            bone.local_translation = [
-                bone.local_translation[0] * scale,
-                (bone.local_translation[1] - min_y) * scale,
-                bone.local_translation[2] * scale,
-            ];
-        } else {
-            bone.local_translation = [
-                bone.local_translation[0] * scale,
-                bone.local_translation[1] * scale,
-                bone.local_translation[2] * scale,
-            ];
-        }
+        let y_off = if bone.parent.is_none() { min_y } else { 0.0 };
+        bone.local_translation = [
+            bone.local_translation[0] * scale,
+            (bone.local_translation[1] - y_off) * scale,
+            bone.local_translation[2] * scale,
+        ];
     }
     skeleton.recompute_inverse_bind_matrices();
 
