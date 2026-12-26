@@ -42,8 +42,8 @@ pub use inspect::{
 };
 pub use metrics::{RenderedContrastSample, RenderedFrameStats, compute_rendered_frame_metrics};
 pub use pass_2d::{
-    Composite2dReport, Evaluated2dLayer, TypographyItem, Vector2dItem, composite_2d_pass,
-    composite_2d_pass_with_report,
+    Composite2dReport, Evaluated2dLayer, TypographyItem, Vector2dItem, build_evaluated_2d_layer,
+    composite_2d_pass, composite_2d_pass_with_report,
 };
 pub use pass_pose::{
     ActorPoseRecord, BODY_18_KEYPOINTS, BODY_18_LIMBS, CameraFrameRecord, Keypoint2d, Keypoint3d,

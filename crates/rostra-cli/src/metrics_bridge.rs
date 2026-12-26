@@ -1,22 +1,65 @@
-//! In-memory rendered-frame sampling bridge mapping `rostra-render` stats to `rostra-gate`.
+//! In-memory rendered-frame sampling bridge sharing `rostra_render::build_evaluated_2d_layer`.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use glam::Vec3;
 use rostra_gate::{ContrastSample, RenderedFrameMetrics};
-use rostra_geom::{FontRegistry, Puppet2dScene, ResolvedAssetBank};
-use rostra_ir::{
-    AssetSpec, BoundsProvider, ConstraintSpec, EntityRole, EvaluatedFrame, SceneIr, TypographyAsset,
-};
+use rostra_geom::{FontRegistry, ResolvedAssetBank};
+use rostra_ir::{BoundsProvider, ConstraintSpec, EntityRole, EvaluatedFrame, SceneIr};
 use rostra_render::{
-    Evaluated2dLayer, GpuAssetBank, Puppet2dPose, RenderContext, RenderedFrameStats,
-    TypographyItem, Vector2dItem, composite_2d_pass_with_report, compute_rendered_frame_metrics,
-    render_3d_passes,
+    FrameBuffers3d, GpuAssetBank, RenderContext, RenderedFrameStats, build_evaluated_2d_layer,
+    composite_2d_pass_with_report, compute_rendered_frame_metrics, render_3d_passes,
 };
 
 use crate::assets::LoadedWorkspace;
 use crate::error::CliError;
+
+/// Render a single frame including 3D/2.5D passes and pure-2D compositing via `rostra-render`.
+#[allow(clippy::too_many_arguments)]
+pub fn render_frame_with_2d(
+    ctx: &mut RenderContext,
+    ws: &LoadedWorkspace,
+    frame: &EvaluatedFrame,
+    gpu_bank: &GpuAssetBank,
+    card_bank: &GpuAssetBank,
+    font_dirs: &[PathBuf],
+    fonts: &FontRegistry,
+    strict_env: bool,
+) -> Result<FrameBuffers3d, CliError> {
+    let mut fb = render_3d_passes(ctx, frame, card_bank)?;
+    let layer_2d = build_evaluated_2d_layer(
+        frame,
+        &ws.scene,
+        gpu_bank,
+        &ws.vector_scenes,
+        &ws.base_dir,
+        font_dirs,
+        strict_env,
+    );
+    let _report = composite_2d_pass_with_report(ctx, &mut fb, &layer_2d, fonts)?;
+    Ok(fb)
+}
+
+/// Compute refined visibility/occluder/contrast metrics from a composited [`FrameBuffers3d`],
+/// excluding `Floor`/`Backdrop`/`Background` and `attach_to` children from occlusion.
+pub fn compute_refined_frame_metrics(
+    frame: &EvaluatedFrame,
+    scene: &SceneIr,
+    fb: &FrameBuffers3d,
+    bank: &ResolvedAssetBank,
+) -> RenderedFrameMetrics {
+    let projected_boxes = project_entity_boxes(frame, bank);
+    let stats = compute_rendered_frame_metrics(
+        frame,
+        &fb.beauty_rgba,
+        &fb.mask_rgb,
+        Some(&projected_boxes),
+    );
+    let mut metrics = map_rendered_stats(stats);
+    refine_mask_visibility(frame, scene, &fb.mask_rgb, &projected_boxes, &mut metrics);
+    metrics
+}
 
 /// Render sampled frames purely in memory and map stats 1:1 to `rostra_gate::RenderedFrameMetrics`.
 pub fn sample_rendered_metrics(
@@ -31,48 +74,18 @@ pub fn sample_rendered_metrics(
     let card_bank = card_only_bank(&gpu_bank);
     let font_dirs = ws.collect_font_dirs()?;
     let fonts = FontRegistry::new(&font_dirs);
-    let typo_map: BTreeMap<&str, &TypographyAsset> = ws
-        .scene
-        .assets
-        .iter()
-        .filter_map(|a| match a {
-            AssetSpec::Typography(t) => Some((t.id.as_str(), t)),
-            _ => None,
-        })
-        .collect();
 
     let mut out = Vec::new();
     for frame in &ws.timeline.frames {
         if frame.local_frame != 0 && !frame.local_frame.is_multiple_of(step) {
             continue;
         }
-        let mut fb = render_3d_passes(&mut ctx, frame, &card_bank)?;
-        let layer_2d = build_2d_layer(
-            frame,
-            &gpu_bank,
-            &ws.vector_scenes,
-            &typo_map,
-            &ws.base_dir,
-            &font_dirs,
-            strict_env,
-        );
-        let _report = composite_2d_pass_with_report(&mut ctx, &mut fb, &layer_2d, &fonts)?;
-        let projected_boxes = project_entity_boxes(frame, &ws.bank);
-        let stats = compute_rendered_frame_metrics(
-            frame,
-            &fb.beauty_rgba,
-            &fb.mask_rgb,
-            Some(&projected_boxes),
-        );
-        let mut metrics = map_rendered_stats(stats);
-        refine_mask_visibility(
-            frame,
-            &ws.scene,
-            &fb.mask_rgb,
-            &projected_boxes,
-            &mut metrics,
-        );
-        out.push(metrics);
+        let fb = render_frame_with_2d(
+            &mut ctx, ws, frame, &gpu_bank, &card_bank, &font_dirs, &fonts, strict_env,
+        )?;
+        out.push(compute_refined_frame_metrics(
+            frame, &ws.scene, &fb, &ws.bank,
+        ));
     }
     Ok(out)
 }
@@ -260,109 +273,4 @@ fn project_entity_boxes(
         }
     }
     map
-}
-
-fn build_2d_layer(
-    frame: &EvaluatedFrame,
-    assets: &GpuAssetBank,
-    vector_scenes: &BTreeMap<String, Puppet2dScene>,
-    typo_map: &BTreeMap<&str, &TypographyAsset>,
-    base_dir: &Path,
-    font_dirs: &[PathBuf],
-    strict_env: bool,
-) -> Evaluated2dLayer {
-    let mut layer = Evaluated2dLayer {
-        base_dir: base_dir.to_path_buf(),
-        font_dirs: font_dirs.to_vec(),
-        strict_env,
-        ..Evaluated2dLayer::default()
-    };
-    let w = frame.resolution[0].max(1) as f32;
-    let h = frame.resolution[1].max(1) as f32;
-    let vp = frame.camera.proj_matrix(w / h) * frame.camera.view_matrix();
-
-    for entity in frame.entities.values() {
-        if !entity.visible {
-            continue;
-        }
-        let clip = vp * entity.position.extend(1.0);
-        if !clip.w.is_finite() || clip.w <= 1e-4 {
-            continue;
-        }
-        let ndc = clip.truncate() / clip.w;
-        if !(0.0..=1.0).contains(&ndc.z) {
-            continue;
-        }
-        let pos_px = [(ndc.x * 0.5 + 0.5) * w, (0.5 - ndc.y * 0.5) * h];
-        let v = entity.rotation.normalize() * Vec3::X;
-        let rot_deg = v.y.atan2(v.x).to_degrees();
-        let mask_color_hex = frame.mask_colors.get(&entity.entity_id).cloned();
-
-        if let Some(puppet) = assets.puppets.get(&entity.asset_id)
-            && !puppet.card_mode
-        {
-            layer.puppets.push(Vector2dItem {
-                entity_id: entity.entity_id.clone(),
-                scene: puppet.clone(),
-                position_px: pos_px,
-                scale: [entity.scale.x, entity.scale.y],
-                rotation_deg: rot_deg,
-                pose: Puppet2dPose::default(),
-                mask_color_hex,
-                visible: true,
-            });
-        } else if let Some(vec_scene) = vector_scenes.get(&entity.asset_id)
-            && !vec_scene.card_mode
-        {
-            layer.vectors.push(Vector2dItem {
-                entity_id: entity.entity_id.clone(),
-                scene: vec_scene.clone(),
-                position_px: pos_px,
-                scale: [entity.scale.x, entity.scale.y],
-                rotation_deg: rot_deg,
-                pose: Puppet2dPose::default(),
-                mask_color_hex,
-                visible: true,
-            });
-        } else if let Some(typo) = typo_map.get(entity.asset_id.as_str())
-            && !typo.card_mode
-        {
-            layer.typography.push(TypographyItem {
-                entity_id: entity.entity_id.clone(),
-                asset: (*typo).clone(),
-                position_px: pos_px,
-                max_width_px: w * 0.85,
-                mask_color_hex,
-                visible: true,
-            });
-        }
-    }
-
-    for (idx, cue) in frame.active_captions.iter().enumerate() {
-        let mut asset = cue
-            .asset_id
-            .as_deref()
-            .and_then(|id| typo_map.get(id).copied().cloned())
-            .unwrap_or_else(|| TypographyAsset {
-                id: format!("caption_{idx}"),
-                text: cue.text.clone(),
-                font_family: None,
-                font_path: None,
-                font_size_px: Some((h * 0.04).clamp(14.0, 52.0)),
-                color: Some("#ffffff".to_owned()),
-                backing_color: Some("#0f172ae6".to_owned()),
-                card_mode: false,
-                content_hash: None,
-            });
-        asset.text = cue.text.clone();
-        layer.typography.push(TypographyItem {
-            entity_id: format!("caption_{idx}"),
-            asset,
-            position_px: [w * 0.5, h * (0.86 - (idx as f32) * 0.08).max(0.15)],
-            max_width_px: w * 0.84,
-            mask_color_hex: None,
-            visible: true,
-        });
-    }
-    layer
 }

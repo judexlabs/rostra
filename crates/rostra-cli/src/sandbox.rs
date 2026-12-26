@@ -116,15 +116,7 @@ impl WorkspaceSandbox {
         // Follow existing or dangling symlinks along the final entry and every existing prefix.
         if let Ok(meta) = fs::symlink_metadata(&lexical) {
             if meta.file_type().is_symlink() {
-                let target = fs::read_link(&lexical).map_err(|source| SandboxError::Io {
-                    path: p.display().to_string(),
-                    source,
-                })?;
-                let next = if target.is_absolute() {
-                    target
-                } else {
-                    lexical.parent().unwrap_or(&self.root).join(target)
-                };
+                let next = self.resolve_symlink_target(&lexical, p)?;
                 return self.resolve_candidate(&next, hops + 1);
             }
             let canon = fs::canonicalize(&lexical).map_err(|source| SandboxError::Io {
@@ -143,15 +135,7 @@ impl WorkspaceSandbox {
             if let Ok(meta) = fs::symlink_metadata(existing)
                 && meta.file_type().is_symlink()
             {
-                let target = fs::read_link(existing).map_err(|source| SandboxError::Io {
-                    path: p.display().to_string(),
-                    source,
-                })?;
-                let mut rebuilt = if target.is_absolute() {
-                    target
-                } else {
-                    existing.parent().unwrap_or(&self.root).join(target)
-                };
+                let mut rebuilt = self.resolve_symlink_target(existing, p)?;
                 for seg in tail.iter().rev() {
                     rebuilt.push(seg);
                 }
@@ -183,6 +167,29 @@ impl WorkspaceSandbox {
             return Err(self.escape(p, "resolved path outside workspace"));
         }
         Ok(out)
+    }
+
+    fn resolve_symlink_target(
+        &self,
+        link_path: &Path,
+        display_src: &Path,
+    ) -> Result<PathBuf, SandboxError> {
+        let target = fs::read_link(link_path).map_err(|source| SandboxError::Io {
+            path: display_src.display().to_string(),
+            source,
+        })?;
+        if target.is_absolute() {
+            return Ok(target);
+        }
+        let parent = link_path.parent().unwrap_or(&self.root);
+        let canon_parent = fs::canonicalize(parent).map_err(|source| SandboxError::Io {
+            path: display_src.display().to_string(),
+            source,
+        })?;
+        if !canon_parent.starts_with(&self.root) {
+            return Err(self.escape(display_src, "symlink parent outside workspace"));
+        }
+        Ok(canon_parent.join(target))
     }
 
     fn collapse_lexical(&self, path: &Path, display_src: &Path) -> Result<PathBuf, SandboxError> {

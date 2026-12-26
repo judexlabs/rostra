@@ -208,7 +208,7 @@ fn render_vector_item(
 
 /// Extract pure-2D puppets (`!card_mode`), `vector_2d` assets, and active typography/captions
 /// from one evaluated frame into an [`Evaluated2dLayer`].
-pub(crate) fn build_evaluated_2d_layer(
+pub fn build_evaluated_2d_layer(
     frame: &EvaluatedFrame,
     scene: &SceneIr,
     assets: &GpuAssetBank,
