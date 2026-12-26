@@ -10,14 +10,21 @@ categories.workspace = true
 description = "Parametric 3D geometry, watertight checks, stylized humanoid rig, and 2D SVG puppet kernel for Rostra"
 
 [dependencies]
+blake3.workspace = true
+cosmic-text = "=0.17.0"
+fontdb = "0.23"
 glam.workspace = true
 gltf = { version = "1.4", features = ["extensions", "extras"] }
 manifold-rust = "0.19"
+parry2d = "0.27"
 parry3d = "0.27"
 rostra-ir = { path = "../rostra-ir" }
+roxmltree = "0.21"
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+ttf-parser = "0.25"
+usvg = { version = "~0.47.0", default-features = false, features = ["text"] }
 
 [lints]
 workspace = true

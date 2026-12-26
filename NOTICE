@@ -22,3 +22,14 @@ NOTICE file.
 - Specification documents, generated reference guides, and public benchmark
   tasks: Creative Commons Attribution 4.0 International (`CC BY 4.0`, see
   `LICENSE-DOCS`).
+
+## Third-Party Bundled Font Asset
+
+- `crates/rostra-geom/assets/Inter-Regular.ttf` — static Regular (`opsz=14`,
+  `wght=400`) Latin subset of **Inter** (`https://github.com/rsms/inter`),
+  derived from `google/fonts` (`ofl/inter/Inter[opsz,wght].ttf`) and covering
+  Basic Latin, Latin-1 Supplement, Latin Extended-A, General Punctuation, and
+  common symbols.
+- Copyright 2020 The Inter Project Authors (`https://github.com/rsms/inter`).
+- Licensed under the SIL Open Font License, Version 1.1 (`SIL OFL-1.1`, full
+  text in `crates/rostra-geom/assets/OFL-Inter.txt`).

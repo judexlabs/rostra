@@ -141,6 +141,8 @@ pub enum GeomError {
     InvalidAsset { id: String, reason: String },
     #[error("failed to load glTF/VRM from '{path}': {message}")]
     GltfLoad { path: String, message: String },
+    #[error("{code}: {message}")]
+    EnvFont { code: &'static str, message: String },
     #[error("empty mesh cannot be exported")]
     EmptyMesh,
     #[error("mesh index out of bounds at triangle {triangle}: index {index} >= {vertex_count}")]

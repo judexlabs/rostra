@@ -4,7 +4,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use glam::{Quat, Vec3};
-use rostra_ir::{BoundsProvider, CameraMode, EvaluatedTimeline, LocalBounds};
+use rostra_ir::{
+    BoundsProvider, CameraMode, DEFAULT_PIXELS_PER_UNIT, EvaluatedTimeline, LocalBounds,
+};
 use serde_json::json;
 
 use crate::actions::{blend_poses, sample_action_clips};
@@ -12,24 +14,45 @@ use crate::export::{pack_glb_bytes, pad_to_4, write_bytes};
 use crate::glb_builder::{GlbBuilder, quat_to_array};
 use crate::humanoid::RiggedCharacter;
 use crate::mesh::{BuiltParametricAsset, GeomError};
+use crate::puppet_2d::Puppet2dScene;
 
-/// Resolved parametric 3D solids and rigged characters keyed by `asset_id`.
+/// Resolved parametric 3D solids, rigged characters, and 2D puppets keyed by `asset_id`.
 #[derive(Debug, Clone, Default)]
 pub struct ResolvedAssetBank {
     pub parametric: BTreeMap<String, BuiltParametricAsset>,
     pub characters: BTreeMap<String, RiggedCharacter>,
+    pub puppets: BTreeMap<String, Puppet2dScene>,
 }
 
 impl BoundsProvider for ResolvedAssetBank {
     fn local_bounds(&self, asset_id: &str) -> Option<LocalBounds> {
-        let bounds = self
+        if let Some(bounds) = self
             .parametric
             .get(asset_id)
             .and_then(|a| a.mesh.bounds())
-            .or_else(|| self.characters.get(asset_id).and_then(|c| c.mesh.bounds()))?;
+            .or_else(|| self.characters.get(asset_id).and_then(|c| c.mesh.bounds()))
+        {
+            return Some(LocalBounds {
+                min: Vec3::from_array(bounds.0),
+                max: Vec3::from_array(bounds.1),
+            });
+        }
+        let puppet = self.puppets.get(asset_id)?;
+        let vb_w = puppet.viewbox_px[0];
+        let vb_h = puppet.viewbox_px[1];
+        let [min_x, min_y, max_x, max_y] = puppet.bounds_px;
+        let ppu = DEFAULT_PIXELS_PER_UNIT;
         Some(LocalBounds {
-            min: Vec3::from_array(bounds.0),
-            max: Vec3::from_array(bounds.1),
+            min: Vec3::new(
+                (min_x - vb_w * 0.5) / ppu,
+                (vb_h * 0.5 - max_y) / ppu,
+                -0.005,
+            ),
+            max: Vec3::new(
+                (max_x - vb_w * 0.5) / ppu,
+                (vb_h * 0.5 - min_y) / ppu,
+                0.005,
+            ),
         })
     }
 }
