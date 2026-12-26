@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "spatial-interpen-fail", "profile": "short-vertical", "seed": 1, "fps": 30, "resolution": [1080, 1920] },
+  "assets": [{ "id": "box", "type": "parametric_3d", "primitive": "box", "size": [0.5, 0.5, 0.5] }],
+  "cast": [],
+  "constraints": [],
+  "shots": [{ "id": "s1", "durationFrames": 30, "camera": { "mode": "static", "position": [0, 1, 4], "target": [0, 0.25, 0], "fovDeg": 45 }, "stage": [{ "entityId": "a", "assetId": "box", "position": [-0.1, 0.25, 0] }, { "entityId": "b", "assetId": "box", "position": [0.1, 0.25, 0] }] }]
+}

@@ -1,0 +1,31 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/rostra-ir",
+    "crates/rostra-geom",
+    "crates/rostra-gate",
+    "crates/rostra-render",
+    "crates/rostra-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/judexlabs/rostra"
+keywords = ["3d", "2d", "rendering", "ai-agent", "continuity-gate"]
+categories = ["graphics", "command-line-utilities", "multimedia::video"]
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+let_underscore_must_use = "deny"
+
+[workspace.dependencies]
+vello_cpu = "0.2"
+vello_hybrid = "0.2"
+wgpu = "29"

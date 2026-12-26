@@ -1,0 +1,24 @@
+Rostra
+Copyright 2026 Judex Labs
+
+https://github.com/judexlabs/rostra
+
+## Trademarks & Brand Reservation
+
+"Judex", "Judex Labs", "Rostra", and associated logos, wordmarks, icons, and
+brand assets are trademarks or reserved marks of Judex Labs. All rights in these
+marks are reserved.
+
+Neither the MIT License (`LICENSE`) nor Creative Commons Attribution 4.0
+International (`LICENSE-DOCS`) grants any right or license to use Judex Labs
+trademarks, logos, or brand assets beyond reasonable and customary nominative
+attribution required to describe the origin of the work or to reproduce this
+NOTICE file.
+
+## Dual Licensing Summary
+
+- Source code, WGSL shaders, schemas, build scripts, and tooling: MIT License
+  (`MIT`, see `LICENSE`).
+- Specification documents, generated reference guides, and public benchmark
+  tasks: Creative Commons Attribution 4.0 International (`CC BY 4.0`, see
+  `LICENSE-DOCS`).

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "frame-shot-scale-fail", "profile": "cinematic-16x9", "seed": 1, "fps": 24, "resolution": [1920, 1080] },
+  "assets": [{ "id": "hero", "type": "stylized_humanoid", "heightMeters": 1.7 }],
+  "cast": [{ "actorId": "lead", "assetId": "hero", "heightMeters": 1.7, "maskColorHex": "#f59e0b" }],
+  "constraints": [],
+  "shots": [{ "id": "s1", "scale": "cu", "primarySubject": "lead", "durationFrames": 24, "camera": { "mode": "static", "position": [0, 1.2, 18.0], "target": [0, 0.9, 0], "fovDeg": 45 }, "stage": [{ "entityId": "lead", "actorId": "lead", "position": [0, 0, 0] }] }]
+}

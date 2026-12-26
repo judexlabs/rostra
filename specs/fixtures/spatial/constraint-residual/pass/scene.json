@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "spatial-residual-pass", "profile": "short-vertical", "seed": 1, "fps": 30, "resolution": [1080, 1920] },
+  "assets": [{ "id": "cube", "type": "parametric_3d", "primitive": "box", "size": [0.3, 0.3, 0.3] }],
+  "cast": [],
+  "constraints": [{ "type": "keep_clearance", "entityA": "a", "entityB": "b", "minMeters": 0.25 }],
+  "shots": [{ "id": "s1", "durationFrames": 30, "camera": { "mode": "static", "position": [0, 1, 3], "target": [0, 0.15, 0], "fovDeg": 45 }, "stage": [{ "entityId": "a", "assetId": "cube", "position": [-0.4, 0.15, 0] }, { "entityId": "b", "assetId": "cube", "position": [0.4, 0.15, 0] }] }]
+}

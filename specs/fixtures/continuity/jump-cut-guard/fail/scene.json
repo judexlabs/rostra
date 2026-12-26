@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "continuity-jump-cut-fail", "profile": "cinematic-16x9", "seed": 1, "fps": 24, "resolution": [1920, 1080] },
+  "assets": [{ "id": "hero", "type": "stylized_humanoid", "heightMeters": 1.65 }],
+  "cast": [{ "actorId": "lead", "assetId": "hero", "heightMeters": 1.65, "maskColorHex": "#8b5cf6" }],
+  "constraints": [],
+  "shots": [{ "id": "s1", "primarySubject": "lead", "durationFrames": 24, "camera": { "mode": "static", "position": [0, 1.3, 4.0], "target": [0, 1.0, 0], "fovDeg": 45 }, "stage": [{ "entityId": "lead", "actorId": "lead", "position": [0, 0, 0] }] }, { "id": "s2", "primarySubject": "lead", "durationFrames": 24, "camera": { "mode": "static", "position": [0.2, 1.3, 3.85], "target": [0, 1.0, 0], "fovDeg": 45 }, "stage": [{ "entityId": "lead", "actorId": "lead", "position": [0, 0, 0] }] }]
+}

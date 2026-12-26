@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "frame-contrast-fail", "profile": "short-vertical", "seed": 1, "fps": 30, "resolution": [1080, 1920] },
+  "look": { "preset": "toon-clean", "backgroundColor": "#e5e7eb" },
+  "assets": [{ "id": "caption", "type": "typography", "text": "Hello Rostra", "color": "#d1d5db", "backingColor": "#e5e7eb" }],
+  "cast": [],
+  "constraints": [],
+  "shots": [{ "id": "s1", "durationFrames": 30, "camera": { "mode": "orthographic", "position": [0, 0, 5], "target": [0, 0, 0] }, "stage": [{ "entityId": "caption", "assetId": "caption", "position": [0, 0, 0] }] }]
+}

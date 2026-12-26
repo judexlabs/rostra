@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "continuity-axis-pass", "profile": "cinematic-16x9", "seed": 1, "fps": 24, "resolution": [1920, 1080] },
+  "assets": [{ "id": "hero", "type": "stylized_humanoid", "heightMeters": 1.65 }],
+  "cast": [{ "actorId": "a", "assetId": "hero", "heightMeters": 1.65, "maskColorHex": "#e11d48" }, { "actorId": "b", "assetId": "hero", "heightMeters": 1.65, "maskColorHex": "#2563eb" }],
+  "constraints": [],
+  "shots": [{ "id": "s1", "durationFrames": 24, "camera": { "mode": "static", "position": [-1.0, 1.4, 3.0], "target": [0, 1.2, 0], "fovDeg": 45 }, "stage": [{ "entityId": "a", "actorId": "a", "position": [-1.0, 0, 0] }, { "entityId": "b", "actorId": "b", "position": [1.0, 0, 0] }] }, { "id": "s2", "durationFrames": 24, "camera": { "mode": "static", "position": [1.0, 1.4, 2.5], "target": [-0.5, 1.2, 0], "fovDeg": 45 }, "stage": [{ "entityId": "a", "actorId": "a", "position": [-1.0, 0, 0] }, { "entityId": "b", "actorId": "b", "position": [1.0, 0, 0] }] }]
+}

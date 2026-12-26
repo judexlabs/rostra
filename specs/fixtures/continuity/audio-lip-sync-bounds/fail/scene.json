@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "continuity-lipsync-fail", "profile": "short-vertical", "seed": 1, "fps": 30, "resolution": [1080, 1920] },
+  "assets": [{ "id": "hero", "type": "stylized_humanoid", "heightMeters": 1.65 }],
+  "cast": [{ "actorId": "lead", "assetId": "hero", "heightMeters": 1.65, "maskColorHex": "#f43f5e" }],
+  "constraints": [],
+  "shots": [{ "id": "s1", "durationFrames": 30, "camera": { "mode": "static", "position": [0, 1.3, 2.8], "target": [0, 1.2, 0], "fovDeg": 40 }, "stage": [{ "entityId": "lead", "actorId": "lead", "visemes": [{ "phoneme": "aa", "startFrame": 5, "endFrame": 20 }, { "phoneme": "oh", "startFrame": 12, "endFrame": 45 }] }] }]
+}

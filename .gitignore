@@ -1,0 +1,11 @@
+/target/
+.rostra/
+.superpowers/
+node_modules/
+dist/
+!specs/dist/
+!specs/dist/**
+docs/superpowers/
+.worktrees/
+*.tsbuildinfo
+.DS_Store

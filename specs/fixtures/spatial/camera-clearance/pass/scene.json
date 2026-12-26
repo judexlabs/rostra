@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "spatial-camclear-pass", "profile": "cinematic-16x9", "seed": 1, "fps": 24, "resolution": [1920, 1080] },
+  "assets": [{ "id": "pillar", "type": "parametric_3d", "primitive": "cylinder", "radius": 0.25, "height": 2.0 }],
+  "cast": [],
+  "constraints": [],
+  "shots": [{ "id": "s1", "durationFrames": 24, "camera": { "mode": "static", "position": [0, 1.2, 3.0], "target": [0, 1.0, 0], "fovDeg": 45 }, "stage": [{ "entityId": "pillar", "assetId": "pillar", "position": [0, 1.0, 0] }] }]
+}

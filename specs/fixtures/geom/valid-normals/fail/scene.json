@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "geom-normals-fail", "profile": "product-showcase", "seed": 1, "fps": 30, "resolution": [1920, 1080] },
+  "assets": [{ "id": "inverted-prism", "type": "parametric_3d", "primitive": "box", "size": [0.5, 0.5, 0.5], "outwardWinding": false }],
+  "cast": [],
+  "constraints": [],
+  "shots": [{ "id": "s1", "durationFrames": 30, "camera": { "mode": "static", "position": [0, 0.6, 2], "target": [0, 0.25, 0], "fovDeg": 40 }, "stage": [{ "entityId": "prism", "assetId": "inverted-prism", "position": [0, 0.25, 0] }] }]
+}

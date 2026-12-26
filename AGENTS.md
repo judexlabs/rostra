@@ -1,0 +1,39 @@
+# AGENTS.md — Rostra
+
+## Visibility & Dual Licensing
+
+`github.com/judexlabs/rostra` is a **PUBLIC**, dual-licensed repository. Every tracked file, comment, fixture, and commit message is publicly visible.
+
+- **Source code, WGSL shaders, schemas, build scripts, and tooling:** MIT License (`LICENSE`).
+- **Specification documents and public benchmark tasks:** Creative Commons Attribution 4.0 International (`LICENSE-DOCS`, CC BY 4.0).
+- **Trademarks & brand assets:** All Rights Reserved (`NOTICE`).
+
+## Repository Layout
+
+- `crates/rostra-ir` — scene IR schema, validation, kinematic constraint solver, and `BLAKE3` frame hashing.
+- `crates/rostra-geom` — parametric 3D modeling, watertight checks, stylized humanoid rig, glTF/VRM & 2D SVG puppet import, and `.glb`/`.stl`/`.obj` export.
+- `crates/rostra-gate` — deterministic geometry, spatial, framing, and continuity rules (18 rules) and conservative `--fix`.
+- `crates/rostra-render` — headless `wgpu` 3D rendering, `vello_hybrid` / `vello_cpu` 2D compositing, Control Pack export, and optional `ffmpeg` pipe.
+- `crates/rostra-cli` — `rostra` CLI binary and local `stdio` MCP server.
+- `specs/` — single-source rule Markdown (`rules/`), multi-file fixtures (`fixtures/`), and compiled catalog (`dist/catalog.json`).
+- `plugins/rostra/skills/stage-craft/` — compiled Craft Skill generated from `specs/rules/` (do not hand-edit).
+- `scripts/build-specs.mjs` — zero-dependency Node 24+ spec validator and compiler (`--check` enforces zero drift).
+
+## Public Hygiene & Engineering Rules
+
+- **Strictly self-contained:** never add sibling `file:` dependencies, private repository references, internal domains, secrets, or local absolute filesystem paths.
+- **No shortcuts in Rust:** keep modules focused and under 500 lines; workspace Clippy denies `unwrap_used`, `expect_used`, `todo`, `unimplemented`, `dbg_macro`, and `let_underscore_must_use`.
+- **Generated artifacts:** edit `specs/rules/**` and re-run `node scripts/build-specs.mjs` rather than hand-editing `specs/dist/catalog.json` or `plugins/rostra/skills/stage-craft/**`.
+- **Pre-commit check:** inspect `git status` and `git diff` before committing or pushing.
+
+## Verification Commands
+
+Prerequisites: Rust (`rustc` >= 1.88, edition 2024) and Node.js `>= 24`.
+
+```bash
+node scripts/build-specs.mjs --check
+node --test scripts/build-specs.test.mjs
+cargo check --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```

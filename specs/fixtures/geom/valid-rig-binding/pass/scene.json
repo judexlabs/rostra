@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "geom-rig-pass", "profile": "short-vertical", "seed": 1, "fps": 30, "resolution": [1080, 1920] },
+  "assets": [{ "id": "hero", "type": "stylized_humanoid", "heightMeters": 1.65 }],
+  "cast": [{ "actorId": "lead", "assetId": "hero", "heightMeters": 1.65, "maskColorHex": "#e11d48" }],
+  "constraints": [],
+  "shots": [{ "id": "s1", "durationFrames": 30, "camera": { "mode": "static", "position": [0, 1.2, 3], "target": [0, 0.9, 0], "fovDeg": 42 }, "stage": [{ "entityId": "lead", "actorId": "lead", "boneKeyframes": { "lower_arm_l": { "frame": 0, "rotationDeg": [0, 0, 20] } }, "expressions": { "happy": 0.6 } }] }]
+}

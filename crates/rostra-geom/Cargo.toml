@@ -1,0 +1,13 @@
+[package]
+name = "rostra-geom"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+description = "Parametric 3D geometry, watertight checks, stylized humanoid rig, and 2D SVG puppet kernel for Rostra"
+
+[lints]
+workspace = true

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "spatial-grounded-fail", "profile": "short-vertical", "seed": 1, "fps": 30, "resolution": [1080, 1920] },
+  "assets": [{ "id": "crate", "type": "parametric_3d", "primitive": "box", "size": [0.4, 0.4, 0.4] }],
+  "cast": [],
+  "constraints": [{ "type": "on_ground", "entityId": "crate", "mode": "per_frame" }],
+  "shots": [{ "id": "s1", "durationFrames": 30, "camera": { "mode": "static", "position": [0, 0.8, 2.5], "target": [0, 0.2, 0], "fovDeg": 45 }, "stage": [{ "entityId": "crate", "assetId": "crate", "position": [0, 0.55, 0] }] }]
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "geom-scale-pass", "profile": "short-vertical", "seed": 1, "fps": 30, "resolution": [1080, 1920] },
+  "assets": [{ "id": "hero", "type": "stylized_humanoid", "heightMeters": 1.7 }],
+  "cast": [{ "actorId": "lead", "assetId": "hero", "heightMeters": 1.7, "maskColorHex": "#2563eb" }],
+  "constraints": [],
+  "shots": [{ "id": "s1", "durationFrames": 30, "camera": { "mode": "static", "position": [0, 1.2, 3.2], "target": [0, 0.9, 0], "fovDeg": 45 }, "stage": [{ "entityId": "lead", "actorId": "lead", "position": [0, 0, 0] }] }]
+}

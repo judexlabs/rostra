@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "continuity-teleport-pass", "profile": "short-vertical", "seed": 1, "fps": 30, "resolution": [1080, 1920] },
+  "assets": [{ "id": "ball", "type": "parametric_3d", "primitive": "sphere", "radius": 0.2 }],
+  "cast": [],
+  "constraints": [],
+  "shots": [{ "id": "s1", "durationFrames": 30, "camera": { "mode": "static", "position": [0, 1, 4], "target": [0, 0.5, 0], "fovDeg": 45 }, "stage": [{ "entityId": "ball", "assetId": "ball", "keyframes": [{ "frame": 0, "position": [0, 0.2, 0] }, { "frame": 29, "position": [1.0, 0.2, 0] }] }] }]
+}

@@ -1,0 +1,534 @@
+{
+  "schemaVersion": 1,
+  "ruleCount": 18,
+  "rules": [
+    {
+      "id": "rostra/continuity/actor-identity-lock",
+      "slug": "actor-identity-lock",
+      "category": "continuity",
+      "layer": "timeline",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "error",
+      "autofixable": false,
+      "status": "active",
+      "standards": [],
+      "summary": "A given `actorId` must keep the exact same asset content hash, baseline `heightMeters`, and locked instance `maskColorHex` across every shot in the project unless an explicit `cast.allowedCostumes` transition is declared.",
+      "why": "Silent asset swaps, height drift, or changing mask ID colors across cuts destroy character continuity, break downstream Control Pack actor tracking, and reproduce the very identity drift that deterministic staging exists to prevent.",
+      "implementAndFix": "- Bind every character once in the top-level `cast` table with a canonical `assetId`, `heightMeters`, and deterministic `maskColorHex` (derived from `BLAKE3(actorId)` when omitted).\n- Register intentional wardrobe swaps explicitly under `cast.allowedCostumes[]` so identity lock remains auditable while switching outfits cleanly.\n- Keep `gltf_vrm` content hashes pinned so external asset replacements fail fast until explicitly approved.",
+      "doNot": "- Do not duplicate the same character under multiple ad-hoc `actorId`s to dodge identity checks.\n- Do not change a character's `heightMeters` per shot to fake perspective or fix framing.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/continuity/actor-identity-lock/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/continuity/actor-identity-lock/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/continuity/audio-lip-sync-bounds",
+      "slug": "audio-lip-sync-bounds",
+      "category": "continuity",
+      "layer": "timeline",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "warn",
+      "profileSeverities": {
+        "product-showcase": "off"
+      },
+      "autofixable": true,
+      "status": "active",
+      "standards": [],
+      "summary": "All viseme lip-sync cues and subtitle intervals must stay inside their owning shot's frame bounds without internal overlap, and total timeline duration must match any attached audio track within `200ms`.",
+      "why": "Out-of-bounds or overlapping visemes freeze or flicker character mouths, while audio/timeline duration skew cuts off voiceover tails or introduces silent dead air at the end of rendered shorts.",
+      "implementAndFix": "- Clamp out-of-range viseme and caption cue intervals to `[0, durationFrames]` and resolve overlaps deterministically (`rostra fix`).\n- Keep WAV audio tracks accessible locally for zero-dependency RIFF/WAVE header duration checks; compressed formats (MP3/FLAC/OGG/M4A) probe via `ffprobe`/`ffmpeg` when installed (otherwise emit `AUDIO_PROBE_UNAVAILABLE`, fail-closed under `--strict-env`).\n- Adjust the final shot's `durationFrames` (or derive durations from `audioCueStartMs..audioCueEndMs`) so total video duration matches audio within `200ms`.",
+      "doNot": "- Do not silently ignore `AUDIO_PROBE_UNAVAILABLE` during strict release verification.\n- Do not overlap competing viseme phonemes inside the same frame range expecting undefined blending.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/continuity/audio-lip-sync-bounds/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/continuity/audio-lip-sync-bounds/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/continuity/axis-180-rule",
+      "slug": "axis-180-rule",
+      "category": "continuity",
+      "layer": "timeline",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "warn",
+      "profileSeverities": {
+        "product-showcase": "off"
+      },
+      "autofixable": false,
+      "status": "active",
+      "standards": [],
+      "summary": "Across consecutive shots sharing a pair of interacting subjects without a transitional camera move, the camera must remain on the same side of the 180-degree line connecting them unless `allowAxisCross: true` is declared.",
+      "why": "Crossing the 180-degree axis flips screen-left and screen-right positions between reverse shots, making two speakers appear to look away from each other or instantaneously trade places.",
+      "implementAndFix": "- Keep shot and reverse-shot cameras on the same half-plane relative to the `A -> B` vector connecting the two subjects.\n- Insert a neutral establishing shot or continuous `arc`/`orbit` camera move when intentionally moving to the opposite side of the scene.\n- Mark deliberate dramatic disorientation cuts with `allowAxisCross: true` on the target shot.",
+      "doNot": "- Do not invert character facing directions blindly to compensate for a reversed camera placement.\n- Do not leave accidental axis crossings unmarked in multi-speaker dialogue sequences.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/continuity/axis-180-rule/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/continuity/axis-180-rule/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/continuity/jump-cut-guard",
+      "slug": "jump-cut-guard",
+      "category": "continuity",
+      "layer": "timeline",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "warn",
+      "autofixable": false,
+      "status": "active",
+      "standards": [],
+      "summary": "Consecutive shots focusing on the same primary subject should vary camera viewing angle by at least `20°` or shot scale by at least `15%` to prevent jarring accidental jump cuts.",
+      "why": "Cutting between two nearly identical camera positions causes the subject's pose, props, or background to twitch abruptly without communicating a clear editorial change.",
+      "implementAndFix": "- Apply the classic 30-degree / scale-step guideline: shift camera azimuth/elevation by `>= 20°` or move cleanly between shot scales (for example `ms` -> `cu`, `>= 15%` vertical framing delta).\n- Merge consecutive shots sharing identical framing into a single shot with animated stage beats or smooth `dolly`/`pan` motion when continuity is intended.\n- Insert a cutaway or reaction shot of another subject or prop when breaking up long dialogue.",
+      "doNot": "- Do not jitter the camera by `2–5°` just to simulate editing dynamism without crossing the jump-cut threshold.\n- Do not split a continuous static take into multiple shots unnecessarily.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/continuity/jump-cut-guard/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/continuity/jump-cut-guard/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/continuity/teleport-velocity",
+      "slug": "teleport-velocity",
+      "category": "continuity",
+      "layer": "timeline",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "error",
+      "autofixable": false,
+      "status": "active",
+      "standards": [],
+      "summary": "Within a single shot, adjacent-frame linear displacement and angular velocity of any entity must stay within physical continuity thresholds unless `teleport: true` is declared explicitly on that keyframe or beat.",
+      "why": "Unmarked single-frame snaps create phantom motion blur, break Control Pack optical-flow priors for downstream video models, and expose authoring bugs such as mismatched frame units or overwritten keyframes.",
+      "implementAndFix": "- Verify keyframe timestamps and interpolation easing across shot beats so entities travel smoothly between positions and orientations.\n- Check whether `deg` vs quaternion ordering caused a 180-degree single-frame spin, and prefer shortest-arc quaternion slerp.\n- Set `teleport: true` explicitly only on deliberate blink, cut-in-shot, or magical pop-in moments.",
+      "doNot": "- Do not stamp `teleport: true` across whole shots to conceal broken easing curves or constraint fights.\n- Do not raise velocity thresholds globally to accommodate a single intentional instant pop-in.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/continuity/teleport-velocity/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/continuity/teleport-velocity/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/frame/readability-contrast",
+      "slug": "readability-contrast",
+      "category": "frame",
+      "layer": "rendered",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "warn",
+      "profileSeverities": {
+        "control-pack": "off"
+      },
+      "autofixable": false,
+      "status": "active",
+      "standards": [
+        "WCAG-2.2-1.4.3"
+      ],
+      "summary": "Sampled rendered frames must maintain readable contrast between subtitle/typography overlays and their backing regions (`>= 4.5:1` WCAG AA reference) as well as clear luminance separation between the hero silhouette and adjacent background.",
+      "why": "Low-contrast captions vanish on mobile displays and washed-out hero silhouettes dissolve into studio backdrops, giving stylized renders a muddy, amateur appearance.",
+      "implementAndFix": "- Add a subtle backing card, shadow plate, or higher-contrast ink color when placing `typography` over bright or busy 3D regions.\n- Adjust rim lighting, outline width/color, or backdrop luminance value under `look` so the subject edge pops cleanly (`toon-clean` / `minimal-pbr`).\n- Leave this rule `off` only under the `control-pack` profile, where downstream video models perform final colorization.",
+      "doNot": "- Do not set caption ink and backdrop colors near equal luminance relying on thin fonts for legibility.\n- Do not suppress low-contrast warnings on `short-vertical` or `product-showcase` delivery renders.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/frame/readability-contrast/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/frame/readability-contrast/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/frame/shot-scale-consistency",
+      "slug": "shot-scale-consistency",
+      "category": "frame",
+      "layer": "camera",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "warn",
+      "autofixable": false,
+      "status": "active",
+      "standards": [],
+      "summary": "When a shot declares a framing scale (`ecu`, `cu`, `mcu`, `ms`, or `ws`), the primary subject's actual vertical screen-height ratio must match that declared shot scale band.",
+      "why": "Misaligned shot labels confuse editorial pacing, trigger broken `jump-cut-guard` calculations across cuts, and cause mismatched camera framing when iterating on a single shot via `auto_frame`.",
+      "implementAndFix": "- Keep framing ratios aligned with standard cinema bands: `ecu` (`0.85+`), `cu` (`0.55–0.85`), `mcu` (`0.38–0.58`), `ms` (`0.25–0.42`), and `ws` (`0.08–0.28`).\n- Either adjust camera distance/`fovDeg` to deliver the intended shot size, or update the shot scale declaration to reflect the authored composition accurately.\n- Prefer `camera.mode: \"auto_frame\"` when precise shot-scale compliance matters more than a bespoke manual orbit path.",
+      "doNot": "- Do not label a wide establishing shot as `cu` merely to silence a downstream prompt or checklist.\n- Do not distort perspective with extreme focal lengths (`fovDeg > 90`) to force a subject into an uncalibrated band.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/frame/shot-scale-consistency/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/frame/shot-scale-consistency/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/frame/subject-in-safe-area",
+      "slug": "subject-in-safe-area",
+      "category": "frame",
+      "layer": "camera",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "error",
+      "autofixable": false,
+      "status": "active",
+      "standards": [
+        "SMPTE-RP-2046-1"
+      ],
+      "summary": "Primary subject anchor points (head/face or hero product bounds) and on-screen captions must remain inside the active profile safe area and unclipped by the frame edge.",
+      "why": "Short-form vertical platforms overlay buttons, avatars, and caption bars along the right and bottom edges (`12%` right, `20%` bottom in `short-vertical`), while broadcast players trim outer margins in `16:9` delivery.",
+      "implementAndFix": "- Respect each profile's safe margins: `short-vertical` (`8%` top, `5%` left, `12%` right, `20%` bottom); `cinematic-16x9` (`5%` action / `10%` title); `product-showcase` (`5%` all sides).\n- Reframe camera distance, FOV, or `auto_frame` rule-of-thirds offsets so faces and hero geometry clear the margin on every sampled frame.\n- Place `typography` overlays and subtitles within the title-safe box rather than anchored flush to canvas edges.",
+      "doNot": "- Do not crop a speaking actor's eyes or forehead off-frame unless the shot explicitly omits the safe-area subject declaration.\n- Do not switch profile from `short-vertical` to `control-pack` solely to hide cropped faces in a final delivery render.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/frame/subject-in-safe-area/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/frame/subject-in-safe-area/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/frame/subject-visibility",
+      "slug": "subject-visibility",
+      "category": "frame",
+      "layer": "camera",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "error",
+      "autofixable": false,
+      "status": "active",
+      "standards": [],
+      "summary": "Any subject declared with `avoid_occlusion` must remain at least `75%` visible (by default) via `parry3d` multi-ray sampling or rendered `instance_mask` ratio, naming any occluding entity IDs.",
+      "why": "Props, pillars, subtitles, or foreground actors blocking the protagonist ruin storytelling clarity and destroy downstream video conditioning tracks (`pose` and `mask` lose the hero silhouette).",
+      "implementAndFix": "- Move the named occluding entity aside, adjust blocking depth, or raise/orbit the camera so the subject clears the threshold throughout the shot.\n- Use `rostra inspect` to read the exact visible ratio and `occluders` list returned for failing frames.\n- For intentional over-the-shoulder reveals, adjust the explicit `minVisibility` threshold on that specific constraint rather than removing `avoid_occlusion` globally.",
+      "doNot": "- Do not tag foreground occluding props as `background` to bypass ray or mask occlusion accounting.\n- Do not let an automated solver silently relocate actors behind a director's back to satisfy visibility.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/frame/subject-visibility/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/frame/subject-visibility/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/geom/scale-sanity",
+      "slug": "scale-sanity",
+      "category": "geom",
+      "layer": "static",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "warn",
+      "autofixable": false,
+      "status": "active",
+      "standards": [
+        "glTF-2.0"
+      ],
+      "summary": "Scene assets must use realistic right-handed metric scales (`m`): humanoid characters should stay within `[0.1m, 10m]` tall, and props or 2D layers must have non-degenerate bounding boxes.",
+      "why": "Unit confusion (millimeters or centimeters entered as meters) destroys shadow-map texel precision, breaks fixed `5mm` penetration tolerances, produces clipping camera near planes, and distorts depth-map normalization ranges.",
+      "implementAndFix": "- Express all 3D dimensions in meters (`+Y` up, `+Z` forward); convert CAD millimeter dimensions by dividing by `1000`.\n- For 2D and 2.5D scenes, configure `pixelsPerUnit` explicitly (default `100.0`, mapping `1080×1920` to `10.8m × 19.2m`).\n- Ensure every visible mesh or 2D puppet has positive bounding extents above numerical epsilon (`> 1e-4m`).",
+      "doNot": "- Do not compensate for centimeter-authored assets by shrinking `camera-clearance` or tolerance thresholds.\n- Do not hide zero-extent placeholder geometry in active shots instead of removing unused asset references.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/geom/scale-sanity/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/geom/scale-sanity/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/geom/valid-normals",
+      "slug": "valid-normals",
+      "category": "geom",
+      "layer": "static",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "error",
+      "autofixable": true,
+      "status": "active",
+      "standards": [
+        "glTF-2.0"
+      ],
+      "summary": "Vertex positions and normals must be finite numbers, and closed meshes must have consistent outward-pointing triangle winding and unit-length normals.",
+      "why": "Inverted normals make faces disappear under back-face culling, break Cel shading bands and rim lights, invert Sobel silhouette outlines, and corrupt view-space `normal` Control Pack maps consumed by downstream video models.",
+      "implementAndFix": "- Reject meshes containing `NaN` or infinite vertex coordinates or normal components.\n- For closed solids, compute signed volume; when negative or when majority face normals point inward, deterministically re-wind triangle indices consistently outward and recompute normals (`rostra fix`).\n- Normalize vertex normals to unit length (`| |n| - 1.0 | <= 1e-4`).",
+      "doNot": "- Do not use double-sided shading as a substitute for valid outward winding on closed solids.\n- Do not substitute arbitrary placeholder normals such as `(0, 1, 0)` for zero-length normals on curved surfaces.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/geom/valid-normals/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/geom/valid-normals/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/geom/valid-rig-binding",
+      "slug": "valid-rig-binding",
+      "category": "geom",
+      "layer": "static",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "error",
+      "autofixable": false,
+      "status": "active",
+      "standards": [
+        "glTF-2.0",
+        "VRM-1.0"
+      ],
+      "summary": "Every bone, expression morph target, viseme slot, and 2D puppet variant referenced in a scene must exist on its target asset, and vertex skinning weights must sum to `[0.99, 1.01]`.",
+      "why": "Unresolved bone or variant references silently drop animation cues or cause runtime panics during skinning, while unnormalized skin weights collapse or explode vertices during joint rotation.",
+      "implementAndFix": "- Reference only the 19 standard humanoid bones and 12 standard expression/viseme slots for `stylized_humanoid`, or verified names declared on imported `gltf_vrm` and `puppet_2d` assets.\n- Verify each skinned vertex's four bone weights are non-negative, reference valid joint indices, and sum within `[0.99, 1.01]`.\n- Keep SVG `puppet_2d` `data-part` and `data-layer` variant names synchronized between the SVG asset and shot stage keyframes.",
+      "doNot": "- Do not invent unregistered bone names or ignore missing expression targets with silent no-ops.\n- Do not bind vertices to out-of-range joint indices or leave unskinned floating vertices on deformable limbs.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/geom/valid-rig-binding/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/geom/valid-rig-binding/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/geom/watertight-manifold",
+      "slug": "watertight-manifold",
+      "category": "geom",
+      "layer": "static",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "error",
+      "autofixable": false,
+      "status": "active",
+      "standards": [
+        "glTF-2.0"
+      ],
+      "summary": "Every `parametric_3d` mesh and exportable 3D solid must be closed, watertight, two-manifold, and free of zero-area degenerate triangles.",
+      "why": "Open seams, non-manifold edges, and collapsed triangles break boolean CSG operations, leak light in shadow passes, corrupt 3D printing `.stl` slices, and produce unreliable penetration checks in `parry3d`.",
+      "implementAndFix": "- Keep `bevel` and `chamfer` operations in the primitive or 2D extrusion stage before boolean CSG operations.\n- Ensure every undirected mesh edge is shared by exactly two triangles with opposite half-edge winding.\n- Reject or rebuild primitives with zero thickness, self-intersecting 2D extrusion profiles, or zero-area faces (`area <= 1e-10`).",
+      "doNot": "- Do not silence open shells by disabling back-face culling or duplicating vertices to mask non-manifold edges.\n- Do not delete parts or collapse sub-assemblies automatically to bypass watertight validation.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/geom/watertight-manifold/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/geom/watertight-manifold/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/spatial/camera-clearance",
+      "slug": "camera-clearance",
+      "category": "spatial",
+      "layer": "sim",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "error",
+      "autofixable": false,
+      "status": "active",
+      "standards": [],
+      "summary": "The camera near-clearance sphere (default radius `0.08m`) must not intersect or enter any non-background scene geometry during a shot.",
+      "why": "Cameras clipping inside walls, props, or actor heads yield broken near-plane cutouts, single-frame black flashes, inverted depth maps, and unusable Control Pack conditioning sequences.",
+      "implementAndFix": "- Pull the camera trajectory clear of walls, pedestals, and character torsos, verifying the full `dolly`, `orbit`, or `arc` sweep across all frames.\n- Assign `role: \"floor\" | \"backdrop\" | \"background\"` explicitly to ground planes, sky domes, and studio cyclorama backdrops so they are excluded from occlusion clearance.\n- Use `auto_frame` carefully and confirm tight `ecu`/`cu` shots keep `>= 0.08m` clearance from facial meshes.",
+      "doNot": "- Do not shrink the camera clearance sphere radius to zero or tag foreground props as `backdrop`.\n- Do not allow automated solvers to silently rewrite an explicitly authored director camera path.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/spatial/camera-clearance/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/spatial/camera-clearance/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/spatial/constraint-residual",
+      "slug": "constraint-residual",
+      "category": "spatial",
+      "layer": "sim",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "error",
+      "autofixable": false,
+      "status": "active",
+      "standards": [],
+      "summary": "After the single-pass kinematic constraint solver executes, residual error for spatial constraints such as `attach_to`, `on_top_of`, `face_target`, and `keep_clearance` must not exceed `0.005m` (`5mm`).",
+      "why": "Large constraint residuals expose contradictory staging rules (such as an object forced to rest on a floor while attached to a raised hand) that otherwise cause silent snapping or drifting props across frames.",
+      "implementAndFix": "- Inspect the conflicting constraint IDs and measured residual reported by `rostra check`, and keep the support chain acyclic and topologically ordered.\n- Choose one authoritative parent for each entity per shot (either `attach_to` a hand bone or `on_top_of` a table, not both simultaneously).\n- Treat `keep_clearance` as an assertion gate: adjust entity positions or distances explicitly until the clearance holds without violating other constraints.",
+      "doNot": "- Do not stack circular constraints between two entities or rely on solver iteration order to pick a winner.\n- Do not raise the residual tolerance above `5mm` to hide conflicting spatial instructions.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/spatial/constraint-residual/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/spatial/constraint-residual/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/spatial/grounded-contact",
+      "slug": "grounded-contact",
+      "category": "spatial",
+      "layer": "sim",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "error",
+      "autofixable": true,
+      "status": "active",
+      "standards": [],
+      "summary": "Entities constrained by `on_ground` or `on_top_of` must rest flush against their supporting surface within `0.005m` (`5mm`), with neither floating gaps nor floor sinking.",
+      "why": "Floating feet or sunken product bases break contact shadows, ruin depth maps for video redrafting, and make characters appear unanchored in stylized scenes.",
+      "implementAndFix": "- Apply `on_ground` (default `mode: \"per_frame\"`) or `on_top_of` constraints in topological support order so props follow table or floor surfaces automatically.\n- Run `rostra fix` to shift constrained entities deterministically along `+Y`/`-Y` to eliminate measured support gaps or sinkage.\n- Set `airborne: true` explicitly on frames where jumping or levitation is intentional.",
+      "doNot": "- Do not disable `grounded-contact` globally merely to support a single jump shot.\n- Do not eyeball `Y` offsets in keyframes without verifying the actual posed lowest support vertex.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/spatial/grounded-contact/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/spatial/grounded-contact/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/spatial/no-interpenetration",
+      "slug": "no-interpenetration",
+      "category": "spatial",
+      "layer": "sim",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "error",
+      "autofixable": false,
+      "status": "active",
+      "standards": [],
+      "summary": "Non-exempt entities must not interpenetrate beyond `0.005m` (`5mm`) at any sampled frame according to `parry3d` or `parry2d` collision proxies.",
+      "why": "Even small unintended overlaps—hands slicing through tables, characters intersecting walls, or props buried in pedestals—immediately break physical credibility in both direct stylized renders and Control Pack depth/normal conditioning.",
+      "implementAndFix": "- Check penetration vector, depth in millimeters, and affected frame range emitted by `rostra check`, then adjust placement, pose, or prop dimensions explicitly.\n- Declare intentional attachments via `attach_to` (automatically exempt) or deliberate overlaps via `exemptPairs: [[entityA, entityB]]`.\n- Mark seated contact explicitly with `contactIntent: \"sit\"`, which relaxes hip/leg-to-seat compression tolerance to `15mm`.",
+      "doNot": "- Do not shrink actor or prop collision proxies arbitrarily to mask real mesh intersections.\n- Do not rely on `--fix` to move colliding actors or delete props automatically.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/spatial/no-interpenetration/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/spatial/no-interpenetration/fail/scene.json"
+        ]
+      }
+    },
+    {
+      "id": "rostra/spatial/pose-joint-limits",
+      "slug": "pose-joint-limits",
+      "category": "spatial",
+      "layer": "sim",
+      "profiles": [
+        "short-vertical",
+        "cinematic-16x9",
+        "product-showcase",
+        "control-pack"
+      ],
+      "severity": "warn",
+      "autofixable": true,
+      "status": "active",
+      "standards": [
+        "VRM-1.0"
+      ],
+      "summary": "Every 2D and 3D bone joint rotation must remain within anatomical limits or the explicit rotation bounds declared on its `puppet_2d` or rig definition.",
+      "why": "Hyper-extended elbows, reversed knees, and over-twisted necks distort silhouettes, break OpenPose `BODY_18` skeleton extraction, and trigger anatomical artifacts in downstream video generation models.",
+      "implementAndFix": "- Author rotations in degrees using explicit `YXZ` Euler order or unit quaternions, keeping hinge joints (`lower_arm`, `lower_leg`) and neck rotations inside natural ranges.\n- Run `rostra fix` to clamp out-of-range joint angles deterministically to their nearest legal boundary.\n- Prefer built-in procedural action primitives (`walk_cycle`, `wave`, `point_at`, `sit`) before adding manual overrides.",
+      "doNot": "- Do not widen anatomical hinge limits solely to reach an unreachable prop; reposition the actor or prop instead.\n- Do not mix radians and degrees in keyframe rotation declarations.",
+      "fixtures": {
+        "pass": [
+          "specs/fixtures/spatial/pose-joint-limits/pass/scene.json"
+        ],
+        "fail": [
+          "specs/fixtures/spatial/pose-joint-limits/fail/scene.json"
+        ]
+      }
+    }
+  ]
+}

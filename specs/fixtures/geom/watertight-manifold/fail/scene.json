@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "project": { "name": "geom-watertight-fail", "profile": "product-showcase", "seed": 1, "fps": 30, "resolution": [1920, 1080] },
+  "assets": [{ "id": "open-shell", "type": "parametric_3d", "primitive": "box", "size": [1.0, 1.0, 1.0], "closed": false, "missingFaces": ["top"] }],
+  "cast": [],
+  "constraints": [],
+  "shots": [{ "id": "s1", "durationFrames": 30, "camera": { "mode": "static", "position": [0, 1, 3], "target": [0, 0.5, 0], "fovDeg": 45 }, "stage": [{ "entityId": "shell", "assetId": "open-shell", "position": [0, 0.5, 0] }] }]
+}
