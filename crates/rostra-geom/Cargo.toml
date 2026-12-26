@@ -9,5 +9,13 @@ keywords.workspace = true
 categories.workspace = true
 description = "Parametric 3D geometry, watertight checks, stylized humanoid rig, and 2D SVG puppet kernel for Rostra"
 
+[dependencies]
+glam.workspace = true
+manifold-rust = "0.19"
+rostra-ir = { path = "../rostra-ir" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
 [lints]
 workspace = true
