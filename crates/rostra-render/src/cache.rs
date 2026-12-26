@@ -34,7 +34,11 @@ pub fn load_cached_frame(
     width: u32,
     height: u32,
 ) -> Result<Option<CachedFrame>, RenderError> {
-    let dir = frame_cache_dir(cache_root, hash);
+    let frames_root = cache_root.join("frames");
+    let dir = frames_root.join(hash);
+    refuse_symlink_dest(cache_root)?;
+    refuse_symlink_dest(&frames_root)?;
+    refuse_symlink_dest(&dir)?;
     let beauty_path = dir.join("beauty.png");
     let depth_path = dir.join("depth.png");
     let normal_path = dir.join("normal.png");
@@ -52,6 +56,7 @@ pub fn load_cached_frame(
         &pose_json_path,
         &camera_json_path,
     ] {
+        refuse_symlink_dest(path)?;
         if !path.is_file() {
             return Ok(None);
         }
@@ -99,7 +104,11 @@ pub fn store_cached_frame(
     height: u32,
     frame: &CachedFrame,
 ) -> Result<(), RenderError> {
-    let dir = frame_cache_dir(cache_root, hash);
+    let frames_root = cache_root.join("frames");
+    let dir = frames_root.join(hash);
+    refuse_symlink_dest(cache_root)?;
+    refuse_symlink_dest(&frames_root)?;
+    refuse_symlink_dest(&dir)?;
     fs::create_dir_all(&dir)?;
 
     write_atomic(&dir.join("beauty.png"), |p| {
@@ -152,6 +161,7 @@ fn write_atomic(
         .and_then(|n| n.to_str())
         .unwrap_or("artifact");
     let tmp = target.with_file_name(format!(".{file_name}.{}.tmp", std::process::id()));
+    refuse_symlink_dest(&tmp)?;
     let res = writer(&tmp);
     if let Err(err) = res {
         let _ignored = fs::remove_file(&tmp);

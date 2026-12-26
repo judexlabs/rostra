@@ -318,7 +318,12 @@ pub(crate) fn refuse_symlink_output(
     sandbox: &WorkspaceSandbox,
     path: &Path,
 ) -> Result<PathBuf, CliError> {
-    check_not_symlink(path)?;
+    let candidate = if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        sandbox.root().join(path)
+    };
+    check_not_symlink(&candidate)?;
     let resolved = sandbox.resolve_write(path)?;
     check_not_symlink(&resolved)?;
     Ok(resolved)
