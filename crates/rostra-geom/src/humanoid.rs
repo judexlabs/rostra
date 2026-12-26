@@ -200,18 +200,27 @@ pub(crate) fn build_bone_colliders(skeleton: &Skeleton, height_m: f32) -> Vec<Bo
             } else {
                 b
             };
-            let radius = match bone.name.as_str() {
+            let mut radius = match bone.name.as_str() {
                 "head" => height_m * 0.085,
                 "hips" | "spine" | "chest" => height_m * 0.075,
                 "upper_leg_l" | "upper_leg_r" => height_m * 0.048,
                 "lower_leg_l" | "lower_leg_r" => height_m * 0.038,
                 "upper_arm_l" | "upper_arm_r" | "lower_arm_l" | "lower_arm_r" => height_m * 0.030,
                 _ => height_m * 0.028,
-            };
+            }
+            .max(0.005);
+            if a.y < radius {
+                radius = radius.min(a.y.max(0.005));
+            }
+            let mut end = end;
+            if a.y > end.y && end.y - radius < 0.0 {
+                let t = ((radius - end.y) / (a.y - end.y)).clamp(0.0, 1.0);
+                end = end.lerp(a, t);
+            }
             let capsule = parry3d::shape::Capsule::new(
                 parry3d::math::Vec3::from_array(a.to_array()),
                 parry3d::math::Vec3::from_array(end.to_array()),
-                radius.max(0.005),
+                radius,
             );
             BoneColliderProxy {
                 bone_name: bone.name.clone(),

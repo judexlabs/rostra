@@ -3,9 +3,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use glam::{Quat, Vec3};
+use glam::{Mat4, Quat, Vec3};
 use rostra_ir::{
-    BoundsProvider, CameraMode, DEFAULT_PIXELS_PER_UNIT, EvaluatedTimeline, LocalBounds,
+    ActionClip, BoundsProvider, CameraMode, DEFAULT_PIXELS_PER_UNIT, EntityTransform,
+    EvaluatedTimeline, LocalBounds,
 };
 use serde_json::json;
 
@@ -54,6 +55,110 @@ impl BoundsProvider for ResolvedAssetBank {
                 0.005,
             ),
         })
+    }
+
+    fn bone_world_transform(
+        &self,
+        _entity_id: &str,
+        bone: &str,
+        pose: &EntityTransform,
+    ) -> Option<Mat4> {
+        let ch = self.characters.get(&pose.asset_id)?;
+        let idx = ch.skeleton.bone_index(bone)?;
+        let world_bones = ch.skeleton.world_transforms(&pose.bone_rotations);
+        let bone_mat = *world_bones.get(idx)?;
+        Some(pose.matrix() * bone_mat)
+    }
+
+    fn sample_action_bones(
+        &self,
+        asset_id: &str,
+        actions: &[ActionClip],
+        local_frame: u32,
+        fps: u32,
+        seed: u64,
+    ) -> BTreeMap<String, Quat> {
+        if !self.characters.contains_key(asset_id) {
+            return BTreeMap::new();
+        }
+        sample_action_clips(actions, local_frame, fps, seed)
+    }
+
+    fn lowest_world_y(
+        &self,
+        asset_id: &str,
+        transform: &EntityTransform,
+        bone_rotations: &BTreeMap<String, Quat>,
+    ) -> Option<f32> {
+        if let Some(ch) = self.characters.get(asset_id) {
+            let ent_mat = transform.matrix();
+            let posed = ch.skeleton.world_transforms(bone_rotations);
+            let skin_mats: Vec<Mat4> = ch
+                .skeleton
+                .bones
+                .iter()
+                .zip(posed.iter())
+                .map(|(b, wmat)| ent_mat * *wmat * Mat4::from_cols_array_2d(&b.inverse_bind_matrix))
+                .collect();
+            let mut min_y = f32::INFINITY;
+            if ch.mesh.joints.len() == ch.mesh.positions.len()
+                && ch.mesh.weights.len() == ch.mesh.positions.len()
+                && !skin_mats.is_empty()
+            {
+                for (i, pos) in ch.mesh.positions.iter().enumerate() {
+                    let p = Vec3::from_array(*pos);
+                    let j = ch.mesh.joints[i];
+                    let w = ch.mesh.weights[i];
+                    let mut y = 0.0_f32;
+                    let mut w_sum = 0.0_f32;
+                    for slot in 0..4 {
+                        let weight = w[slot];
+                        if weight <= 0.0 {
+                            continue;
+                        }
+                        if let Some(m) = skin_mats.get(usize::from(j[slot])) {
+                            y += m.transform_point3(p).y * weight;
+                            w_sum += weight;
+                        }
+                    }
+                    let wy = if w_sum > 1e-6 {
+                        y / w_sum
+                    } else {
+                        ent_mat.transform_point3(p).y
+                    };
+                    if wy.is_finite() {
+                        min_y = min_y.min(wy);
+                    }
+                }
+            }
+            if !ch.bone_colliders.is_empty() && !min_y.is_finite() {
+                let scale_max = transform
+                    .scale
+                    .x
+                    .abs()
+                    .max(transform.scale.y.abs())
+                    .max(transform.scale.z.abs())
+                    .max(1e-4);
+                for bc in &ch.bone_colliders {
+                    let Some(&skin_mat) = skin_mats.get(bc.bone_index) else {
+                        continue;
+                    };
+                    let a_r = bc.capsule.segment.a;
+                    let b_r = bc.capsule.segment.b;
+                    let a = skin_mat.transform_point3(Vec3::new(a_r.x, a_r.y, a_r.z));
+                    let b = skin_mat.transform_point3(Vec3::new(b_r.x, b_r.y, b_r.z));
+                    let cap_low = a.y.min(b.y) - bc.capsule.radius * scale_max;
+                    if cap_low.is_finite() {
+                        min_y = min_y.min(cap_low);
+                    }
+                }
+            }
+            if min_y.is_finite() {
+                return Some(min_y);
+            }
+        }
+        self.local_bounds(asset_id)
+            .map(|b| b.world_aabb(transform).0.y)
     }
 }
 

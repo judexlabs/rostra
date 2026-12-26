@@ -6,7 +6,7 @@ use crate::constraints::{
     BoundsProvider, CONSTRAINT_TOLERANCE_METERS, ConstraintResidual, EntityTransform,
 };
 use crate::scene::euler_yxz_deg_to_quat;
-use crate::stage::{ConstraintSpec, GroundMode};
+use crate::stage::{ActionClip, ConstraintSpec, GroundMode};
 
 pub(crate) fn topo_order(
     entities: &BTreeMap<String, EntityTransform>,
@@ -90,10 +90,40 @@ pub(crate) fn topo_order(
     order
 }
 
+fn combined_bone_rotations(
+    entity: &EntityTransform,
+    active_actions: &BTreeMap<String, Vec<ActionClip>>,
+    bounds: &dyn BoundsProvider,
+    local_frame: u32,
+    fps: u32,
+    seed: u64,
+) -> BTreeMap<String, Quat> {
+    let mut combined = match active_actions.get(&entity.entity_id) {
+        Some(clips) if !clips.is_empty() => {
+            bounds.sample_action_bones(&entity.asset_id, clips, local_frame, fps, seed)
+        }
+        _ => BTreeMap::new(),
+    };
+    for (bone, &authored) in &entity.bone_rotations {
+        let mut q = authored.normalize();
+        if q.w < 0.0 {
+            q = -q;
+        }
+        let entry = combined.entry(bone.clone()).or_insert(Quat::IDENTITY);
+        *entry = (entry.normalize() * q).normalize();
+    }
+    combined
+}
+
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn apply_entity_constraints(
     entity_id: &str,
     constraints: &[ConstraintSpec],
     attached_ids: &BTreeSet<String>,
+    active_actions: &BTreeMap<String, Vec<ActionClip>>,
+    local_frame: u32,
+    fps: u32,
+    seed: u64,
     bounds: &dyn BoundsProvider,
     entities: &mut BTreeMap<String, EntityTransform>,
     residuals: &mut Vec<ConstraintResidual>,
@@ -109,10 +139,20 @@ pub(crate) fn apply_entity_constraints(
                 rotation_deg,
                 ..
             } if cid == entity_id && parent_id != entity_id => {
-                if let Some(parent) = entities.get(parent_id).cloned() {
+                if let Some(mut parent) = entities.get(parent_id).cloned() {
                     let parent_mat = bone
                         .as_deref()
-                        .and_then(|b| bounds.bone_world_transform(parent_id, b, &parent))
+                        .and_then(|b| {
+                            parent.bone_rotations = combined_bone_rotations(
+                                &parent,
+                                active_actions,
+                                bounds,
+                                local_frame,
+                                fps,
+                                seed,
+                            );
+                            bounds.bone_world_transform(parent_id, b, &parent)
+                        })
                         .unwrap_or_else(|| parent.matrix());
                     let (_, parent_rot, parent_pos) = parent_mat.to_scale_rotation_translation();
                     let local_rot = euler_yxz_deg_to_quat(*rotation_deg);
@@ -147,9 +187,15 @@ pub(crate) fn apply_entity_constraints(
                 if let (Some(top_y), Some(ent)) = (support_top, entities.get_mut(entity_id)) {
                     ent.position.x += offset[0];
                     ent.position.z += offset[2];
-                    if let Some(low_y) =
-                        bounds.lowest_world_y(&ent.asset_id, ent, &ent.bone_rotations)
-                    {
+                    let posed_bones = combined_bone_rotations(
+                        ent,
+                        active_actions,
+                        bounds,
+                        local_frame,
+                        fps,
+                        seed,
+                    );
+                    if let Some(low_y) = bounds.lowest_world_y(&ent.asset_id, ent, &posed_bones) {
                         ent.position.y += (top_y + offset[1]) - low_y;
                     }
                 }
@@ -162,8 +208,19 @@ pub(crate) fn apply_entity_constraints(
                 let Some(ent) = entities.get_mut(entity_id) else {
                     continue;
                 };
+                let posed_bones;
                 let bones = match mode {
-                    GroundMode::PerFrame => &ent.bone_rotations,
+                    GroundMode::PerFrame => {
+                        posed_bones = combined_bone_rotations(
+                            ent,
+                            active_actions,
+                            bounds,
+                            local_frame,
+                            fps,
+                            seed,
+                        );
+                        &posed_bones
+                    }
                     GroundMode::Rest => &empty_bones,
                 };
                 if let Some(low_y) = bounds.lowest_world_y(&ent.asset_id, ent, bones) {

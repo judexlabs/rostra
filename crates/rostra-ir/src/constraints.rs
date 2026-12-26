@@ -5,8 +5,10 @@ use glam::{Mat4, Quat, Vec3};
 use crate::camera::{interpolate_bone_keyframes, interpolate_transform, solve_camera};
 use crate::scene::SceneIr;
 use crate::solver::{apply_entity_constraints, check_clearance_assertions, topo_order};
-use crate::stage::{CameraMode, ConstraintSpec, ContactIntent, EntityRole, ShotSpec, StageEntry};
-use crate::timeline::resolve_shot_duration_frames;
+use crate::stage::{
+    ActionClip, CameraMode, ConstraintSpec, ContactIntent, EntityRole, ShotSpec, StageEntry,
+};
+use crate::timeline::{collect_active_actions, resolve_shot_duration_frames};
 
 /// Spatial constraint tolerance (`5mm`), aligned with `rostra-gate`.
 pub const CONSTRAINT_TOLERANCE_METERS: f32 = 0.005;
@@ -66,6 +68,18 @@ pub trait BoundsProvider {
         _pose: &EntityTransform,
     ) -> Option<Mat4> {
         None
+    }
+
+    /// Optional posed bone rotations sampled from active action clips at `local_frame`.
+    fn sample_action_bones(
+        &self,
+        _asset_id: &str,
+        _actions: &[ActionClip],
+        _local_frame: u32,
+        _fps: u32,
+        _seed: u64,
+    ) -> BTreeMap<String, Quat> {
+        BTreeMap::new()
     }
 
     /// Lowest world-space Y coordinate of an entity under the given bone pose.
@@ -173,7 +187,15 @@ pub struct SolvedFrame {
 /// Resolve authored transforms, directional kinematic constraints, and camera for one frame.
 pub fn solve_kinematics(scene: &SceneIr, bounds: &dyn BoundsProvider, frame: u32) -> SolvedFrame {
     let (shot, local_frame) = select_shot_at_frame(scene, frame);
-    solve_shot_frame(scene, shot, bounds, frame, local_frame)
+    solve_shot_frame(
+        scene,
+        shot,
+        bounds,
+        frame,
+        local_frame,
+        scene.project.fps,
+        scene.project.seed,
+    )
 }
 
 pub(crate) fn solve_shot_frame(
@@ -182,8 +204,11 @@ pub(crate) fn solve_shot_frame(
     bounds: &dyn BoundsProvider,
     frame: u32,
     local_frame: u32,
+    fps: u32,
+    seed: u64,
 ) -> SolvedFrame {
-    let duration = resolve_shot_duration_frames(shot, scene.project.fps).unwrap_or(1);
+    let duration = resolve_shot_duration_frames(shot, fps).unwrap_or(1);
+    let active_actions = collect_active_actions(shot, local_frame);
     let mut entities = BTreeMap::new();
     for entry in &shot.stage {
         let mut entity = evaluate_stage_entry(scene, entry, local_frame);
@@ -217,6 +242,10 @@ pub(crate) fn solve_shot_frame(
             &entity_id,
             &scene.constraints,
             &attached_ids,
+            &active_actions,
+            local_frame,
+            fps,
+            seed,
             bounds,
             &mut entities,
             &mut residuals,

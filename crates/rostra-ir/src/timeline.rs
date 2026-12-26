@@ -123,7 +123,16 @@ pub fn evaluate_timeline(
 
         for local_frame in 0..duration_frames {
             let global_frame = start_frame + local_frame;
-            let solved = solve_shot_frame(scene, shot, bounds, global_frame, local_frame);
+            let noise_seed = rng.next_u64();
+            let solved = solve_shot_frame(
+                scene,
+                shot,
+                bounds,
+                global_frame,
+                local_frame,
+                scene.project.fps,
+                noise_seed,
+            );
             let active_visemes = collect_active_visemes(shot, local_frame);
             let active_actions = collect_active_actions(shot, local_frame);
             let active_captions: Vec<CaptionCue> = shot
@@ -150,7 +159,7 @@ pub fn evaluate_timeline(
                 active_visemes,
                 active_captions,
                 active_actions,
-                noise_seed: rng.next_u64(),
+                noise_seed,
                 residuals: solved.residuals,
             });
         }
@@ -276,7 +285,10 @@ fn collect_active_visemes(
     map
 }
 
-fn collect_active_actions(shot: &ShotSpec, local_frame: u32) -> BTreeMap<String, Vec<ActionClip>> {
+pub(crate) fn collect_active_actions(
+    shot: &ShotSpec,
+    local_frame: u32,
+) -> BTreeMap<String, Vec<ActionClip>> {
     let mut map = BTreeMap::new();
     for entry in &shot.stage {
         let active: Vec<ActionClip> = entry
