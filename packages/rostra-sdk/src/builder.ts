@@ -1,9 +1,61 @@
+import { cloneAsset } from './assets.ts';
+import { cloneShot } from './shots.ts';
 import type { AssetSpec, Buildable, ConstraintSpec, SceneIr, ShotSpec } from './types.ts';
 
 type ProfileId = SceneIr['project']['profile'];
 type LookConfig = NonNullable<SceneIr['look']>;
 type CastMember = SceneIr['cast'][number];
 type OutputsSpec = NonNullable<SceneIr['outputs']>;
+
+function cloneLook(look: LookConfig): LookConfig {
+  return {
+    ...look,
+    ...(look.outline ? { outline: { ...look.outline } } : {}),
+  };
+}
+
+function cloneCastMember(member: CastMember): CastMember {
+  return {
+    ...member,
+    ...(member.allowedCostumes ? { allowedCostumes: [...member.allowedCostumes] } : {}),
+  };
+}
+
+function cloneConstraint(item: ConstraintSpec): ConstraintSpec {
+  switch (item.type) {
+    case 'on_top_of':
+      return { ...item, ...(item.offset ? { offset: [...item.offset] } : {}) };
+    case 'attach_to':
+      return {
+        ...item,
+        ...(item.offset ? { offset: [...item.offset] } : {}),
+        ...(item.rotationDeg ? { rotationDeg: [...item.rotationDeg] } : {}),
+      };
+    case 'frame_subject':
+      return {
+        ...item,
+        ...(item.ruleOfThirds ? { ruleOfThirds: [...item.ruleOfThirds] } : {}),
+      };
+    default:
+      return { ...item };
+  }
+}
+
+function cloneOutputs(outputs: OutputsSpec): OutputsSpec {
+  return {
+    ...(outputs.beauty ? { beauty: { ...outputs.beauty } } : {}),
+    ...(outputs.controlPack
+      ? {
+          controlPack: {
+            ...outputs.controlPack,
+            ...(outputs.controlPack.channels
+              ? { channels: [...outputs.controlPack.channels] }
+              : {}),
+          },
+        }
+      : {}),
+  };
+}
 
 function defaultResolutionFor(profile: ProfileId): [number, number] {
   return profile === 'short-vertical' ? [1080, 1920] : [1920, 1080];
@@ -60,56 +112,29 @@ class SceneBuilder implements Buildable<SceneIr> {
   }
 
   look(config: LookConfig): SceneBuilder {
-    return this.#with({
-      look: {
-        ...config,
-        ...(config.outline ? { outline: { ...config.outline } } : {}),
-      },
-    });
+    return this.#with({ look: cloneLook(config) });
   }
 
   asset(item: AssetSpec | Buildable<AssetSpec>): SceneBuilder {
-    const built = 'build' in item ? item.build() : item;
+    const built = 'build' in item ? item.build() : cloneAsset(item);
     return this.#with({ assets: [...this.#scene.assets, built] });
   }
 
   cast(member: CastMember): SceneBuilder {
-    return this.#with({
-      cast: [
-        ...this.#scene.cast,
-        {
-          ...member,
-          ...(member.allowedCostumes ? { allowedCostumes: [...member.allowedCostumes] } : {}),
-        },
-      ],
-    });
+    return this.#with({ cast: [...this.#scene.cast, cloneCastMember(member)] });
   }
 
   constraint(item: ConstraintSpec): SceneBuilder {
-    return this.#with({ constraints: [...this.#scene.constraints, { ...item }] });
+    return this.#with({ constraints: [...this.#scene.constraints, cloneConstraint(item)] });
   }
 
   shot(item: ShotSpec | Buildable<ShotSpec>): SceneBuilder {
-    const built = 'build' in item ? item.build() : item;
+    const built = 'build' in item ? item.build() : cloneShot(item);
     return this.#with({ shots: [...this.#scene.shots, built] });
   }
 
   outputs(config: OutputsSpec): SceneBuilder {
-    return this.#with({
-      outputs: {
-        ...(config.beauty ? { beauty: { ...config.beauty } } : {}),
-        ...(config.controlPack
-          ? {
-              controlPack: {
-                ...config.controlPack,
-                ...(config.controlPack.channels
-                  ? { channels: [...config.controlPack.channels] }
-                  : {}),
-              },
-            }
-          : {}),
-      },
-    });
+    return this.#with({ outputs: cloneOutputs(config) });
   }
 
   controlPack(enabled: boolean, dir = 'out/control-pack', channels?: string[]): SceneBuilder {
@@ -135,14 +160,20 @@ class SceneBuilder implements Buildable<SceneIr> {
   build(): SceneIr {
     return {
       schemaVersion: '1.0',
-      project: { ...this.#scene.project, resolution: [...this.#scene.project.resolution] },
-      ...(this.#scene.look ? { look: { ...this.#scene.look } } : {}),
-      assets: [...this.#scene.assets],
-      cast: [...this.#scene.cast],
-      constraints: [...this.#scene.constraints],
-      shots: [...this.#scene.shots],
-      ...(this.#scene.outputs ? { outputs: { ...this.#scene.outputs } } : {}),
-      ...(this.#scene.exemptPairs ? { exemptPairs: [...this.#scene.exemptPairs] } : {}),
+      project: {
+        ...this.#scene.project,
+        resolution: [...this.#scene.project.resolution],
+        ...(this.#scene.project.fontDirs ? { fontDirs: [...this.#scene.project.fontDirs] } : {}),
+      },
+      ...(this.#scene.look ? { look: cloneLook(this.#scene.look) } : {}),
+      assets: this.#scene.assets.map(cloneAsset),
+      cast: this.#scene.cast.map(cloneCastMember),
+      constraints: this.#scene.constraints.map(cloneConstraint),
+      shots: this.#scene.shots.map(cloneShot),
+      ...(this.#scene.outputs ? { outputs: cloneOutputs(this.#scene.outputs) } : {}),
+      ...(this.#scene.exemptPairs
+        ? { exemptPairs: this.#scene.exemptPairs.map(([a, b]) => [a, b] as [string, string]) }
+        : {}),
     };
   }
 }

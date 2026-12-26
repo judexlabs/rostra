@@ -74,6 +74,23 @@ fn offline_benchmark_suite_and_ablation_trace_meet_thresholds() {
         let rate = task
             .cache_hit_rate
             .unwrap_or_else(|| panic!("L3 task '{}' missing cache_hit_rate", task.id));
+        let misses = task
+            .cache_misses
+            .unwrap_or_else(|| panic!("L3 task '{}' missing cache_misses", task.id));
+        let hits = task
+            .cache_hits
+            .unwrap_or_else(|| panic!("L3 task '{}' missing cache_hits", task.id));
+        assert!(
+            misses > 0,
+            "L3 task '{}' expected non-zero cache invalidation (misses > 0), got 0",
+            task.id
+        );
+        assert_eq!(
+            hits.saturating_add(misses),
+            task.total_frames,
+            "L3 task '{}' hits + misses must equal total_frames",
+            task.id
+        );
         assert!(
             rate >= 0.75,
             "L3 task '{}' cache hit rate {rate:.4} < 0.75",

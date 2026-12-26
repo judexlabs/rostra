@@ -19,6 +19,9 @@ export type AssetSpec =
         selector?: string;
       };
       chamfer?: number;
+      offset?: [number, number, number];
+      rotationDeg?: [number, number, number];
+      semanticSelector?: string;
       op?: 'union' | 'diff' | 'intersect';
       children?: ParametricNodeShape[];
       material?: MaterialShape;

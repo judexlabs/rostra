@@ -18,6 +18,41 @@ function cloneStageEntry(entry: StageEntry): StageEntry {
   };
 }
 
+function cloneCamera(spec: CameraSpec): CameraSpec {
+  return {
+    ...spec,
+    ...(spec.position ? { position: [...spec.position] } : {}),
+    ...(spec.target ? { target: [...spec.target] } : {}),
+    ...(spec.up ? { up: [...spec.up] } : {}),
+    ...(spec.depthRange ? { depthRange: [...spec.depthRange] } : {}),
+    ...(spec.endPosition ? { endPosition: [...spec.endPosition] } : {}),
+    ...(spec.endTarget ? { endTarget: [...spec.endTarget] } : {}),
+    ...(spec.orbitCenter ? { orbitCenter: [...spec.orbitCenter] } : {}),
+    ...(spec.ruleOfThirds ? { ruleOfThirds: [...spec.ruleOfThirds] } : {}),
+    ...(spec.keyframes
+      ? {
+          keyframes: spec.keyframes.map((k) => ({
+            ...k,
+            ...(k.position ? { position: [...k.position] } : {}),
+            ...(k.target ? { target: [...k.target] } : {}),
+          })),
+        }
+      : {}),
+  };
+}
+
+export function cloneShot(spec: ShotSpec): ShotSpec {
+  return {
+    ...spec,
+    camera: cloneCamera(spec.camera),
+    stage: spec.stage.map(cloneStageEntry),
+    ...(spec.captions ? { captions: spec.captions.map((c) => ({ ...c })) } : {}),
+    ...(spec.exemptPairs
+      ? { exemptPairs: spec.exemptPairs.map(([a, b]) => [a, b] as [string, string]) }
+      : {}),
+  };
+}
+
 class ShotBuilder implements Buildable<ShotSpec> {
   readonly #spec: ShotSpec;
 
@@ -50,20 +85,7 @@ class ShotBuilder implements Buildable<ShotSpec> {
   }
 
   camera(spec: CameraSpec): ShotBuilder {
-    return this.#with({
-      camera: {
-        ...spec,
-        ...(spec.position ? { position: [...spec.position] } : {}),
-        ...(spec.target ? { target: [...spec.target] } : {}),
-        ...(spec.up ? { up: [...spec.up] } : {}),
-        ...(spec.depthRange ? { depthRange: [...spec.depthRange] } : {}),
-        ...(spec.endPosition ? { endPosition: [...spec.endPosition] } : {}),
-        ...(spec.endTarget ? { endTarget: [...spec.endTarget] } : {}),
-        ...(spec.orbitCenter ? { orbitCenter: [...spec.orbitCenter] } : {}),
-        ...(spec.ruleOfThirds ? { ruleOfThirds: [...spec.ruleOfThirds] } : {}),
-        ...(spec.keyframes ? { keyframes: spec.keyframes.map((k) => ({ ...k })) } : {}),
-      },
-    });
+    return this.#with({ camera: cloneCamera(spec) });
   }
 
   stage(entry: StageEntry): ShotBuilder {
@@ -79,15 +101,7 @@ class ShotBuilder implements Buildable<ShotSpec> {
   }
 
   build(): ShotSpec {
-    return {
-      ...this.#spec,
-      camera: { ...this.#spec.camera },
-      stage: this.#spec.stage.map(cloneStageEntry),
-      ...(this.#spec.captions ? { captions: this.#spec.captions.map((c) => ({ ...c })) } : {}),
-      ...(this.#spec.exemptPairs
-        ? { exemptPairs: this.#spec.exemptPairs.map(([a, b]) => [a, b]) }
-        : {}),
-    };
+    return cloneShot(this.#spec);
   }
 }
 

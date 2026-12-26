@@ -96,6 +96,11 @@ pub(crate) fn apply_bench_edit(scene: &mut SceneIr, edit: &BenchEditSpec) -> Res
                 roughness: None,
                 emissive: None,
             });
+            if mat.color.as_deref() == Some(color.as_str()) {
+                return Err(CliError::input(format!(
+                    "L3 palette edit for asset '{target_asset_id}' is a no-op (already '{color}')"
+                )));
+            }
             mat.color = Some(color.clone());
             Ok(())
         }
@@ -127,6 +132,11 @@ pub(crate) fn apply_bench_edit(scene: &mut SceneIr, edit: &BenchEditSpec) -> Res
                     "L3 gesture edit target entity '{target_entity_id}' has no action clip"
                 ))
             })?;
+            if clip.primitive == *primitive {
+                return Err(CliError::input(format!(
+                    "L3 gesture edit for '{target_shot_id}/{target_entity_id}' is a no-op (already {primitive:?})"
+                )));
+            }
             clip.primitive = *primitive;
             Ok(())
         }
@@ -144,6 +154,11 @@ pub(crate) fn apply_bench_edit(scene: &mut SceneIr, edit: &BenchEditSpec) -> Res
                         "L3 camera edit target shot '{target_shot_id}' not found"
                     ))
                 })?;
+            if shot.camera.position == *position && shot.camera.target == *target {
+                return Err(CliError::input(format!(
+                    "L3 camera edit for shot '{target_shot_id}' is a no-op"
+                )));
+            }
             shot.camera.position = *position;
             shot.camera.target = *target;
             Ok(())

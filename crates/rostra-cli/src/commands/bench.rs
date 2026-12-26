@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use rostra_gate::{DiagnosticSeverity, GateInput, check_scene};
+use rostra_gate::{Diagnostic, DiagnosticSeverity, GateInput, check_scene};
 use rostra_geom::{build_parametric_3d, validate_watertight_manifold};
 use rostra_ir::{AssetSpec, GovernanceMode, RostraConfig, evaluate_timeline, parse_scene_json};
 use rostra_render::{GpuAssetBank, RenderContext, RenderRequest, render_sequence};
@@ -49,6 +49,7 @@ pub struct TaskBenchResult {
     pub level: String,
     pub total_frames: u32,
     pub gate_errors: usize,
+    /// Unique colliding `(shot_id, frame)` pairs expanded from `no-interpenetration` diagnostics.
     pub interpenetration_events: usize,
     pub watertight_assets: usize,
     pub total_parametric_assets: usize,
@@ -187,11 +188,7 @@ fn evaluate_task(
     gate_input.base_dir = Some(&base_dir);
     let report = check_scene(&gate_input);
 
-    let interpenetration_events = report
-        .diagnostics
-        .iter()
-        .filter(|d| d.rule_id == RULE_INTERPEN && d.severity == DiagnosticSeverity::Error)
-        .count();
+    let interpenetration_events = count_interpenetration_frames(&report.diagnostics);
     let identity_lock_pass = !report
         .diagnostics
         .iter()
@@ -415,5 +412,71 @@ fn aggregate_report(
         l3_cache_hit_rate,
         control_pack_parity: l4_seen && l4_all_ok,
         ablation,
+    }
+}
+
+/// Expand merged `no-interpenetration` diagnostics into unique `(shot_id, frame)` frame counts.
+fn count_interpenetration_frames(diagnostics: &[Diagnostic]) -> usize {
+    let mut frames: BTreeSet<(String, u32)> = BTreeSet::new();
+    let mut unranged = 0usize;
+    for d in diagnostics {
+        if d.rule_id != RULE_INTERPEN || d.severity != DiagnosticSeverity::Error {
+            continue;
+        }
+        let shot_key = d.shot_id.clone().unwrap_or_default();
+        match d.frame_range {
+            Some([start, end]) => {
+                let (lo, hi) = (start.min(end), start.max(end));
+                for f in lo..=hi {
+                    frames.insert((shot_key.clone(), f));
+                }
+            }
+            None => unranged += 1,
+        }
+    }
+    frames.len() + unranged
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn diag(shot_id: &str, frame_range: Option<[u32; 2]>, entities: &[&str]) -> Diagnostic {
+        Diagnostic {
+            rule_id: RULE_INTERPEN.to_owned(),
+            category: "spatial".to_owned(),
+            layer: "sim".to_owned(),
+            severity: DiagnosticSeverity::Error,
+            autofixable: false,
+            shot_id: Some(shot_id.to_owned()),
+            frame_range,
+            entities: entities.iter().map(|s| (*s).to_owned()).collect(),
+            summary: "overlap".to_owned(),
+            evidence: serde_json::json!({}),
+            why: String::new(),
+            fix: String::new(),
+            do_not: String::new(),
+        }
+    }
+
+    #[test]
+    fn interpenetration_rate_expands_frame_ranges_per_shot() {
+        // One merged diagnostic spanning 10 frames must report 10 colliding frames (rate 1.0), not 1.
+        let single_span = [diag("shot_01", Some([0, 9]), &["a", "b"])];
+        assert_eq!(count_interpenetration_frames(&single_span), 10);
+
+        // Two distinct shots colliding on frame 0 must not deduplicate across shots.
+        let two_shots = [
+            diag("shot_a", Some([0, 0]), &["a", "b"]),
+            diag("shot_b", Some([0, 0]), &["a", "b"]),
+        ];
+        assert_eq!(count_interpenetration_frames(&two_shots), 2);
+
+        // Overlapping entity pairs within the same shot deduplicate on shared `(shot_id, frame)`.
+        let overlapping = [
+            diag("shot_01", Some([1, 3]), &["a", "b"]),
+            diag("shot_01", Some([2, 4]), &["a", "c"]),
+        ];
+        assert_eq!(count_interpenetration_frames(&overlapping), 4);
     }
 }

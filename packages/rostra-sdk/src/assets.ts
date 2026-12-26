@@ -97,6 +97,18 @@ class Parametric3dBuilder implements Buildable<Parametric3dAsset> {
     return this.#with({ bevel: { ...spec } });
   }
 
+  offset(translation: Vec3): Parametric3dBuilder {
+    return this.#with({ offset: [...translation] });
+  }
+
+  rotationDeg(angles: Vec3): Parametric3dBuilder {
+    return this.#with({ rotationDeg: [...angles] });
+  }
+
+  semanticSelector(selector: string): Parametric3dBuilder {
+    return this.#with({ semanticSelector: selector });
+  }
+
   op(operation: NonNullable<Parametric3dAsset['op']>): Parametric3dBuilder {
     return this.#with({ op: operation });
   }
@@ -119,10 +131,13 @@ class Parametric3dBuilder implements Buildable<Parametric3dAsset> {
     return {
       ...this.#spec,
       ...(this.#spec.size ? { size: [...this.#spec.size] } : {}),
+      ...(this.#spec.offset ? { offset: [...this.#spec.offset] } : {}),
+      ...(this.#spec.rotationDeg ? { rotationDeg: [...this.#spec.rotationDeg] } : {}),
       ...(this.#spec.bevel ? { bevel: { ...this.#spec.bevel } } : {}),
       ...(this.#spec.material ? { material: { ...this.#spec.material } } : {}),
       ...(this.#spec.profile2d ? { profile2d: this.#spec.profile2d.map((p) => [...p]) } : {}),
       ...(this.#spec.children ? { children: this.#spec.children.map(cloneNode) } : {}),
+      ...(this.#spec.missingFaces ? { missingFaces: [...this.#spec.missingFaces] } : {}),
     };
   }
 }
@@ -222,6 +237,48 @@ class Puppet2dBuilder implements Buildable<Puppet2dAsset> {
       ...(this.#spec.joints ? { joints: this.#spec.joints.map((j) => ({ ...j })) } : {}),
       ...(variants ? { variants } : {}),
     };
+  }
+}
+
+export function cloneAsset(asset: AssetSpec): AssetSpec {
+  switch (asset.type) {
+    case 'parametric_3d':
+      return {
+        ...asset,
+        ...(asset.size ? { size: [...asset.size] } : {}),
+        ...(asset.offset ? { offset: [...asset.offset] } : {}),
+        ...(asset.rotationDeg ? { rotationDeg: [...asset.rotationDeg] } : {}),
+        ...(asset.bevel ? { bevel: { ...asset.bevel } } : {}),
+        ...(asset.material ? { material: { ...asset.material } } : {}),
+        ...(asset.profile2d ? { profile2d: asset.profile2d.map((p) => [...p]) } : {}),
+        ...(asset.children ? { children: asset.children.map(cloneNode) } : {}),
+        ...(asset.missingFaces ? { missingFaces: [...asset.missingFaces] } : {}),
+      };
+    case 'stylized_humanoid':
+      return {
+        ...asset,
+        ...(asset.palette ? { palette: { ...asset.palette } } : {}),
+        ...(asset.accessories ? { accessories: [...asset.accessories] } : {}),
+      };
+    case 'puppet_2d': {
+      const variants = asset.variants
+        ? Object.fromEntries(Object.entries(asset.variants).map(([k, v]) => [k, [...v]]))
+        : undefined;
+      return {
+        ...asset,
+        ...(asset.joints
+          ? {
+              joints: asset.joints.map((j) => ({
+                ...j,
+                ...(j.pivot ? { pivot: [...j.pivot] } : {}),
+              })),
+            }
+          : {}),
+        ...(variants ? { variants } : {}),
+      };
+    }
+    case 'typography':
+      return { ...asset };
   }
 }
 

@@ -118,9 +118,61 @@ function buildHybridScene() {
     .controlPack(true, 'out/control-pack');
 }
 
+function buildCsgPositionedScene() {
+  const floor = parametric3d('floor_slab').box([4, 0.2, 4]);
+  const stand = parametric3d('phone_stand')
+    .op('union')
+    .child(
+      parametric3d('base')
+        .box([0.28, 0.04, 0.34])
+        .chamfer(0.008)
+        .offset([0, 0.02, 0])
+        .semanticSelector('base_plate'),
+    )
+    .child(
+      parametric3d('back')
+        .box([0.28, 0.42, 0.035])
+        .chamfer(0.008)
+        .offset([0, 0.2, -0.05])
+        .rotationDeg([-20, 0, 0])
+        .semanticSelector('backrest'),
+    )
+    .child(
+      parametric3d('lip')
+        .box([0.28, 0.07, 0.04])
+        .chamfer(0.006)
+        .offset([0, 0.06, 0.14])
+        .semanticSelector('front_lip'),
+    )
+    .material({ color: '#475569', roughness: 0.42, metallic: 0.25 });
+
+  return createScene('sdk-csg-positioned')
+    .profile('product-showcase')
+    .resolution(160, 120)
+    .asset(floor)
+    .asset(stand)
+    .constraint({ type: 'on_ground', entityId: 'stand', mode: 'rest' })
+    .shot(
+      shot('shot_01')
+        .durationFrames(4)
+        .scale('ms')
+        .primarySubject('stand')
+        .camera({
+          mode: 'static',
+          position: [0.85, 0.62, 1.35],
+          target: [0, 0.18, 0],
+          fovDeg: 38,
+          depthRange: [0.1, 10],
+        })
+        .stage({ entityId: 'floor', assetId: 'floor_slab', role: 'floor', position: [0, -0.1, 0] })
+        .stage({ entityId: 'stand', assetId: 'phone_stand', role: 'hero', position: [0, 0, 0] }),
+    );
+}
+
 describe('@judexlabs/rostra builder SDK', () => {
   let tempDir = '';
   let cliCheckOutput = '';
+  let csgCheckOutput = '';
   let binaryExists = false;
 
   beforeAll(() => {
@@ -134,6 +186,13 @@ describe('@judexlabs/rostra builder SDK', () => {
     cliCheckOutput = execFileSync(
       rostraBin,
       ['check', scenePath, '--static-only', '--format', 'json'],
+      { encoding: 'utf8' },
+    );
+    const csgPath = path.join(tempDir, 'csg.scene.json');
+    writeFileSync(csgPath, serializeScene(buildCsgPositionedScene()), 'utf8');
+    csgCheckOutput = execFileSync(
+      rostraBin,
+      ['check', csgPath, '--static-only', '--format', 'json'],
       { encoding: 'utf8' },
     );
   });
@@ -197,5 +256,90 @@ describe('@judexlabs/rostra builder SDK', () => {
     expect(scene.shots[0]?.id).toBe('shot_01');
     expect(scene.shots[1]?.id).toBe('shot_02');
     expect(scene.project.resolution).toEqual([1080, 1920]);
+  });
+
+  it('supports fluent offset, rotationDeg, and semanticSelector on CSG children validated by rostra check', () => {
+    expect(binaryExists).toBe(true);
+    const built = buildCsgPositionedScene().build();
+    const stand = built.assets[1];
+    expect(stand?.type).toBe('parametric_3d');
+    if (stand?.type !== 'parametric_3d') {
+      throw new Error('expected parametric_3d');
+    }
+    expect(stand.children?.[1]?.offset).toEqual([0, 0.2, -0.05]);
+    expect(stand.children?.[1]?.rotationDeg).toEqual([-20, 0, 0]);
+    expect(stand.children?.[1]?.semanticSelector).toBe('backrest');
+
+    const builtChild = parametric3d('part')
+      .box([0.1, 0.1, 0.1])
+      .offset([1, 2, 3])
+      .rotationDeg([0, 45, 0])
+      .semanticSelector('cap')
+      .build();
+    expect(builtChild.offset).toEqual([1, 2, 3]);
+    expect(builtChild.rotationDeg).toEqual([0, 45, 0]);
+    expect(builtChild.semanticSelector).toBe('cap');
+
+    const report = JSON.parse(csgCheckOutput) as { errorCount: number };
+    expect(report.errorCount).toBe(0);
+  });
+
+  it('deep-clones nested structures on .build() for SceneBuilder, ShotBuilder, and Parametric3dBuilder', () => {
+    const shotBuilder = shot('shot_01')
+      .durationFrames(6)
+      .camera({
+        mode: 'static',
+        position: [0, 1, 5],
+        target: [0, 0.5, 0],
+        up: [0, 1, 0],
+        depthRange: [0.2, 20],
+        endPosition: [1, 1, 5],
+        endTarget: [0.5, 0.5, 0],
+        orbitCenter: [0, 0, 0],
+        ruleOfThirds: [0.33, 0.33],
+        keyframes: [{ frame: 0, position: [0, 1, 5], target: [0, 0.5, 0] }],
+      });
+
+    const s1 = shotBuilder.build();
+    s1.camera.position?.splice(0, 1, 999);
+    s1.camera.depthRange?.splice(0, 1, 999);
+    s1.camera.keyframes?.[0]?.position?.splice(0, 1, 888);
+    expect(shotBuilder.build().camera.position?.[0]).toBe(0);
+    expect(shotBuilder.build().camera.depthRange?.[0]).toBe(0.2);
+    expect(shotBuilder.build().camera.keyframes?.[0]?.position?.[0]).toBe(0);
+
+    const paramBuilder = parametric3d('box_a').box([1, 1, 1]);
+    const rawMissing = ['top'];
+    const sceneBuilder = createScene('deep-clone-check')
+      .look({ preset: 'toon-clean', outline: { enabled: true, widthPx: 1, color: '#000000' } })
+      .asset({ ...paramBuilder.build(), missingFaces: rawMissing })
+      .cast({ actorId: 'a', assetId: 'box_a', heightMeters: 1, allowedCostumes: ['alt'] })
+      .constraint({ type: 'on_top_of', entityId: 'b', supportId: 'a', offset: [0, 1, 0] })
+      .shot(shotBuilder)
+      .controlPack(true, 'out/cp', ['depth', 'mask'])
+      .exemptPair('a', 'b');
+
+    rawMissing.push('bottom');
+    const first = sceneBuilder.build();
+    if (first.look?.outline) first.look.outline.widthPx = 99;
+    first.cast[0]?.allowedCostumes?.push('mutated');
+    if (first.constraints[0]?.type === 'on_top_of') first.constraints[0].offset?.splice(1, 1, 77);
+    first.shots[0]?.camera.position?.splice(0, 1, 555);
+    first.outputs?.controlPack?.channels?.push('mutated');
+    first.exemptPairs?.[0]?.splice(0, 1, 'mutated');
+    if (first.assets[0]?.type === 'parametric_3d') first.assets[0].missingFaces?.push('front');
+
+    const second = sceneBuilder.build();
+    expect(second.look?.outline?.widthPx).toBe(1);
+    expect(second.cast[0]?.allowedCostumes).toEqual(['alt']);
+    expect(
+      second.constraints[0]?.type === 'on_top_of' ? second.constraints[0].offset : null,
+    ).toEqual([0, 1, 0]);
+    expect(second.shots[0]?.camera.position?.[0]).toBe(0);
+    expect(second.outputs?.controlPack?.channels).toEqual(['depth', 'mask']);
+    expect(second.exemptPairs).toEqual([['a', 'b']]);
+    expect(
+      second.assets[0]?.type === 'parametric_3d' ? second.assets[0].missingFaces : null,
+    ).toEqual(['top']);
   });
 });
