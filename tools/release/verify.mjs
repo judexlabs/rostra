@@ -1,0 +1,321 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+const BINARY_EXTS = new Set([
+  '.ttf',
+  '.otf',
+  '.woff',
+  '.woff2',
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.gif',
+  '.ico',
+  '.mp4',
+  '.mkv',
+  '.mov',
+  '.webm',
+  '.glb',
+  '.stl',
+  '.zip',
+  '.gz',
+]);
+
+const PLUGIN_MANIFESTS = [
+  'plugins/rostra/.claude-plugin/plugin.json',
+  'plugins/rostra/.codex-plugin/plugin.json',
+  'plugins/rostra/.antigravity-plugin/plugin.json',
+];
+
+const MCP_CONFIGS = ['plugins/rostra/.mcp.json', 'plugins/rostra/mcp_config.json'];
+
+const REQUIRED_LICENSES = [
+  { path: 'LICENSE', mustContain: ['MIT License'] },
+  { path: 'LICENSE-DOCS', mustContain: ['Attribution 4.0 International'] },
+  { path: 'NOTICE', mustContain: ['Judex Labs', 'MIT', 'CC BY 4.0', 'SIL OFL-1.1'] },
+  {
+    path: 'crates/rostra-geom/assets/OFL-Inter.txt',
+    mustContain: ['SIL OPEN FONT LICENSE'],
+  },
+  { path: 'crates/rostra-geom/assets/Inter-Regular.ttf', mustContain: [] },
+];
+
+const SELF_CHECK_FILES = new Set([
+  'crates/rostra-cli/tests/plugin_manifests.rs',
+  'tools/release/verify.mjs',
+  'tools/release/verify.test.mjs',
+]);
+
+const FILE_URL_TEST_FILES = new Set([
+  ...SELF_CHECK_FILES,
+  'crates/rostra-cli/tests/mcp_security_fixes.rs',
+]);
+
+const HYGIENE_RULES = [
+  {
+    label: 'local absolute path',
+    regex: /\/Users\/|\/home\/|C:\\/,
+    allow: SELF_CHECK_FILES,
+  },
+  {
+    label: 'sibling file dependency',
+    regex: /file:\.\.\//,
+    allow: new Set(['tools/release/verify.mjs', 'tools/release/verify.test.mjs']),
+  },
+  {
+    label: 'file:// URL',
+    regex: /file:\/\//,
+    allow: FILE_URL_TEST_FILES,
+  },
+  {
+    label: 'private repository or internal domain',
+    regex: /\.github-private|inquest-private|judexlabs\/curia|curia\.judexlabs\.com|id\.judexlabs\.com/,
+    allow: SELF_CHECK_FILES,
+  },
+  {
+    label: 'potential secret or private key',
+    regex: /ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----/,
+    allow: new Set(),
+  },
+];
+
+function extractWorkspaceVersion(cargoToml) {
+  let inSection = false;
+  for (const rawLine of cargoToml.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line.startsWith('[')) {
+      inSection = line === '[workspace.package]';
+      continue;
+    }
+    if (!inSection) continue;
+    const match = /^version\s*=\s*"([^"]+)"/.exec(line);
+    if (match) return match[1] ?? null;
+  }
+  return null;
+}
+
+function readJson(rootDir, relPath, errors) {
+  const full = path.join(rootDir, relPath);
+  if (!fs.existsSync(full)) {
+    errors.push(`missing JSON file: ${relPath}`);
+    return null;
+  }
+  try {
+    return JSON.parse(fs.readFileSync(full, 'utf8'));
+  } catch (err) {
+    errors.push(`invalid JSON in ${relPath}: ${err.message}`);
+    return null;
+  }
+}
+
+function collectFiles(rootDir) {
+  const gitDir = path.join(rootDir, '.git');
+  if (fs.existsSync(gitDir)) {
+    const out = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+      cwd: rootDir,
+      encoding: 'buffer',
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    return [...new Set(out.toString('utf8').split('\0').filter(Boolean))].sort();
+  }
+
+  const results = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === '.git' || entry.name === 'target' || entry.name === 'node_modules') {
+        continue;
+      }
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.isFile()) {
+        results.push(path.relative(rootDir, full).replaceAll(path.sep, '/'));
+      }
+    }
+  };
+  walk(rootDir);
+  return results.sort();
+}
+
+function checkVersionsAndPlugins(rootDir, errors) {
+  const cargoPath = path.join(rootDir, 'Cargo.toml');
+  if (!fs.existsSync(cargoPath)) {
+    errors.push('missing Cargo.toml');
+    return null;
+  }
+  const version = extractWorkspaceVersion(fs.readFileSync(cargoPath, 'utf8'));
+  if (!version || !SEMVER_RE.test(version)) {
+    errors.push(`invalid or missing [workspace.package].version in Cargo.toml: ${version}`);
+    return null;
+  }
+
+  const sdkPkg = readJson(rootDir, 'packages/rostra-sdk/package.json', errors);
+  if (sdkPkg && sdkPkg.version !== version) {
+    errors.push(
+      `version mismatch: packages/rostra-sdk/package.json has ${sdkPkg.version}, expected ${version}`,
+    );
+  }
+
+  for (const rel of PLUGIN_MANIFESTS) {
+    const manifest = readJson(rootDir, rel, errors);
+    if (!manifest) continue;
+    if (manifest.name !== 'rostra') {
+      errors.push(`${rel} name mismatch: ${manifest.name}`);
+    }
+    if (manifest.version !== version) {
+      errors.push(`version mismatch: ${rel} has ${manifest.version}, expected ${version}`);
+    }
+  }
+
+  for (const rel of MCP_CONFIGS) {
+    const cfg = readJson(rootDir, rel, errors);
+    if (!cfg) continue;
+    const server = cfg?.mcpServers?.rostra;
+    const argsOk = Array.isArray(server?.args) && server.args.length === 1 && server.args[0] === 'mcp';
+    if (server?.command !== 'rostra' || !argsOk) {
+      errors.push(`${rel} must configure mcpServers.rostra as { command: "rostra", args: ["mcp"] }`);
+    }
+  }
+
+  const agentsPath = path.join(rootDir, 'plugins/rostra/rules/AGENTS.md');
+  if (!fs.existsSync(agentsPath)) {
+    errors.push('missing plugins/rostra/rules/AGENTS.md');
+  } else {
+    const lines = fs.readFileSync(agentsPath, 'utf8').replace(/\r\n/g, '\n').trimEnd().split('\n');
+    if (lines.length > 12) {
+      errors.push(`plugins/rostra/rules/AGENTS.md exceeds 12 lines (${lines.length})`);
+    }
+  }
+
+  for (const skill of [
+    'plugins/rostra/skills/rostra/SKILL.md',
+    'plugins/rostra/skills/stage-craft/SKILL.md',
+  ]) {
+    const full = path.join(rootDir, skill);
+    if (!fs.existsSync(full) || fs.statSync(full).size === 0) {
+      errors.push(`missing or empty skill file: ${skill}`);
+    }
+  }
+
+  return version;
+}
+
+function checkLicensesAndInstaller(rootDir, errors) {
+  for (const item of REQUIRED_LICENSES) {
+    const full = path.join(rootDir, item.path);
+    if (!fs.existsSync(full) || fs.statSync(full).size === 0) {
+      errors.push(`missing or empty required file: ${item.path}`);
+      continue;
+    }
+    if (item.mustContain.length > 0) {
+      const content = fs.readFileSync(full, 'utf8');
+      for (const needle of item.mustContain) {
+        if (!content.includes(needle)) {
+          errors.push(`${item.path} missing expected marker: "${needle}"`);
+        }
+      }
+    }
+  }
+
+  const installerPath = path.join(rootDir, 'scripts/install.sh');
+  if (!fs.existsSync(installerPath)) {
+    errors.push('missing scripts/install.sh');
+  } else if (process.platform !== 'win32' && (fs.statSync(installerPath).mode & 0o111) === 0) {
+    errors.push('scripts/install.sh is not executable');
+  }
+}
+
+function checkSpecsCatalog(rootDir, checkSpecs, errors) {
+  const catalog = readJson(rootDir, 'specs/dist/catalog.json', errors);
+  const ruleCount = Array.isArray(catalog?.rules) ? catalog.rules.length : 0;
+  if (catalog && ruleCount === 0) {
+    errors.push('specs/dist/catalog.json contains zero rules');
+  }
+
+  if (checkSpecs) {
+    const buildSpecs = path.join(rootDir, 'scripts/build-specs.mjs');
+    if (!fs.existsSync(buildSpecs)) {
+      errors.push('missing scripts/build-specs.mjs');
+    } else {
+      try {
+        execFileSync(process.execPath, [buildSpecs, '--check'], {
+          cwd: rootDir,
+          stdio: 'pipe',
+        });
+      } catch (err) {
+        const detail = err.stderr?.toString('utf8').trim() || err.message;
+        errors.push(`specs drift check failed: ${detail}`);
+      }
+    }
+  }
+
+  return ruleCount;
+}
+
+function checkHygiene(rootDir, files, errors) {
+  for (const rel of files) {
+    if (rel.startsWith('.superpowers/') || rel.startsWith('docs/superpowers/')) {
+      errors.push(`forbidden tracked planning artifact: ${rel}`);
+      continue;
+    }
+    const full = path.join(rootDir, rel);
+    if (!fs.existsSync(full) || !fs.statSync(full).isFile()) continue;
+    if (BINARY_EXTS.has(path.extname(rel).toLowerCase())) continue;
+
+    const buf = fs.readFileSync(full);
+    if (buf.includes(0)) continue;
+    const text = buf.toString('utf8');
+
+    for (const rule of HYGIENE_RULES) {
+      if (rule.allow.has(rel)) continue;
+      if (rule.regex.test(text)) {
+        errors.push(`hygiene violation (${rule.label}) in ${rel}`);
+      }
+    }
+  }
+}
+
+/**
+ * Verify version parity, plugin MCP configs, licenses, installer bit, spec catalog,
+ * and public-repository hygiene across `rootDir`.
+ */
+export function verifyRepository(rootDir, options = {}) {
+  const { checkSpecs = true } = options;
+  const errors = [];
+
+  const version = checkVersionsAndPlugins(rootDir, errors);
+  checkLicensesAndInstaller(rootDir, errors);
+  const ruleCount = checkSpecsCatalog(rootDir, checkSpecs, errors);
+  const files = collectFiles(rootDir);
+  checkHygiene(rootDir, files, errors);
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    summary: {
+      version,
+      ruleCount,
+      filesScanned: files.length,
+    },
+  };
+}
+
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (isMain) {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+  const result = verifyRepository(rootDir);
+  if (!result.ok) {
+    for (const err of result.errors) {
+      console.error(`ERROR: ${err}`);
+    }
+    console.error(`VERIFY_FAILED (${result.errors.length} issue(s))`);
+    process.exit(1);
+  }
+  console.log(
+    `VERIFY_OK version=${result.summary.version} rules=${result.summary.ruleCount} files=${result.summary.filesScanned}`,
+  );
+}
