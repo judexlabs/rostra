@@ -2,8 +2,14 @@
 
 use thiserror::Error;
 
+/// Stable environment error code emitted when `--strict-env` finds no usable `ffmpeg`.
+pub const ENV_FFMPEG_ERROR_CODE: &str = "RST-ENV-001";
+
 /// Stable environment error code emitted when `--strict-gpu` finds no hardware GPU adapter.
 pub const ENV_GPU_ERROR_CODE: &str = "RST-ENV-002";
+
+/// Stable environment error code re-exported from `rostra-geom` for strict font resolution.
+pub use rostra_geom::ENV_FONT_ERROR_CODE;
 
 /// Active rendering backend selected during headless initialization.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -24,9 +30,12 @@ impl RenderBackend {
     }
 }
 
-/// Errors produced by device setup, 2.5D card rasterization, and 3D render passes.
+/// Errors produced by device setup, 2.5D/2D rasterization, encoding, cache, and Control Pack IO.
 #[derive(Debug, Error)]
 pub enum RenderError {
+    /// Missing or unusable `ffmpeg` binary (under `strict_env`).
+    #[error("{code}: {message}")]
+    EnvFfmpeg { code: &'static str, message: String },
     /// Missing hardware GPU adapter (under `strict_gpu`) or no usable adapter at all.
     #[error("{code}: {message}")]
     EnvGpu { code: &'static str, message: String },
@@ -45,4 +54,22 @@ pub enum RenderError {
     /// GPU buffer mapping or polling failure during texture readback.
     #[error("gpu readback failed: {0}")]
     Readback(String),
+    /// `ffmpeg` pipe or process execution error.
+    #[error("ffmpeg error: {0}")]
+    Ffmpeg(String),
+    /// PNG encoding or decoding failure.
+    #[error("image error: {0}")]
+    Image(String),
+    /// Filesystem IO failure.
+    #[error("io error: {0}")]
+    Io(#[from] std::io::Error),
+    /// JSON serialization or deserialization error.
+    #[error("serialization error: {0}")]
+    Serialization(#[from] serde_json::Error),
+    /// Scene IR evaluation error.
+    #[error("ir error: {0}")]
+    Ir(#[from] rostra_ir::IrError),
+    /// Geometry or font resolution error.
+    #[error("geometry/font error: {0}")]
+    Geom(#[from] rostra_geom::GeomError),
 }
