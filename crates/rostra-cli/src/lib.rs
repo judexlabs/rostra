@@ -4,6 +4,7 @@ pub mod assets;
 pub mod cli;
 pub mod commands;
 pub mod error;
+pub mod mcp;
 pub mod metrics_bridge;
 pub mod sandbox;
 

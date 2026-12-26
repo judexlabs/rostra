@@ -459,7 +459,7 @@ fn bench_and_mcp_placeholders_and_max_warnings() {
         .args(["mcp"])
         .output()
         .unwrap_or_else(|e| panic!("mcp: {e}"));
-    assert_eq!(mcp.status.code(), Some(2));
+    assert_eq!(mcp.status.code(), Some(0));
 
     let root = temp_dir("max-warnings");
     let scene_path = root.join("warn.json");

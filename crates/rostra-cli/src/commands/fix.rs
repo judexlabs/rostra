@@ -83,7 +83,7 @@ pub fn run(args: FixArgs) -> Result<CliExit, CliError> {
     }
 }
 
-fn strip_null_fields(value: &mut serde_json::Value) {
+pub(crate) fn strip_null_fields(value: &mut serde_json::Value) {
     match value {
         serde_json::Value::Object(map) => {
             map.retain(|_, v| !v.is_null());

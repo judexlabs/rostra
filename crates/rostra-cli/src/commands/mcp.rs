@@ -1,14 +1,12 @@
-//! `rostra mcp` placeholder (local stdio MCP server lands in Task 10).
+//! `rostra mcp` local stdio JSON-RPC 2.0 MCP server entry point.
 
 use crate::cli::McpArgs;
 use crate::error::{CliError, CliExit};
 
 pub fn run(args: McpArgs) -> Result<CliExit, CliError> {
-    let ws = args
-        .workspace
-        .map(|p| p.display().to_string())
-        .unwrap_or_else(|| ".".to_owned());
-    Err(CliError::input(format!(
-        "MCP server implemented in Task 10 (workspace='{ws}')"
-    )))
+    let workspace = match args.workspace {
+        Some(path) => path,
+        None => std::env::current_dir().map_err(|e| CliError::io(".", e))?,
+    };
+    crate::mcp::run_stdio_mcp(&workspace)
 }

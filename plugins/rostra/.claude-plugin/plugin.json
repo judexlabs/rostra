@@ -1,0 +1,13 @@
+{
+  "name": "rostra",
+  "description": "Deterministic 2D/2.5D/3D video compiler, continuity gate, multi-channel Control Pack exporter, and workspace-sandboxed stdio MCP server.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Judex Labs",
+    "url": "https://github.com/judexlabs/rostra"
+  },
+  "homepage": "https://github.com/judexlabs/rostra",
+  "repository": "https://github.com/judexlabs/rostra",
+  "license": "MIT",
+  "keywords": ["rostra", "3d", "2d", "video", "continuity-gate", "mcp", "control-pack"]
+}

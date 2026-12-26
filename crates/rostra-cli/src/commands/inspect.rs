@@ -21,7 +21,7 @@ use crate::metrics_bridge::{card_only_bank, compute_refined_frame_metrics, rende
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct EntityInspectInfo {
+pub(crate) struct EntityInspectInfo {
     entity_id: String,
     asset_id: String,
     actor_id: Option<String>,
@@ -35,23 +35,23 @@ struct EntityInspectInfo {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct EnrichedFrameReport {
-    frame: u32,
-    shot_id: String,
-    views: BTreeMap<String, String>,
-    camera: CameraFrameRecord,
-    pose: PoseFrameRecord,
-    entities: Vec<EntityInspectInfo>,
+pub(crate) struct EnrichedInspectReport {
+    pub(crate) mode: String,
+    pub(crate) backend: String,
+    pub(crate) adapter_id: String,
+    pub(crate) out_dir: String,
+    pub(crate) frames: Vec<EnrichedFrameReport>,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct EnrichedInspectReport {
-    mode: String,
-    backend: String,
-    adapter_id: String,
-    out_dir: String,
-    frames: Vec<EnrichedFrameReport>,
+pub(crate) struct EnrichedFrameReport {
+    pub(crate) frame: u32,
+    pub(crate) shot_id: String,
+    pub(crate) views: BTreeMap<String, String>,
+    pub(crate) camera: CameraFrameRecord,
+    pub(crate) pose: PoseFrameRecord,
+    pub(crate) entities: Vec<EntityInspectInfo>,
 }
 
 pub fn run(args: InspectArgs) -> Result<CliExit, CliError> {
@@ -68,17 +68,39 @@ pub fn run(args: InspectArgs) -> Result<CliExit, CliError> {
             .sandbox
             .resolve_write(&ws.base_dir.join(".rostra/inspect"))?,
     };
-    fs::create_dir_all(&out_dir).map_err(|e| CliError::io(out_dir.display().to_string(), e))?;
+    let payload = inspect_workspace(&ws, &frames, args.views.into(), &out_dir, args.strict_gpu)?;
 
-    let mut ctx = RenderContext::new_headless(args.strict_gpu)?;
+    if args.json {
+        println!("{}", serde_json::to_string_pretty(&payload)?);
+    } else {
+        println!(
+            "rostra inspect ({}, backend={}): {} frame(s) -> {}",
+            payload.mode,
+            payload.backend,
+            payload.frames.len(),
+            payload.out_dir
+        );
+    }
+    Ok(CliExit::Pass)
+}
+
+pub(crate) fn inspect_workspace(
+    ws: &LoadedWorkspace,
+    frames: &[u32],
+    view_mode: InspectViewMode,
+    out_dir: &Path,
+    strict_gpu: bool,
+) -> Result<EnrichedInspectReport, CliError> {
+    fs::create_dir_all(out_dir).map_err(|e| CliError::io(out_dir.display().to_string(), e))?;
+
+    let mut ctx = RenderContext::new_headless(strict_gpu)?;
     let gpu_assets = GpuAssetBank::from_resolved(&ws.bank);
     let card_bank = card_only_bank(&gpu_assets);
     let font_dirs = ws.collect_font_dirs()?;
     let fonts = FontRegistry::new(&font_dirs);
-    let view_mode: InspectViewMode = args.views.into();
 
     let mut enriched_frames = Vec::with_capacity(frames.len());
-    for frame_idx in frames {
+    for &frame_idx in frames {
         let frame = ws
             .timeline
             .frames
@@ -96,7 +118,7 @@ pub fn run(args: InspectArgs) -> Result<CliExit, CliError> {
         // Render camera pass once with 3D + 2.5D + pure-2D compositing and reuse for both PNG and metrics.
         let bundle = render_frame_with_2d(
             &mut ctx,
-            &ws,
+            ws,
             frame,
             &gpu_assets,
             &card_bank,
@@ -190,21 +212,10 @@ pub fn run(args: InspectArgs) -> Result<CliExit, CliError> {
     fs::write(&report_path, &report_json)
         .map_err(|e| CliError::io(report_path.display().to_string(), e))?;
 
-    if args.json {
-        println!("{}", serde_json::to_string_pretty(&payload)?);
-    } else {
-        println!(
-            "rostra inspect ({}, backend={}): {} frame(s) -> {}",
-            payload.mode,
-            payload.backend,
-            payload.frames.len(),
-            payload.out_dir
-        );
-    }
-    Ok(CliExit::Pass)
+    Ok(payload)
 }
 
-fn write_rgba_png(path: &Path, w: u32, h: u32, rgba: &[u8]) -> Result<(), CliError> {
+pub(crate) fn write_rgba_png(path: &Path, w: u32, h: u32, rgba: &[u8]) -> Result<(), CliError> {
     let img = RgbaImage::from_raw(w, h, rgba.to_vec())
         .ok_or_else(|| CliError::input(format!("invalid RGBA buffer size for {w}x{h}")))?;
     let file = fs::File::create(path).map_err(|e| CliError::io(path.display().to_string(), e))?;

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "rostra",
+  "displayName": "Rostra",
+  "version": "0.1.0",
+  "description": "Deterministic 2D/2.5D/3D video compiler, continuity gate, multi-channel Control Pack exporter, and workspace-sandboxed stdio MCP server.",
+  "suggestedPrompts": [
+    "Check rostra.scene.json with rostra_check and fix any deterministic gate failures",
+    "Inspect frame 0 in 4view mode to verify actor clearance and visibility ratios",
+    "Render a low-res preview of frame 0 showing beauty, depth, mask, and pose channels"
+  ],
+  "author": {
+    "name": "Judex Labs",
+    "url": "https://github.com/judexlabs/rostra"
+  },
+  "homepage": "https://github.com/judexlabs/rostra",
+  "repository": "https://github.com/judexlabs/rostra",
+  "license": "MIT",
+  "keywords": ["rostra", "3d", "2d", "video", "continuity-gate", "mcp", "control-pack"]
+}

@@ -40,7 +40,7 @@ pub enum Command {
     Explain(ExplainArgs),
     /// Run deterministic offline benchmark scoring (placeholder until Task 11).
     Bench(BenchArgs),
-    /// Start the local stdio MCP server (placeholder until Task 10).
+    /// Start the workspace-sandboxed local stdio MCP server (8 tools).
     Mcp(McpArgs),
 }
 
