@@ -157,5 +157,6 @@ pnpm --dir packages/rostra-sdk test
 <p align="center">
   Part of <a href="https://judexlabs.com"><strong>Judex Labs</strong></a> &#183;
   <a href="https://github.com/judexlabs">All Projects</a> &#183;
+  <a href="https://judexlabs.com/docs">Docs</a> &#183;
   <a href="https://github.com/orgs/judexlabs/discussions">Discussions</a>
 </p>
