@@ -142,12 +142,32 @@ fn check_subject_in_safe_area(input: &GateInput<'_>, out: &mut Vec<Diagnostic>) 
             {
                 continue;
             }
-            if let Some([sx, sy, _]) = project_to_screen(&frame.camera, aspect, entity.position) {
-                let excess = (title_m.left - sx)
-                    .max(sx - (1.0 - title_m.right))
-                    .max(title_m.top - sy)
-                    .max(sy - (1.0 - title_m.bottom));
-                if excess > 1e-3 {
+            let pts = match world_aabb(input, entity) {
+                Some((w_min, w_max)) => {
+                    let mut corners = Vec::with_capacity(8);
+                    for x in [w_min.x, w_max.x] {
+                        for y in [w_min.y, w_max.y] {
+                            for z in [w_min.z, w_max.z] {
+                                corners.push(Vec3::new(x, y, z));
+                            }
+                        }
+                    }
+                    corners
+                }
+                None => vec![entity.position],
+            };
+            for pt in pts {
+                let violation = match project_to_screen(&frame.camera, aspect, pt) {
+                    None => Some(("behind_camera", [-1.0_f32, -1.0_f32], 1.0_f32)),
+                    Some([sx, sy, _]) => {
+                        let excess = (title_m.left - sx)
+                            .max(sx - (1.0 - title_m.right))
+                            .max(title_m.top - sy)
+                            .max(sy - (1.0 - title_m.bottom));
+                        (excess > 1e-3).then_some(("caption_outside_title_safe", [sx, sy], excess))
+                    }
+                };
+                if let Some((reason, [sx, sy], excess)) = violation {
                     acc.record(
                         RULE_SAFE_AREA,
                         severity,
@@ -156,12 +176,12 @@ fn check_subject_in_safe_area(input: &GateInput<'_>, out: &mut Vec<Diagnostic>) 
                         vec![entity.entity_id.clone()],
                         excess,
                         format!(
-                            "caption '{}' sits outside {} title-safe area (screen=({sx:.3}, {sy:.3}))",
+                            "caption '{}' sits outside {} title-safe area ({reason}, screen=({sx:.3}, {sy:.3}))",
                             entity.entity_id,
                             policy.id.as_str()
                         ),
                         json!({
-                            "reason": "caption_outside_title_safe",
+                            "reason": reason,
                             "screenPos": [round_f64(sx, 4), round_f64(sy, 4)],
                             "excessRatio": round_f64(excess, 4),
                         }),

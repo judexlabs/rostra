@@ -66,6 +66,9 @@ pub(crate) fn build_entity_shapes_3d(
             let b_rest = bc.capsule.segment.b;
             let a = skin_mat.transform_point3(Vec3::new(a_rest.x, a_rest.y, a_rest.z));
             let b = skin_mat.transform_point3(Vec3::new(b_rest.x, b_rest.y, b_rest.z));
+            if !a.is_finite() || !b.is_finite() {
+                continue;
+            }
             let cap = Capsule::new(
                 to_pvec3(a),
                 to_pvec3(b),
@@ -235,6 +238,14 @@ pub(crate) fn bone_keyframe_deg(kf: &rostra_ir::BoneKeyframe) -> Option<[f32; 3]
     })
 }
 
+fn clamp_axis_finite(value: f32, lo: f32, hi: f32) -> (f32, bool) {
+    if !value.is_finite() {
+        return (0.0_f32.clamp(lo, hi), true);
+    }
+    let clamped = value.clamp(lo, hi);
+    (clamped, (value - clamped).abs() > 1e-3)
+}
+
 pub(crate) fn clamp_deg_for_bone(
     input: &GateInput<'_>,
     asset_id: &str,
@@ -242,13 +253,10 @@ pub(crate) fn clamp_deg_for_bone(
     deg: [f32; 3],
 ) -> (Option<[f32; 3]>, Option<[[f32; 2]; 3]>) {
     if let Some(lim) = joint_limits_for_bone(bone) {
-        let clamped = [
-            deg[0].clamp(lim[0][0], lim[0][1]),
-            deg[1].clamp(lim[1][0], lim[1][1]),
-            deg[2].clamp(lim[2][0], lim[2][1]),
-        ];
-        let exceeded = (0..3).any(|i| (deg[i] - clamped[i]).abs() > 1e-3);
-        return (exceeded.then_some(clamped), Some(lim));
+        let (cx, ex) = clamp_axis_finite(deg[0], lim[0][0], lim[0][1]);
+        let (cy, ey) = clamp_axis_finite(deg[1], lim[1][0], lim[1][1]);
+        let (cz, ez) = clamp_axis_finite(deg[2], lim[2][0], lim[2][1]);
+        return ((ex || ey || ez).then_some([cx, cy, cz]), Some(lim));
     }
     if let Some(AssetSpec::Puppet2d(p)) = asset_spec(input.scene, asset_id)
         && let Some(joint) = p.joints.iter().find(|j| j.name == bone)
@@ -256,11 +264,17 @@ pub(crate) fn clamp_deg_for_bone(
         let min_z = joint.min_angle_deg.unwrap_or(-180.0);
         let max_z = joint.max_angle_deg.unwrap_or(180.0);
         let lim = [[-180.0, 180.0], [-180.0, 180.0], [min_z, max_z]];
-        let cz = deg[2].clamp(min_z, max_z);
-        return (
-            ((deg[2] - cz).abs() > 1e-3).then_some([deg[0], deg[1], cz]),
-            Some(lim),
-        );
+        let (cx, ex) = clamp_axis_finite(deg[0], -180.0, 180.0);
+        let (cy, ey) = clamp_axis_finite(deg[1], -180.0, 180.0);
+        let (cz, ez) = clamp_axis_finite(deg[2], min_z, max_z);
+        return ((ex || ey || ez).then_some([cx, cy, cz]), Some(lim));
+    }
+    if deg.iter().any(|v| !v.is_finite()) {
+        let lim = [[-180.0, 180.0]; 3];
+        let (cx, _) = clamp_axis_finite(deg[0], -180.0, 180.0);
+        let (cy, _) = clamp_axis_finite(deg[1], -180.0, 180.0);
+        let (cz, _) = clamp_axis_finite(deg[2], -180.0, 180.0);
+        return (Some([cx, cy, cz]), Some(lim));
     }
     (None, None)
 }

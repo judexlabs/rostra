@@ -12,12 +12,11 @@ mod spatial_proxy;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use glam::{Mat4, Quat, Vec3};
+use glam::{Mat4, Vec3};
 use rostra_geom::{ResolvedAssetBank, blend_poses, sample_action_clips};
 use rostra_ir::{
     AssetSpec, BoundsProvider, ConstraintSpec, EntityRole, EntityTransform, EvaluatedFrame,
-    EvaluatedTimeline, LocalBounds, RostraConfig, SceneIr, ShotSpec, SolvedCamera, StageEntry,
-    euler_yxz_deg_to_quat,
+    EvaluatedTimeline, LocalBounds, RostraConfig, SceneIr, ShotSpec, SolvedCamera,
 };
 use serde_json::Value;
 
@@ -303,18 +302,6 @@ pub(crate) fn project_to_screen(
     }
     let ndc = clip.truncate() / clip.w;
     Some([(ndc.x + 1.0) * 0.5, (1.0 - ndc.y) * 0.5, ndc.z])
-}
-
-pub(crate) fn entry_rotation(entry: &StageEntry) -> Quat {
-    if let Some(q) = entry.rotation_quat {
-        let raw = Quat::from_xyzw(q[0], q[1], q[2], q[3]);
-        if raw.length_squared() > 1e-8 {
-            return raw.normalize();
-        }
-    }
-    entry
-        .rotation_deg
-        .map_or(Quat::IDENTITY, euler_yxz_deg_to_quat)
 }
 
 pub(crate) fn round_f64(v: f32, decimals: u32) -> f64 {

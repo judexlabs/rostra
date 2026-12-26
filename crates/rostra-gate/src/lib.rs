@@ -4,6 +4,7 @@ pub mod audio_probe;
 pub mod catalog;
 pub mod diagnostic;
 pub mod fixer;
+mod fixer_normals;
 pub mod format;
 pub mod profile;
 pub mod rules;

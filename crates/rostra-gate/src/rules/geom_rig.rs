@@ -1,6 +1,6 @@
 //! Rig bone, expression, viseme, variant, and skinning-weight validation (`rostra/geom/valid-rig-binding`).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rostra_ir::{AssetSpec, STANDARD_EXPRESSIONS, STANDARD_HUMANOID_BONES, StageEntry};
 use serde_json::{Value, json};
@@ -12,10 +12,24 @@ const RULE_VALID_RIG: &str = "rostra/geom/valid-rig-binding";
 const SKIN_WEIGHT_MIN: f32 = 0.99;
 const SKIN_WEIGHT_MAX: f32 = 1.01;
 
+struct VariantBindings {
+    by_slot: BTreeMap<String, BTreeSet<String>>,
+    svg_names: BTreeSet<String>,
+}
+
+impl VariantBindings {
+    fn is_valid(&self, slot: &str, value: &str) -> bool {
+        match self.by_slot.get(slot) {
+            Some(allowed) => allowed.contains(value),
+            None => self.svg_names.contains(value),
+        }
+    }
+}
+
 struct RigBindings {
     bones: Option<BTreeSet<String>>,
     exprs: Option<BTreeSet<String>>,
-    variants: Option<BTreeSet<String>>,
+    variants: Option<VariantBindings>,
 }
 
 pub(super) fn check_valid_rig_binding(input: &GateInput<'_>, out: &mut Vec<Diagnostic>) {
@@ -141,22 +155,23 @@ fn collect_rig_bindings(input: &GateInput<'_>, spec: &AssetSpec) -> RigBindings 
             },
         },
         AssetSpec::Puppet2d(p) => {
-            let mut vars = BTreeSet::new();
-            for (k, layers) in &p.variants {
-                vars.insert(k.clone());
-                vars.extend(layers.iter().cloned());
-            }
+            let by_slot: BTreeMap<String, BTreeSet<String>> = p
+                .variants
+                .iter()
+                .map(|(slot, layers)| (slot.clone(), layers.iter().cloned().collect()))
+                .collect();
+            let mut svg_names = BTreeSet::new();
             if let Some(sp) = input.assets.and_then(|b| b.puppets.get(&p.id)) {
                 for part in &sp.parts {
-                    vars.insert(part.id.clone());
-                    vars.extend(part.data_part.iter().cloned());
-                    vars.extend(part.data_layer.iter().cloned());
+                    svg_names.insert(part.id.clone());
+                    svg_names.extend(part.data_part.iter().cloned());
+                    svg_names.extend(part.data_layer.iter().cloned());
                 }
             }
             RigBindings {
                 bones: Some(p.joints.iter().map(|j| j.name.clone()).collect()),
                 exprs: None,
-                variants: Some(vars),
+                variants: Some(VariantBindings { by_slot, svg_names }),
             }
         }
         _ => RigBindings {
@@ -220,7 +235,11 @@ fn check_entry_bindings(
         }
     }
     if let Some(vars) = &bindings.variants {
-        for (slot, value) in entry.variants.iter().filter(|(_, v)| !vars.contains(*v)) {
+        for (slot, value) in entry
+            .variants
+            .iter()
+            .filter(|(slot, val)| !vars.is_valid(slot, val))
+        {
             push_rig_diag(
                 out,
                 severity,
@@ -234,7 +253,7 @@ fn check_entry_bindings(
         for vk in entry
             .variant_keyframes
             .iter()
-            .filter(|k| !vars.contains(&k.value))
+            .filter(|k| !vars.is_valid(&k.slot, &k.value))
         {
             push_rig_diag(
                 out,

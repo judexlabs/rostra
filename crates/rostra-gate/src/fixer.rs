@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use rostra_geom::{ResolvedAssetBank, TriMesh, fix_winding_outward, validate_watertight_manifold};
+use rostra_geom::ResolvedAssetBank;
 use rostra_ir::{
     AssetSpec, BoundsProvider, CONSTRAINT_TOLERANCE_METERS, ConstraintSpec, GroundMode, SceneIr,
     evaluate_timeline, resolve_shot_duration_frames,
@@ -40,30 +40,7 @@ pub struct FixResult {
     pub after_report: GateReport,
 }
 
-/// Deterministically re-wind a closed mesh outward and normalize normals when invalid.
-/// Returns `true` if the mesh was modified.
-pub fn fix_mesh_normals(mesh: &mut TriMesh) -> bool {
-    let before = validate_watertight_manifold(mesh);
-    let mut needs_fix = before.inverted_normal_ratio > 0.0;
-    if !needs_fix {
-        for n in &mesh.normals {
-            if !n[0].is_finite() || !n[1].is_finite() || !n[2].is_finite() {
-                needs_fix = true;
-                break;
-            }
-            let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
-            if (len - 1.0).abs() > 1e-3 {
-                needs_fix = true;
-                break;
-            }
-        }
-    }
-    if !needs_fix {
-        return false;
-    }
-    fix_winding_outward(mesh);
-    true
-}
+pub use crate::fixer_normals::fix_mesh_normals;
 
 /// Apply conservative auto-fixes for ONLY the 4 `autofixable: true` rules and re-run checks.
 pub fn fix_scene(scene: &SceneIr, input: &GateInput<'_>) -> FixResult {
@@ -150,54 +127,144 @@ fn fix_grounded_contact(scene: &mut SceneIr, input: &GateInput<'_>, applied: &mu
         };
 
         for shot in &mut scene.shots {
-            let Some(frame) = input.timeline.frames.iter().find(|f| f.shot_id == shot.id) else {
+            let shot_frames: Vec<_> = input
+                .timeline
+                .frames
+                .iter()
+                .filter(|f| f.shot_id == shot.id)
+                .collect();
+            let Some(first_frame) = shot_frames.first().copied() else {
                 continue;
             };
-            let support_y = match support_ref {
-                None => 0.0,
-                Some((sid, y_off)) => {
-                    let Some(support) = frame.entities.get(sid) else {
+            let support_y_at = |frame: &rostra_ir::EvaluatedFrame| -> Option<f32> {
+                match support_ref {
+                    None => Some(0.0),
+                    Some((sid, y_off)) => {
+                        let support = frame.entities.get(sid)?;
+                        let top = input
+                            .assets
+                            .and_then(|b| b.highest_world_y(&support.asset_id, support))
+                            .or_else(|| {
+                                crate::rules::local_bounds(input, &support.asset_id)
+                                    .map(|b| b.world_aabb(support).1.y)
+                            })?;
+                        Some(top + y_off)
+                    }
+                }
+            };
+            let frame_for = |local_frame: u32| {
+                shot_frames
+                    .iter()
+                    .copied()
+                    .find(|f| f.local_frame == local_frame)
+                    .unwrap_or_else(|| shot_frames[shot_frames.len() - 1])
+            };
+
+            let has_keyframes = shot
+                .stage
+                .iter()
+                .find(|e| e.entity_id == *entity_id)
+                .is_some_and(|e| !e.keyframes.is_empty());
+
+            let mut adjusted = false;
+            let mut last_gap = 0.0_f32;
+            if !has_keyframes {
+                let Some(sy) = support_y_at(first_frame) else {
+                    continue;
+                };
+                let Some(gap) =
+                    compute_authored_ground_gap(input, shot, first_frame, entity_id, mode, sy)
+                else {
+                    continue;
+                };
+                if gap.abs() > CONSTRAINT_TOLERANCE_METERS
+                    && let Some(entry) = shot.stage.iter_mut().find(|e| e.entity_id == *entity_id)
+                {
+                    entry.position[1] -= gap;
+                    last_gap = gap;
+                    adjusted = true;
+                }
+            } else {
+                let kf_fixes: Vec<(usize, f32, [f32; 3], bool)> = {
+                    let Some(entry) = shot.stage.iter().find(|e| e.entity_id == *entity_id) else {
                         continue;
                     };
-                    let Some(top) = input
-                        .assets
-                        .and_then(|b| b.highest_world_y(&support.asset_id, support))
-                        .or_else(|| {
-                            crate::rules::local_bounds(input, &support.asset_id)
-                                .map(|b| b.world_aabb(support).1.y)
+                    entry
+                        .keyframes
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(idx, kf)| {
+                            let f = frame_for(kf.frame);
+                            let sy = support_y_at(f)?;
+                            let gap =
+                                compute_authored_ground_gap(input, shot, f, entity_id, mode, sy)?;
+                            (gap.abs() > CONSTRAINT_TOLERANCE_METERS).then(|| {
+                                let base_pos = kf.position.unwrap_or_else(|| {
+                                    crate::rules::spatial::interpolate_authored_pos(entry, kf.frame)
+                                });
+                                (idx, gap, base_pos, kf.position.is_some())
+                            })
                         })
-                    else {
-                        continue;
-                    };
-                    top + y_off
+                        .collect()
+                };
+                let base_fix = {
+                    let has_frame0_pos = shot
+                        .stage
+                        .iter()
+                        .find(|e| e.entity_id == *entity_id)
+                        .is_some_and(|e| {
+                            e.keyframes
+                                .iter()
+                                .any(|k| k.frame == 0 && k.position.is_some())
+                        });
+                    if has_frame0_pos {
+                        None
+                    } else {
+                        support_y_at(first_frame).and_then(|sy| {
+                            compute_authored_ground_gap(
+                                input,
+                                shot,
+                                first_frame,
+                                entity_id,
+                                mode,
+                                sy,
+                            )
+                            .filter(|g| g.abs() > CONSTRAINT_TOLERANCE_METERS)
+                        })
+                    }
+                };
+                if let Some(entry) = shot.stage.iter_mut().find(|e| e.entity_id == *entity_id) {
+                    if let Some(gap0) = base_fix {
+                        entry.position[1] -= gap0;
+                        last_gap = gap0;
+                        adjusted = true;
+                    }
+                    for (idx, gap, base_pos, had_pos) in kf_fixes {
+                        if let Some(kf) = entry.keyframes.get_mut(idx) {
+                            if had_pos {
+                                if let Some(pos) = &mut kf.position {
+                                    pos[1] -= gap;
+                                }
+                            } else {
+                                kf.position = Some([base_pos[0], base_pos[1] - gap, base_pos[2]]);
+                            }
+                            last_gap = gap;
+                            adjusted = true;
+                        }
+                    }
                 }
-            };
-            let Some(gap) =
-                compute_authored_ground_gap(input, shot, frame, entity_id, mode, support_y)
-            else {
-                continue;
-            };
-            if gap.abs() <= CONSTRAINT_TOLERANCE_METERS {
-                continue;
             }
-            let Some(entry) = shot.stage.iter_mut().find(|e| e.entity_id == *entity_id) else {
-                continue;
-            };
-            entry.position[1] -= gap;
-            for kf in &mut entry.keyframes {
-                if let Some(pos) = &mut kf.position {
-                    pos[1] -= gap;
-                }
+            if adjusted {
+                applied.push(AppliedFix {
+                    rule_id: RULE_GROUNDED.to_owned(),
+                    shot_id: Some(shot.id.clone()),
+                    entities: vec![entity_id.clone()],
+                    description: format!(
+                        "shifted '{entity_id}' along Y by {:.4}m to flush against support surface",
+                        -last_gap
+                    ),
+                });
             }
-            applied.push(AppliedFix {
-                rule_id: RULE_GROUNDED.to_owned(),
-                shot_id: Some(shot.id.clone()),
-                entities: vec![entity_id.clone()],
-                description: format!(
-                    "shifted '{entity_id}' along Y by {:.4}m to flush against support surface",
-                    -gap
-                ),
-            });
         }
     }
 }

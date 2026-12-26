@@ -17,7 +17,7 @@ use crate::rules::spatial_proxy::{
     EntityShape3d, build_entity_shapes_3d, pair_penetration_2d, pair_penetration_3d, to_pvec3,
 };
 use crate::rules::{
-    GateInput, RangeAccumulator, canonical_pair, collect_exempt_pairs, entry_rotation, is_2d_asset,
+    GateInput, RangeAccumulator, canonical_pair, collect_exempt_pairs, is_2d_asset,
     is_excluded_background, is_exempt_pair, local_bounds, round_f64, rule_sev, shot_spec,
 };
 
@@ -117,9 +117,9 @@ fn check_no_interpenetration(input: &GateInput<'_>, out: &mut Vec<Diagnostic>) {
     acc.flush(out);
 }
 
-fn interpolate_authored_y(entry: &StageEntry, local_frame: u32) -> f32 {
+pub(crate) fn interpolate_authored_pos(entry: &StageEntry, local_frame: u32) -> [f32; 3] {
     if entry.keyframes.is_empty() {
-        return entry.position[1];
+        return entry.position;
     }
     let mut kfs: Vec<_> = entry.keyframes.iter().collect();
     kfs.sort_by_key(|k| k.frame);
@@ -129,13 +129,17 @@ fn interpolate_authored_y(entry: &StageEntry, local_frame: u32) -> f32 {
         (Some(a), Some(b)) if b.frame > a.frame => {
             let raw_t = (local_frame - a.frame) as f32 / (b.frame - a.frame) as f32;
             let t = b.easing.or(a.easing).unwrap_or(Easing::Linear).apply(raw_t);
-            let y0 = a.position.map_or(entry.position[1], |p| p[1]);
-            let y1 = b.position.map_or(y0, |p| p[1]);
-            y0 + (y1 - y0) * t
+            let p0 = a.position.unwrap_or(entry.position);
+            let p1 = b.position.unwrap_or(p0);
+            [
+                p0[0] + (p1[0] - p0[0]) * t,
+                p0[1] + (p1[1] - p0[1]) * t,
+                p0[2] + (p1[2] - p0[2]) * t,
+            ]
         }
-        (Some(a), _) => a.position.map_or(entry.position[1], |p| p[1]),
-        (None, Some(b)) => b.position.map_or(entry.position[1], |p| p[1]),
-        (None, None) => entry.position[1],
+        (Some(a), _) => a.position.unwrap_or(entry.position),
+        (None, Some(b)) => b.position.unwrap_or(entry.position),
+        (None, None) => entry.position,
     }
 }
 
@@ -150,8 +154,7 @@ pub(crate) fn compute_authored_ground_gap(
     let entry = shot.stage.iter().find(|e| e.entity_id == entity_id)?;
     let solved = frame.entities.get(entity_id)?;
     let mut authored = solved.clone();
-    authored.position.y = interpolate_authored_y(entry, frame.local_frame);
-    authored.rotation = entry_rotation(entry);
+    authored.position.y = interpolate_authored_pos(entry, frame.local_frame)[1];
     let empty_bones = std::collections::BTreeMap::new();
     let bones = match mode {
         GroundMode::PerFrame => {
