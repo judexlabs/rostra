@@ -63,6 +63,94 @@ impl Evaluated2dLayer {
             && self.vectors.iter().all(|i| !i.visible)
             && self.typography.iter().all(|i| !i.visible)
     }
+
+    /// Compute tight screen-space pixel AABBs `[x0, y0, x1, y1]` for visible pure-2D items
+    /// using the exact same screen-space affine transform as Pass 3 compositing.
+    pub fn screen_space_boxes(&self, width: u32, height: u32) -> BTreeMap<String, [u32; 4]> {
+        let w = width.max(1) as f64;
+        let h = height.max(1) as f64;
+        let mut boxes = BTreeMap::new();
+
+        for item in self.puppets.iter().chain(self.vectors.iter()) {
+            if !item.visible {
+                continue;
+            }
+            let tf = vector_item_world_tf(item, &item.scene);
+            let [min_x, min_y, max_x, max_y] = item.scene.bounds_px;
+            let corners = [
+                (f64::from(min_x), f64::from(min_y)),
+                (f64::from(max_x), f64::from(min_y)),
+                (f64::from(max_x), f64::from(max_y)),
+                (f64::from(min_x), f64::from(max_y)),
+            ];
+            let mut x0 = f64::INFINITY;
+            let mut y0 = f64::INFINITY;
+            let mut x1 = f64::NEG_INFINITY;
+            let mut y1 = f64::NEG_INFINITY;
+            for (cx, cy) in corners {
+                let pt = tf * vello_cpu::kurbo::Point::new(cx, cy);
+                if pt.x.is_finite() && pt.y.is_finite() {
+                    x0 = x0.min(pt.x);
+                    y0 = y0.min(pt.y);
+                    x1 = x1.max(pt.x);
+                    y1 = y1.max(pt.y);
+                }
+            }
+            if x0.is_finite() && x1 > x0 && y1 > y0 {
+                let bx0 = x0.clamp(0.0, w).floor() as u32;
+                let by0 = y0.clamp(0.0, h).floor() as u32;
+                let bx1 = x1.clamp(0.0, w).ceil() as u32;
+                let by1 = y1.clamp(0.0, h).ceil() as u32;
+                if bx1 > bx0 && by1 > by0 {
+                    boxes.insert(item.entity_id.clone(), [bx0, by0, bx1, by1]);
+                }
+            }
+        }
+
+        for typo in &self.typography {
+            if !typo.visible || typo.asset.text.trim().is_empty() {
+                continue;
+            }
+            let font_size = typo.asset.font_size_px.unwrap_or(28.0).clamp(8.0, 256.0);
+            let line_h = (font_size * 1.32).max(10.0);
+            let max_w = typo.max_width_px.max(font_size * 2.0).min(w as f32);
+            let est_w = (typo.asset.text.chars().count() as f32 * font_size * 0.58)
+                .max(font_size)
+                .min(max_w);
+            let lines = ((typo.asset.text.chars().count() as f32 * font_size * 0.58) / max_w)
+                .ceil()
+                .max(1.0);
+            let est_h = lines * line_h;
+            let (pad_x, pad_y) = if typo.asset.backing_color.is_some() {
+                ((font_size * 0.55).max(8.0), (font_size * 0.30).max(5.0))
+            } else {
+                (0.0, 0.0)
+            };
+            let cx = f64::from(typo.position_px[0]);
+            let cy = f64::from(typo.position_px[1]);
+            let hw = f64::from(est_w * 0.5 + pad_x);
+            let hh = f64::from(est_h * 0.5 + pad_y);
+            let bx0 = (cx - hw).clamp(0.0, w).floor() as u32;
+            let by0 = (cy - hh).clamp(0.0, h).floor() as u32;
+            let bx1 = (cx + hw).clamp(0.0, w).ceil() as u32;
+            let by1 = (cy + hh).clamp(0.0, h).ceil() as u32;
+            if bx1 > bx0 && by1 > by0 {
+                boxes.insert(typo.entity_id.clone(), [bx0, by0, bx1, by1]);
+            }
+        }
+        boxes
+    }
+}
+
+fn vector_item_world_tf(item: &Vector2dItem, effective: &Puppet2dScene) -> Affine {
+    let vb_w = f64::from(effective.viewbox_px[0].max(1.0));
+    let vb_h = f64::from(effective.viewbox_px[1].max(1.0));
+    Affine::translate((
+        f64::from(item.position_px[0]),
+        f64::from(item.position_px[1]),
+    )) * Affine::rotate(f64::from(item.rotation_deg.to_radians()))
+        * Affine::scale_non_uniform(f64::from(item.scale[0]), f64::from(item.scale[1]))
+        * Affine::translate((-vb_w * 0.5, -vb_h * 0.5))
 }
 
 /// Font resolution summary returned by [`composite_2d_pass_with_report`].
@@ -174,14 +262,7 @@ fn render_vector_item(
     };
     let effective = posed_clone.as_ref().unwrap_or(&item.scene);
     let part_affines = compute_part_transforms_2d(effective, &item.pose.joint_angles_deg);
-    let vb_w = f64::from(effective.viewbox_px[0].max(1.0));
-    let vb_h = f64::from(effective.viewbox_px[1].max(1.0));
-    let world_tf = Affine::translate((
-        f64::from(item.position_px[0]),
-        f64::from(item.position_px[1]),
-    )) * Affine::rotate(f64::from(item.rotation_deg.to_radians()))
-        * Affine::scale_non_uniform(f64::from(item.scale[0]), f64::from(item.scale[1]))
-        * Affine::translate((-vb_w * 0.5, -vb_h * 0.5));
+    let world_tf = vector_item_world_tf(item, effective);
 
     let overlay = rasterize_puppet_overlay_premul(
         ctx,

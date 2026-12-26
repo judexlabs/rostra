@@ -94,7 +94,7 @@ pub fn run(args: InspectArgs) -> Result<CliExit, CliError> {
         let w = frame.resolution[0];
         let h = frame.resolution[1];
         // Render camera pass once with 3D + 2.5D + pure-2D compositing and reuse for both PNG and metrics.
-        let cam_fb = render_frame_with_2d(
+        let bundle = render_frame_with_2d(
             &mut ctx,
             &ws,
             frame,
@@ -104,7 +104,9 @@ pub fn run(args: InspectArgs) -> Result<CliExit, CliError> {
             &fonts,
             false,
         )?;
-        let metrics = compute_refined_frame_metrics(frame, &ws.scene, &cam_fb, &ws.bank);
+        let metrics =
+            compute_refined_frame_metrics(frame, &ws.scene, &bundle.fb, &bundle.layer_2d, &ws.bank);
+        let cam_fb = bundle.fb;
 
         let mut views = BTreeMap::new();
         let cam_path = out_dir.join(format!("frame_{frame_idx:06}_camera.png"));

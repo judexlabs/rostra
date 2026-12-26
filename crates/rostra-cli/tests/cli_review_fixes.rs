@@ -211,3 +211,101 @@ fn inspect_composites_2d_reports_fractional_visibility_and_propagates_errors() {
 
     cleanup(&root);
 }
+
+#[test]
+fn pure_2d_vector_occlusion_reports_fractional_visibility_and_occluder() {
+    let root = temp_dir("pure-2d-occ");
+    let scene_path = root.join("scene.json");
+    let raw = r##"{
+        "schemaVersion": "1.0",
+        "project": { "name": "vec2d-occ", "profile": "cinematic-16x9", "seed": 1, "fps": 24, "resolution": [320, 180] },
+        "assets": [
+            {
+                "id": "card_bg",
+                "type": "vector_2d",
+                "widthPx": 100.0,
+                "heightPx": 100.0,
+                "cardMode": false,
+                "inlineSvg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='0' y='0' width='100' height='100' fill='#22c55e'/></svg>"
+            },
+            {
+                "id": "card_fg",
+                "type": "vector_2d",
+                "widthPx": 60.0,
+                "heightPx": 100.0,
+                "cardMode": false,
+                "inlineSvg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100'><rect x='0' y='0' width='60' height='100' fill='#e04f3e'/></svg>"
+            }
+        ],
+        "constraints": [
+            { "type": "avoid_occlusion", "subjectId": "alpha_card", "minVisibility": 0.75 }
+        ],
+        "shots": [{
+            "id": "s1",
+            "durationFrames": 1,
+            "camera": { "mode": "static", "position": [0.0, 0.0, 8.0], "target": [0.0, 0.0, 0.0], "fovDeg": 45.0 },
+            "stage": [
+                { "entityId": "alpha_card", "assetId": "card_bg", "role": "hero", "position": [0.0, 0.0, 0.0] },
+                { "entityId": "zeta_cover", "assetId": "card_fg", "role": "prop", "position": [0.6, 0.0, 0.0] }
+            ]
+        }]
+    }"##;
+    fs::write(&scene_path, raw).unwrap_or_else(|e| panic!("write scene: {e}"));
+
+    let inspect = rostra_cmd()
+        .args(["inspect"])
+        .arg(&scene_path)
+        .args(["--frames", "0", "--views", "camera", "--out-dir"])
+        .arg(root.join("out"))
+        .arg("--json")
+        .output()
+        .unwrap_or_else(|e| panic!("inspect vec2d: {e}"));
+    assert_eq!(
+        inspect.status.code(),
+        Some(0),
+        "stderr={}",
+        String::from_utf8_lossy(&inspect.stderr)
+    );
+    let parsed: serde_json::Value =
+        serde_json::from_slice(&inspect.stdout).unwrap_or_else(|e| panic!("inspect json: {e}"));
+    let entities = parsed["frames"][0]["entities"]
+        .as_array()
+        .unwrap_or_else(|| panic!("entities"));
+    let alpha = find_entity(entities, "alpha_card");
+    let vis = alpha["visibilityRatio"].as_f64().unwrap_or(0.0);
+    assert!(
+        vis > 0.1 && vis < 0.95,
+        "expected fractional visibility for partially covered pure-2D vector_2d, got {vis} (alpha={alpha})"
+    );
+    assert!(
+        alpha["occluders"]
+            .as_array()
+            .is_some_and(|a| a.iter().any(|v| v == "zeta_cover")),
+        "expected 'zeta_cover' in alpha_card occluders: {alpha}"
+    );
+
+    // `rostra check` uses the same screen-space boxes and flags subject-visibility via instance-mask.
+    let check = rostra_cmd()
+        .args(["check"])
+        .arg(&scene_path)
+        .args(["--format", "json"])
+        .output()
+        .unwrap_or_else(|e| panic!("check vec2d: {e}"));
+    assert_eq!(check.status.code(), Some(1));
+    let report: serde_json::Value =
+        serde_json::from_slice(&check.stdout).unwrap_or_else(|e| panic!("check json: {e}"));
+    assert!(
+        report["diagnostics"]
+            .as_array()
+            .is_some_and(|ds| ds.iter().any(|d| {
+                d["ruleId"] == "rostra/frame/subject-visibility"
+                    && d["evidence"]["method"] == "instance-mask"
+                    && d["entities"]
+                        .as_array()
+                        .is_some_and(|e| e.iter().any(|v| v == "zeta_cover"))
+            })),
+        "expected instance-mask subject-visibility naming zeta_cover: {report:#?}"
+    );
+
+    cleanup(&root);
+}

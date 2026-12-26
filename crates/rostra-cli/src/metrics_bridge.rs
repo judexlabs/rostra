@@ -8,12 +8,19 @@ use rostra_gate::{ContrastSample, RenderedFrameMetrics};
 use rostra_geom::{FontRegistry, ResolvedAssetBank};
 use rostra_ir::{BoundsProvider, ConstraintSpec, EntityRole, EvaluatedFrame, SceneIr};
 use rostra_render::{
-    FrameBuffers3d, GpuAssetBank, RenderContext, RenderedFrameStats, build_evaluated_2d_layer,
-    composite_2d_pass_with_report, compute_rendered_frame_metrics, render_3d_passes,
+    Evaluated2dLayer, FrameBuffers3d, GpuAssetBank, RenderContext, RenderedFrameStats,
+    build_evaluated_2d_layer, composite_2d_pass_with_report, compute_rendered_frame_metrics,
+    render_3d_passes,
 };
 
 use crate::assets::LoadedWorkspace;
 use crate::error::CliError;
+
+/// Composited frame buffers paired with the exact [`Evaluated2dLayer`] drawn onto them.
+pub struct RenderedFrameBundle {
+    pub fb: FrameBuffers3d,
+    pub layer_2d: Evaluated2dLayer,
+}
 
 /// Render a single frame including 3D/2.5D passes and pure-2D compositing via `rostra-render`.
 #[allow(clippy::too_many_arguments)]
@@ -26,7 +33,7 @@ pub fn render_frame_with_2d(
     font_dirs: &[PathBuf],
     fonts: &FontRegistry,
     strict_env: bool,
-) -> Result<FrameBuffers3d, CliError> {
+) -> Result<RenderedFrameBundle, CliError> {
     let mut fb = render_3d_passes(ctx, frame, card_bank)?;
     let layer_2d = build_evaluated_2d_layer(
         frame,
@@ -38,18 +45,25 @@ pub fn render_frame_with_2d(
         strict_env,
     );
     let _report = composite_2d_pass_with_report(ctx, &mut fb, &layer_2d, fonts)?;
-    Ok(fb)
+    Ok(RenderedFrameBundle { fb, layer_2d })
 }
 
 /// Compute refined visibility/occluder/contrast metrics from a composited [`FrameBuffers3d`],
-/// excluding `Floor`/`Backdrop`/`Background` and `attach_to` children from occlusion.
+/// using exact screen-space pixel boxes from `layer_2d` for pure-2D items (overriding 3D
+/// projections) and excluding `Floor`/`Backdrop`/`Background` and `attach_to` children.
 pub fn compute_refined_frame_metrics(
     frame: &EvaluatedFrame,
     scene: &SceneIr,
     fb: &FrameBuffers3d,
+    layer_2d: &Evaluated2dLayer,
     bank: &ResolvedAssetBank,
 ) -> RenderedFrameMetrics {
-    let projected_boxes = project_entity_boxes(frame, bank);
+    let mut projected_boxes = project_entity_boxes(frame, bank);
+    for (eid, rect) in layer_2d.screen_space_boxes(frame.resolution[0], frame.resolution[1]) {
+        if frame.entities.contains_key(&eid) {
+            projected_boxes.insert(eid, rect);
+        }
+    }
     let stats = compute_rendered_frame_metrics(
         frame,
         &fb.beauty_rgba,
@@ -80,11 +94,15 @@ pub fn sample_rendered_metrics(
         if frame.local_frame != 0 && !frame.local_frame.is_multiple_of(step) {
             continue;
         }
-        let fb = render_frame_with_2d(
+        let bundle = render_frame_with_2d(
             &mut ctx, ws, frame, &gpu_bank, &card_bank, &font_dirs, &fonts, strict_env,
         )?;
         out.push(compute_refined_frame_metrics(
-            frame, &ws.scene, &fb, &ws.bank,
+            frame,
+            &ws.scene,
+            &bundle.fb,
+            &bundle.layer_2d,
+            &ws.bank,
         ));
     }
     Ok(out)
