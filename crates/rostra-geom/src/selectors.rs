@@ -69,9 +69,9 @@ pub fn select_semantic_faces(
     let height = (max_y - min_y).max(1e-4);
     let mid_x = 0.5 * (f64::from(bmin[0]) + f64::from(bmax[0]));
     let mid_z = 0.5 * (f64::from(bmin[2]) + f64::from(bmax[2]));
-    let cos_tol = f64::from(tol.normal_angle_deg.clamp(0.0, 90.0))
-        .to_radians()
-        .cos();
+    let tol_rad = f64::from(tol.normal_angle_deg.clamp(0.0, 90.0)).to_radians();
+    let cos_tol = tol_rad.cos();
+    let sin_tol = tol_rad.sin();
     let band_h = height * f64::from(tol.band_fraction.clamp(0.0, 1.0));
 
     let mut infos = Vec::with_capacity(mesh.triangle_count());
@@ -105,7 +105,7 @@ pub fn select_semantic_faces(
         } else {
             0.0
         };
-        if normal[1].abs() < cos_tol && horiz_len >= 0.3 && radial_dot > 0.25 {
+        if normal[1].abs() <= sin_tol && horiz_len >= 0.3 && radial_dot > 0.25 {
             max_outward_r = max_outward_r.max(radial_dist);
         }
         if let Ok(tri_idx) = u32::try_from(ti) {
@@ -131,7 +131,7 @@ pub fn select_semantic_faces(
                 info.normal[1] <= -cos_tol && info.centroid[1] <= min_y + band_h
             }
             SemanticSelector::OuterRim => {
-                info.normal[1].abs() < cos_tol
+                info.normal[1].abs() <= sin_tol
                     && info.horiz_len >= 0.3
                     && info.radial_dot > 0.25
                     && info.radial_dist >= rim_floor

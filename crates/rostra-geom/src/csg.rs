@@ -252,6 +252,24 @@ fn root_node_from_asset(spec: &Parametric3dAsset) -> ParametricNode {
     }
 }
 
+fn is_known_face_name(name: &str) -> bool {
+    matches!(
+        name.to_ascii_lowercase().as_str(),
+        "top"
+            | "+y"
+            | "bottom"
+            | "-y"
+            | "front"
+            | "+z"
+            | "back"
+            | "-z"
+            | "right"
+            | "+x"
+            | "left"
+            | "-x"
+    )
+}
+
 fn face_matches_name(normal: [f64; 3], name: &str) -> bool {
     match name.to_ascii_lowercase().as_str() {
         "top" | "+y" => normal[1] > 0.7,
@@ -264,7 +282,19 @@ fn face_matches_name(normal: [f64; 3], name: &str) -> bool {
     }
 }
 
-fn apply_declared_faults(mesh: &mut TriMesh, node: &ParametricNode) {
+fn apply_declared_faults(
+    mesh: &mut TriMesh,
+    node: &ParametricNode,
+    op_node_id: &str,
+) -> Result<(), GeomError> {
+    for name in &node.missing_faces {
+        if !is_known_face_name(name) {
+            return Err(GeomError::InvalidPrimitive {
+                op_node_id: op_node_id.to_owned(),
+                reason: format!("unrecognized missing_faces entry '{name}'"),
+            });
+        }
+    }
     let mut missing = node.missing_faces.clone();
     if node.closed == Some(false) && missing.is_empty() {
         missing.push("top".to_owned());
@@ -295,6 +325,7 @@ fn apply_declared_faults(mesh: &mut TriMesh, node: &ParametricNode) {
             *n = [-n[0], -n[1], -n[2]];
         }
     }
+    Ok(())
 }
 
 fn check_node_faults<K: CsgKernel>(
@@ -304,8 +335,11 @@ fn check_node_faults<K: CsgKernel>(
     op_node_id: &str,
 ) -> Result<TriMesh, GeomError> {
     let mut mesh = kernel.to_trimesh(solid)?;
-    apply_declared_faults(&mut mesh, node);
-    let report = validate_watertight_manifold(&mesh);
+    apply_declared_faults(&mut mesh, node, op_node_id)?;
+    let mut report = validate_watertight_manifold(&mesh);
+    if node.closed == Some(false) && report.is_watertight {
+        report.is_watertight = false;
+    }
     if !report.is_watertight {
         return Err(GeomError::NonManifold {
             op_node_id: op_node_id.to_owned(),
