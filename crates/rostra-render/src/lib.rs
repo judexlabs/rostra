@@ -25,7 +25,8 @@ mod vec2d_draw;
 pub use cache::{CachedFrame, frame_cache_dir, load_cached_frame, store_cached_frame};
 pub use card_25d::rasterize_25d_card_texture;
 pub use control_pack::{
-    ControlPackFrameEntry, ControlPackManifest, ControlPackShot, write_control_pack,
+    ControlPackFrameEntry, ControlPackManifest, ControlPackShot, ControlPackWriter,
+    write_control_pack,
 };
 pub use device::RenderContext;
 pub use error::{
@@ -33,7 +34,7 @@ pub use error::{
 };
 pub use ffmpeg::{
     FFMPEG_UNAVAILABLE_REASON, FfmpegPipe, FfmpegResolution, VideoEncodingReport,
-    resolve_ffmpeg_binary,
+    build_ffmpeg_args, resolve_ffmpeg_binary, video_codec_for_path,
 };
 pub use inspect::{
     InspectFrameReport, InspectReport, InspectViewMode, render_inspect_snapshots,

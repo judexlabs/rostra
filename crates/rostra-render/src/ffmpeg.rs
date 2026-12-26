@@ -1,5 +1,6 @@
 //! External `ffmpeg` probing (fail-closed when explicitly configured) and stdin RGBA pipe encoding.
 
+use std::ffi::OsString;
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -127,8 +128,115 @@ pub struct FfmpegPipe {
     output_path: PathBuf,
 }
 
+/// Video codec descriptor selected for a supported output container extension.
+struct ContainerProfile {
+    codec_name: &'static str,
+    video_args: &'static [&'static str],
+    audio_codec: &'static str,
+}
+
+fn container_profile(output_path: &Path) -> Result<ContainerProfile, RenderError> {
+    let ext = output_path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .unwrap_or_default();
+    match ext.as_str() {
+        "mp4" | "mov" => Ok(ContainerProfile {
+            codec_name: "h264",
+            video_args: &[
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-movflags",
+                "+faststart",
+            ],
+            audio_codec: "aac",
+        }),
+        "mkv" => Ok(ContainerProfile {
+            codec_name: "h264",
+            video_args: &["-c:v", "libx264", "-pix_fmt", "yuv420p"],
+            audio_codec: "aac",
+        }),
+        "webm" => Ok(ContainerProfile {
+            codec_name: "vp9",
+            video_args: &[
+                "-c:v",
+                "libvpx-vp9",
+                "-b:v",
+                "0",
+                "-crf",
+                "32",
+                "-pix_fmt",
+                "yuv420p",
+            ],
+            audio_codec: "libopus",
+        }),
+        other => Err(RenderError::InvalidInput(format!(
+            "unsupported video container '.{other}'; expected mp4, mov, mkv, or webm"
+        ))),
+    }
+}
+
+/// Return the canonical codec label (`h264` or `vp9`) for a supported video output path.
+pub fn video_codec_for_path(output_path: &Path) -> Result<&'static str, RenderError> {
+    Ok(container_profile(output_path)?.codec_name)
+}
+
+/// Build container-aware `ffmpeg` CLI arguments for streaming raw RGBA8 video (and optional audio).
+pub fn build_ffmpeg_args(
+    width: u32,
+    height: u32,
+    fps: u32,
+    audio_track: Option<&Path>,
+    output_path: &Path,
+) -> Result<Vec<OsString>, RenderError> {
+    let profile = container_profile(output_path)?;
+    let mut args: Vec<OsString> = [
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgba",
+        "-s",
+    ]
+    .into_iter()
+    .map(OsString::from)
+    .collect();
+    args.push(OsString::from(format!("{width}x{height}")));
+    args.push(OsString::from("-r"));
+    args.push(OsString::from(fps.max(1).to_string()));
+    args.push(OsString::from("-i"));
+    args.push(OsString::from("-"));
+
+    if let Some(audio) = audio_track {
+        args.push(OsString::from("-i"));
+        args.push(audio.as_os_str().to_os_string());
+        for flag in [
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+            "-c:a",
+            profile.audio_codec,
+            "-shortest",
+        ] {
+            args.push(OsString::from(flag));
+        }
+    }
+    for flag in profile.video_args {
+        args.push(OsString::from(flag));
+    }
+    args.push(output_path.as_os_str().to_os_string());
+    Ok(args)
+}
+
 impl FfmpegPipe {
-    /// Spawn `ffmpeg` encoding raw RGBA8 frames to H.264 `yuv420p` MP4 with optional audio mux.
+    /// Spawn `ffmpeg` encoding raw RGBA8 frames with codecs/flags matching `output_path`.
     pub fn spawn(
         ffmpeg_bin: &Path,
         width: u32,
@@ -137,6 +245,7 @@ impl FfmpegPipe {
         audio_track: Option<&Path>,
         output_path: &Path,
     ) -> Result<Self, RenderError> {
+        let args = build_ffmpeg_args(width, height, fps, audio_track, output_path)?;
         if let Some(parent) = output_path.parent()
             && !parent.as_os_str().is_empty()
         {
@@ -144,35 +253,7 @@ impl FfmpegPipe {
         }
 
         let mut cmd = Command::new(ffmpeg_bin);
-        cmd.args([
-            "-y",
-            "-hide_banner",
-            "-loglevel",
-            "error",
-            "-f",
-            "rawvideo",
-            "-pix_fmt",
-            "rgba",
-            "-s",
-            &format!("{width}x{height}"),
-            "-r",
-            &fps.max(1).to_string(),
-            "-i",
-            "-",
-        ]);
-        if let Some(audio) = audio_track {
-            cmd.arg("-i").arg(audio);
-            cmd.args(["-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-shortest"]);
-        }
-        cmd.args([
-            "-c:v",
-            "libx264",
-            "-pix_fmt",
-            "yuv420p",
-            "-movflags",
-            "+faststart",
-        ]);
-        cmd.arg(output_path);
+        cmd.args(&args);
         cmd.stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::piped());

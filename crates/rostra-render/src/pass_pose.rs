@@ -165,17 +165,21 @@ pub fn project_pose_body18_with_assets(
         let skel = asset_skel.unwrap_or(&default_skel);
         let world_bones = skel.world_transforms(&entity.bone_rotations);
         let entity_mat = entity.matrix();
-        let bone_world = |name: &str| -> Mat4 {
+        let bone_local = |name: &str| -> Mat4 {
             skel.bone_index(name)
                 .and_then(|idx| world_bones.get(idx))
-                .map(|m| entity_mat * *m)
-                .unwrap_or(entity_mat)
+                .copied()
+                .unwrap_or(Mat4::IDENTITY)
         };
+        let bone_world = |name: &str| -> Mat4 { entity_mat * bone_local(name) };
 
         let head_mat = bone_world("head");
         let neck_pos = bone_world("neck").transform_point3(Vec3::ZERO);
-        let hips_pos = bone_world("hips").transform_point3(Vec3::ZERO);
-        let head_scale = ((neck_pos - hips_pos).length() / 0.29).clamp(0.4, 2.5);
+        let neck_local = bone_local("neck").transform_point3(Vec3::ZERO);
+        let hips_local = bone_local("hips").transform_point3(Vec3::ZERO);
+        // Compute head offset scale from unscaled skeleton coordinates so `head_mat`
+        // applies `entity.scale` exactly once (linearly, not quadratically).
+        let head_scale = ((neck_local - hips_local).length() / 0.29).clamp(0.4, 2.5);
 
         // Canonical local offsets from `head` joint (+Y up, +Z front, +X left, -X right).
         let syn_nose =

@@ -13,12 +13,12 @@ use rostra_ir::{
 use serde::{Deserialize, Serialize};
 
 use crate::cache::{CachedFrame, load_cached_frame, store_cached_frame, write_rgba8_png};
-use crate::control_pack::{ControlPackFrameEntry, write_control_pack};
+use crate::control_pack::{ControlPackFrameEntry, ControlPackWriter};
 use crate::device::RenderContext;
 use crate::error::RenderError;
 use crate::ffmpeg::{
     FFMPEG_UNAVAILABLE_REASON, FfmpegPipe, FfmpegResolution, VideoEncodingReport,
-    resolve_ffmpeg_binary,
+    resolve_ffmpeg_binary, video_codec_for_path,
 };
 use crate::metrics::{RenderedFrameStats, compute_rendered_frame_metrics};
 use crate::pass_2d::{build_evaluated_2d_layer, composite_2d_pass_with_report};
@@ -105,6 +105,7 @@ pub fn render_sequence(
     };
 
     if wants_video {
+        let codec_name = video_codec_for_path(req.out_path)?;
         match resolve_ffmpeg_binary(req.ffmpeg_path, req.strict_env)? {
             FfmpegResolution::Available(bin) => {
                 let audio_path = req
@@ -134,7 +135,7 @@ pub fn render_sequence(
                     reason: None,
                     detail: None,
                     path: Some(req.out_path.display().to_string()),
-                    codec: Some("h264".to_owned()),
+                    codec: Some(codec_name.to_owned()),
                     audio_muxed: audio_path.is_some(),
                     ffmpeg_path: Some(bin.display().to_string()),
                 };
@@ -164,14 +165,31 @@ pub fn render_sequence(
         None
     };
 
+    let effective_cp_dir = req.control_pack_dir.map(Path::to_path_buf).or_else(|| {
+        req.scene.outputs.control_pack.enabled.then(|| {
+            let p = Path::new(&req.scene.outputs.control_pack.dir);
+            if p.is_absolute() {
+                p.to_path_buf()
+            } else {
+                req.base_dir.join(p)
+            }
+        })
+    });
+    let mut cp_writer = match effective_cp_dir.as_deref() {
+        Some(cp_dir) => Some(ControlPackWriter::new(
+            cp_dir,
+            &req.scene.outputs.control_pack.channels,
+            req.timeline.resolution,
+        )?),
+        None => None,
+    };
+
     let mut cache_hits = 0u32;
     let mut cache_misses = 0u32;
     let mut frame_hashes = BTreeMap::new();
     let mut resolved_fonts_map: BTreeMap<String, ResolvedFontReport> = BTreeMap::new();
     let mut font_warnings = Vec::new();
     let mut frame_metrics = Vec::new();
-    let mut stored_entries: Vec<(u32, String, CachedFrame, bool)> =
-        Vec::with_capacity(selected_frames.len());
     let w = req.timeline.resolution[0];
     let h = req.timeline.resolution[1];
 
@@ -233,6 +251,16 @@ pub fn render_sequence(
             write_rgba8_png(&file_path, w, h, &cached.beauty_rgba)?;
         }
 
+        if let Some(writer) = cp_writer.as_mut() {
+            let entry = ControlPackFrameEntry {
+                frame_index: frame.frame,
+                hash: &hash,
+                cached: &cached,
+                from_cache,
+            };
+            writer.write_frame(&entry, req.cache_dir)?;
+        }
+
         if req.compute_metrics {
             frame_metrics.push(compute_rendered_frame_metrics(
                 frame,
@@ -241,8 +269,6 @@ pub fn render_sequence(
                 None,
             ));
         }
-
-        stored_entries.push((frame.frame, hash, cached, from_cache));
     }
 
     if let Some(pipe) = ffmpeg_pipe {
@@ -253,32 +279,9 @@ pub fn render_sequence(
     font_warnings.sort();
     font_warnings.dedup();
 
-    let effective_cp_dir = req.control_pack_dir.map(Path::to_path_buf).or_else(|| {
-        req.scene.outputs.control_pack.enabled.then(|| {
-            let p = Path::new(&req.scene.outputs.control_pack.dir);
-            if p.is_absolute() {
-                p.to_path_buf()
-            } else {
-                req.base_dir.join(p)
-            }
-        })
-    });
-    if let Some(cp_dir) = effective_cp_dir.as_deref() {
-        let cp_entries: Vec<ControlPackFrameEntry<'_>> = stored_entries
-            .iter()
-            .map(|(idx, hash, cached, from_cache)| ControlPackFrameEntry {
-                frame_index: *idx,
-                hash,
-                cached,
-                from_cache: *from_cache,
-            })
-            .collect();
-        let _manifest = write_control_pack(
-            cp_dir,
+    if let Some(writer) = cp_writer {
+        let _manifest = writer.finish(
             req.timeline,
-            &req.scene.outputs.control_pack.channels,
-            &cp_entries,
-            req.cache_dir,
             ctx.backend.as_str(),
             &ctx.adapter_id,
             &resolved_fonts,
@@ -362,14 +365,16 @@ fn filter_3d_card_assets(assets: &GpuAssetBank) -> GpuAssetBank {
     filtered
 }
 
-fn is_video_output(scene: &SceneIr, out_path: &Path) -> bool {
-    if let Some(ext) = out_path.extension().and_then(|e| e.to_str()) {
-        return matches!(
-            ext.to_ascii_lowercase().as_str(),
-            "mp4" | "mkv" | "mov" | "webm"
-        );
-    }
-    scene.outputs.beauty.format.eq_ignore_ascii_case("mp4")
+fn is_video_output(_scene: &SceneIr, out_path: &Path) -> bool {
+    out_path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|ext| {
+            matches!(
+                ext.to_ascii_lowercase().as_str(),
+                "mp4" | "mkv" | "mov" | "webm"
+            )
+        })
 }
 
 fn resolve_output_root(out_path: &Path) -> PathBuf {

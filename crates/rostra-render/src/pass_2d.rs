@@ -241,7 +241,9 @@ pub(crate) fn build_evaluated_2d_layer(
         if !entity.visible {
             continue;
         }
-        let pos_px = project_entity_px(frame, entity, w, h);
+        let Some(pos_px) = project_entity_px(frame, entity, w, h) else {
+            continue;
+        };
         let rot_deg = z_euler_deg(entity);
         let mask_color_hex = frame.mask_colors.get(&entity.entity_id).cloned();
 
@@ -321,15 +323,24 @@ pub(crate) fn build_evaluated_2d_layer(
     layer
 }
 
-fn project_entity_px(frame: &EvaluatedFrame, entity: &EntityTransform, w: f32, h: f32) -> [f32; 2] {
+fn project_entity_px(
+    frame: &EvaluatedFrame,
+    entity: &EntityTransform,
+    w: f32,
+    h: f32,
+) -> Option<[f32; 2]> {
     let aspect = w / h;
     let clip =
         frame.camera.proj_matrix(aspect) * frame.camera.view_matrix() * entity.position.extend(1.0);
-    if clip.w.abs() <= 1e-4 {
-        return [w * 0.5, h * 0.5];
+    if !clip.w.is_finite() || clip.w <= 1e-4 {
+        return None;
     }
     let ndc = clip.truncate() / clip.w;
-    [(ndc.x * 0.5 + 0.5) * w, (0.5 - ndc.y * 0.5) * h]
+    if !ndc.x.is_finite() || !ndc.y.is_finite() || !ndc.z.is_finite() || ndc.z < 0.0 || ndc.z > 1.0
+    {
+        return None;
+    }
+    Some([(ndc.x * 0.5 + 0.5) * w, (0.5 - ndc.y * 0.5) * h])
 }
 
 fn z_euler_deg(entity: &EntityTransform) -> f32 {
