@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "l3-edit-gesture",
+    "profile": "cinematic-16x9",
+    "seed": 302,
+    "fps": 24,
+    "resolution": [160, 90],
+    "pixelsPerUnit": 100
+  },
+  "look": {
+    "preset": "toon-clean",
+    "toneMapping": "agx",
+    "lighting": "studio-three-point",
+    "backgroundColor": "#181c24",
+    "outline": { "enabled": true, "widthPx": 1.2, "color": "#0b0d12" }
+  },
+  "assets": [
+    {
+      "id": "floor_slab",
+      "type": "parametric_3d",
+      "primitive": "box",
+      "size": [10.0, 0.2, 10.0],
+      "material": { "color": "#262c38", "roughness": 0.9, "metallic": 0.0 }
+    },
+    {
+      "id": "host_rig",
+      "type": "stylized_humanoid",
+      "heightMeters": 1.65,
+      "headRatio": 0.26,
+      "hairPreset": "short",
+      "outfitPreset": "casual",
+      "faceStyle": "minimal"
+    }
+  ],
+  "cast": [
+    { "actorId": "lead", "assetId": "host_rig", "heightMeters": 1.65, "maskColorHex": "#22c55e" }
+  ],
+  "constraints": [
+    { "type": "on_ground", "entityId": "lead", "mode": "rest" }
+  ],
+  "shots": [
+    {
+      "id": "shot_01",
+      "durationFrames": 2,
+      "scale": "ms",
+      "primarySubject": "lead",
+      "camera": { "mode": "static", "position": [0.0, 1.35, 6.0], "target": [0.0, 0.85, 0.0], "fovDeg": 42, "depthRange": [0.5, 16.0] },
+      "stage": [
+        { "entityId": "floor", "assetId": "floor_slab", "role": "floor", "position": [0.0, -0.1, 0.0] },
+        { "entityId": "lead", "actorId": "lead", "role": "hero", "position": [0.0, 0.0, 0.0], "actions": [{ "primitive": "idle_breath", "startFrame": 0, "endFrame": 2 }] }
+      ]
+    },
+    {
+      "id": "shot_02",
+      "durationFrames": 2,
+      "scale": "ms",
+      "primarySubject": "lead",
+      "camera": { "mode": "static", "position": [2.6, 1.35, 5.2], "target": [0.0, 0.85, 0.0], "fovDeg": 42, "depthRange": [0.5, 16.0] },
+      "stage": [
+        { "entityId": "floor", "assetId": "floor_slab", "role": "floor", "position": [0.0, -0.1, 0.0] },
+        { "entityId": "lead", "actorId": "lead", "role": "hero", "position": [0.0, 0.0, 0.0], "actions": [{ "primitive": "idle_breath", "startFrame": 0, "endFrame": 2 }] }
+      ]
+    },
+    {
+      "id": "shot_03",
+      "durationFrames": 2,
+      "scale": "mcu",
+      "primarySubject": "lead",
+      "camera": { "mode": "static", "position": [-2.1, 1.4, 4.1], "target": [0.0, 0.9, 0.0], "fovDeg": 40, "depthRange": [0.5, 16.0] },
+      "stage": [
+        { "entityId": "floor", "assetId": "floor_slab", "role": "floor", "position": [0.0, -0.1, 0.0] },
+        { "entityId": "lead", "actorId": "lead", "role": "hero", "position": [0.0, 0.0, 0.0], "actions": [{ "primitive": "nod", "startFrame": 0, "endFrame": 2 }] }
+      ]
+    },
+    {
+      "id": "shot_04",
+      "durationFrames": 2,
+      "scale": "ms",
+      "primarySubject": "lead",
+      "camera": { "mode": "static", "position": [1.8, 1.4, 5.6], "target": [0.0, 0.85, 0.0], "fovDeg": 42, "depthRange": [0.5, 16.0] },
+      "stage": [
+        { "entityId": "floor", "assetId": "floor_slab", "role": "floor", "position": [0.0, -0.1, 0.0] },
+        { "entityId": "lead", "actorId": "lead", "role": "hero", "position": [0.0, 0.0, 0.0], "actions": [{ "primitive": "idle_breath", "startFrame": 0, "endFrame": 2 }] }
+      ]
+    },
+    {
+      "id": "shot_05",
+      "durationFrames": 2,
+      "scale": "ms",
+      "primarySubject": "lead",
+      "camera": { "mode": "static", "position": [-1.2, 1.35, 5.8], "target": [0.0, 0.85, 0.0], "fovDeg": 42, "depthRange": [0.5, 16.0] },
+      "stage": [
+        { "entityId": "floor", "assetId": "floor_slab", "role": "floor", "position": [0.0, -0.1, 0.0] },
+        { "entityId": "lead", "actorId": "lead", "role": "hero", "position": [0.0, 0.0, 0.0], "actions": [{ "primitive": "wave", "startFrame": 0, "endFrame": 2 }] }
+      ]
+    }
+  ]
+}

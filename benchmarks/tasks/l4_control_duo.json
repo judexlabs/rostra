@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "l4-control-duo",
+    "profile": "control-pack",
+    "seed": 402,
+    "fps": 30,
+    "resolution": [160, 90],
+    "pixelsPerUnit": 100
+  },
+  "look": {
+    "preset": "toon-clean",
+    "toneMapping": "agx",
+    "lighting": "studio-three-point",
+    "backgroundColor": "#181c24",
+    "outline": { "enabled": true, "widthPx": 1.2, "color": "#0b0d12" }
+  },
+  "assets": [
+    {
+      "id": "floor_slab",
+      "type": "parametric_3d",
+      "primitive": "box",
+      "size": [10.0, 0.2, 10.0],
+      "material": { "color": "#262c38", "roughness": 0.9, "metallic": 0.0 }
+    },
+    {
+      "id": "maya_rig",
+      "type": "stylized_humanoid",
+      "heightMeters": 1.62,
+      "headRatio": 0.26,
+      "hairPreset": "bob",
+      "outfitPreset": "casual",
+      "faceStyle": "minimal"
+    },
+    {
+      "id": "leo_rig",
+      "type": "stylized_humanoid",
+      "heightMeters": 1.74,
+      "headRatio": 0.25,
+      "hairPreset": "short",
+      "outfitPreset": "jacket",
+      "faceStyle": "minimal"
+    }
+  ],
+  "cast": [
+    { "actorId": "maya", "assetId": "maya_rig", "heightMeters": 1.62, "maskColorHex": "#22c55e" },
+    { "actorId": "leo", "assetId": "leo_rig", "heightMeters": 1.74, "maskColorHex": "#3b82f6" }
+  ],
+  "constraints": [
+    { "type": "on_ground", "entityId": "maya", "mode": "rest" },
+    { "type": "on_ground", "entityId": "leo", "mode": "rest" }
+  ],
+  "shots": [
+    {
+      "id": "shot_01",
+      "durationFrames": 4,
+      "scale": "ms",
+      "primarySubject": "maya",
+      "camera": {
+        "mode": "static",
+        "position": [0.0, 1.35, 6.2],
+        "target": [0.0, 0.85, 0.0],
+        "fovDeg": 42,
+        "depthRange": [0.5, 18.0]
+      },
+      "stage": [
+        { "entityId": "floor", "assetId": "floor_slab", "role": "floor", "position": [0.0, -0.1, 0.0] },
+        {
+          "entityId": "maya",
+          "actorId": "maya",
+          "role": "hero",
+          "position": [-0.9, 0.0, 0.0],
+          "rotationDeg": [0.0, 20.0, 0.0],
+          "actions": [{ "primitive": "wave", "startFrame": 0, "endFrame": 4 }]
+        },
+        {
+          "entityId": "leo",
+          "actorId": "leo",
+          "role": "hero",
+          "position": [0.9, 0.0, 0.0],
+          "rotationDeg": [0.0, -20.0, 0.0],
+          "actions": [{ "primitive": "nod", "startFrame": 0, "endFrame": 4 }]
+        }
+      ]
+    }
+  ],
+  "outputs": {
+    "controlPack": {
+      "enabled": true,
+      "dir": "out/control-pack",
+      "channels": ["depth", "normal", "mask", "pose", "camera"]
+    }
+  }
+}

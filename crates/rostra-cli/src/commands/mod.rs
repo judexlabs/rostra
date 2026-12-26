@@ -1,6 +1,7 @@
 //! Subcommand handlers for all 10 `rostra` CLI commands.
 
 pub mod bench;
+mod bench_verify;
 pub mod check;
 pub mod explain;
 pub mod export;

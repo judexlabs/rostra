@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "1.0",
+  "name": "rostra-phase1-public-bench",
+  "tasks": [
+    {
+      "id": "l1_gear_housing",
+      "level": "l1",
+      "scene": "tasks/l1_gear_housing.json",
+      "description": "Parametric CSG gear housing uniting flanged base and cylindrical body minus shaft bore"
+    },
+    {
+      "id": "l1_bracket_mount",
+      "level": "l1",
+      "scene": "tasks/l1_bracket_mount.json",
+      "description": "Extruded L-bracket mount with subtracted cylindrical mounting bore"
+    },
+    {
+      "id": "l1_phone_stand",
+      "level": "l1",
+      "scene": "tasks/l1_phone_stand.json",
+      "description": "Angled desktop phone stand uniting chamfered base, backrest plate, and front lip"
+    },
+    {
+      "id": "l2_duo_dialogue",
+      "level": "l2",
+      "scene": "tasks/l2_duo_dialogue.json",
+      "description": "Two-shot 16:9 dialogue maintaining actor identity lock and 180-degree axis"
+    },
+    {
+      "id": "l2_hybrid_explainer",
+      "level": "l2",
+      "scene": "tasks/l2_hybrid_explainer.json",
+      "description": "Hybrid 3D humanoid, parametric prop, and inline SVG 2.5D puppet explainer"
+    },
+    {
+      "id": "l2_vertical_story",
+      "level": "l2",
+      "scene": "tasks/l2_vertical_story.json",
+      "description": "Short-vertical 9:16 multi-shot narrative with identity lock and safe-area framing"
+    },
+    {
+      "id": "l3_edit_palette",
+      "level": "l3",
+      "scene": "tasks/l3_edit_palette.json",
+      "description": "Localized prop material color edit preserving 80% BLAKE3 frame cache hits",
+      "edit": {
+        "kind": "palette",
+        "targetAssetId": "accent_orb",
+        "color": "#2563eb"
+      }
+    },
+    {
+      "id": "l3_edit_gesture",
+      "level": "l3",
+      "scene": "tasks/l3_edit_gesture.json",
+      "description": "Localized final-shot gesture edit preserving 80% BLAKE3 frame cache hits",
+      "edit": {
+        "kind": "gesture",
+        "targetShotId": "shot_05",
+        "targetEntityId": "lead",
+        "primitive": "point_at"
+      }
+    },
+    {
+      "id": "l3_edit_camera",
+      "level": "l3",
+      "scene": "tasks/l3_edit_camera.json",
+      "description": "Localized single-shot camera tweak preserving 80% BLAKE3 frame cache hits",
+      "edit": {
+        "kind": "camera",
+        "targetShotId": "shot_03",
+        "position": [1.8, 1.45, 4.6],
+        "target": [0.0, 0.85, 0.0]
+      }
+    },
+    {
+      "id": "l4_control_walk",
+      "level": "l4",
+      "scene": "tasks/l4_control_walk.json",
+      "description": "Control Pack 5-channel export verifying walk_cycle frame and manifest parity"
+    },
+    {
+      "id": "l4_control_duo",
+      "level": "l4",
+      "scene": "tasks/l4_control_duo.json",
+      "description": "Control Pack 5-channel export verifying dual-actor mask, pose, and camera parity"
+    },
+    {
+      "id": "l4_control_product",
+      "level": "l4",
+      "scene": "tasks/l4_control_product.json",
+      "description": "Control Pack 5-channel export verifying orbiting parametric product turntable parity"
+    }
+  ]
+}

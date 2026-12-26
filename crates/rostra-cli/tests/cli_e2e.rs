@@ -449,8 +449,15 @@ fn workspace_sandbox_blocks_traversal_and_symlink_escapes() {
 
 #[test]
 fn bench_and_mcp_placeholders_and_max_warnings() {
+    let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let bench = rostra_cmd()
-        .args(["bench", "all", "--ablation"])
+        .current_dir(&repo_root)
+        .args([
+            "bench",
+            "benchmarks/suite.json",
+            "--ablation",
+            "benchmarks/fixtures/ablation_trace.jsonl",
+        ])
         .output()
         .unwrap_or_else(|e| panic!("bench: {e}"));
     assert_eq!(bench.status.code(), Some(0));

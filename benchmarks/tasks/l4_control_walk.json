@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "l4-control-walk",
+    "profile": "control-pack",
+    "seed": 401,
+    "fps": 30,
+    "resolution": [160, 90],
+    "pixelsPerUnit": 100
+  },
+  "look": {
+    "preset": "toon-clean",
+    "toneMapping": "agx",
+    "lighting": "studio-three-point",
+    "backgroundColor": "#181c24",
+    "outline": { "enabled": true, "widthPx": 1.2, "color": "#0b0d12" }
+  },
+  "assets": [
+    {
+      "id": "floor_slab",
+      "type": "parametric_3d",
+      "primitive": "box",
+      "size": [10.0, 0.2, 10.0],
+      "material": { "color": "#262c38", "roughness": 0.9, "metallic": 0.0 }
+    },
+    {
+      "id": "walker_rig",
+      "type": "stylized_humanoid",
+      "heightMeters": 1.65,
+      "headRatio": 0.26,
+      "hairPreset": "short",
+      "outfitPreset": "casual",
+      "faceStyle": "minimal"
+    }
+  ],
+  "cast": [
+    { "actorId": "walker", "assetId": "walker_rig", "heightMeters": 1.65, "maskColorHex": "#22c55e" }
+  ],
+  "constraints": [
+    { "type": "on_ground", "entityId": "walker", "mode": "rest" }
+  ],
+  "shots": [
+    {
+      "id": "shot_01",
+      "durationFrames": 4,
+      "scale": "ms",
+      "primarySubject": "walker",
+      "camera": {
+        "mode": "static",
+        "position": [0.0, 1.3, 5.8],
+        "target": [0.0, 0.85, 0.0],
+        "fovDeg": 42,
+        "depthRange": [0.5, 16.0]
+      },
+      "stage": [
+        { "entityId": "floor", "assetId": "floor_slab", "role": "floor", "position": [0.0, -0.1, 0.0] },
+        {
+          "entityId": "walker",
+          "actorId": "walker",
+          "role": "hero",
+          "position": [0.0, 0.0, 0.0],
+          "actions": [{ "primitive": "walk_cycle", "startFrame": 0, "endFrame": 4 }]
+        }
+      ]
+    }
+  ],
+  "outputs": {
+    "controlPack": {
+      "enabled": true,
+      "dir": "out/control-pack",
+      "channels": ["depth", "normal", "mask", "pose", "camera"]
+    }
+  }
+}

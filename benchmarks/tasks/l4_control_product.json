@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "l4-control-product",
+    "profile": "control-pack",
+    "seed": 403,
+    "fps": 30,
+    "resolution": [160, 90],
+    "pixelsPerUnit": 100
+  },
+  "look": {
+    "preset": "minimal-pbr",
+    "toneMapping": "agx",
+    "lighting": "studio-three-point",
+    "backgroundColor": "#181c24",
+    "outline": { "enabled": false, "widthPx": 0, "color": "#0b0d12" }
+  },
+  "assets": [
+    {
+      "id": "floor_slab",
+      "type": "parametric_3d",
+      "primitive": "box",
+      "size": [6.0, 0.2, 6.0],
+      "material": { "color": "#262c38", "roughness": 0.9, "metallic": 0.0 }
+    },
+    {
+      "id": "speaker_body",
+      "type": "parametric_3d",
+      "primitive": "box",
+      "size": [0.36, 0.56, 0.36],
+      "chamfer": 0.025,
+      "material": { "color": "#e04f3e", "roughness": 0.38, "metallic": 0.25 }
+    }
+  ],
+  "cast": [],
+  "constraints": [
+    { "type": "on_ground", "entityId": "speaker", "mode": "rest" }
+  ],
+  "shots": [
+    {
+      "id": "shot_01",
+      "durationFrames": 4,
+      "scale": "ms",
+      "primarySubject": "speaker",
+      "camera": {
+        "mode": "orbit",
+        "position": [0.0, 0.72, 1.85],
+        "target": [0.0, 0.28, 0.0],
+        "orbitCenter": [0.0, 0.28, 0.0],
+        "orbitRadius": 1.85,
+        "startAngleDeg": 0.0,
+        "endAngleDeg": 45.0,
+        "fovDeg": 40,
+        "depthRange": [0.2, 10.0]
+      },
+      "stage": [
+        { "entityId": "floor", "assetId": "floor_slab", "role": "floor", "position": [0.0, -0.1, 0.0] },
+        { "entityId": "speaker", "assetId": "speaker_body", "role": "hero", "position": [0.0, 0.28, 0.0] }
+      ]
+    }
+  ],
+  "outputs": {
+    "controlPack": {
+      "enabled": true,
+      "dir": "out/control-pack",
+      "channels": ["depth", "normal", "mask", "pose", "camera"]
+    }
+  }
+}

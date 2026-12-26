@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "l2-hybrid-explainer",
+    "profile": "cinematic-16x9",
+    "seed": 202,
+    "fps": 24,
+    "resolution": [160, 90],
+    "pixelsPerUnit": 100
+  },
+  "look": {
+    "preset": "toon-clean",
+    "toneMapping": "agx",
+    "lighting": "studio-three-point",
+    "backgroundColor": "#181c24",
+    "outline": { "enabled": true, "widthPx": 1.2, "color": "#0b0d12" }
+  },
+  "assets": [
+    {
+      "id": "floor_slab",
+      "type": "parametric_3d",
+      "primitive": "box",
+      "size": [10.0, 0.2, 10.0],
+      "material": { "color": "#262c38", "roughness": 0.9, "metallic": 0.0 }
+    },
+    {
+      "id": "host_rig",
+      "type": "stylized_humanoid",
+      "heightMeters": 1.65,
+      "headRatio": 0.26,
+      "hairPreset": "short",
+      "outfitPreset": "casual",
+      "faceStyle": "minimal"
+    },
+    {
+      "id": "pedestal",
+      "type": "parametric_3d",
+      "primitive": "box",
+      "size": [0.46, 0.62, 0.46],
+      "chamfer": 0.02,
+      "material": { "color": "#e04f3e", "roughness": 0.4, "metallic": 0.1 }
+    },
+    {
+      "id": "badge_puppet",
+      "type": "puppet_2d",
+      "inlineSvg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160' width='120' height='160'><g data-part='card' id='card'><rect x='12' y='16' width='96' height='128' rx='18' fill='#e5e7eb'/><circle cx='60' cy='68' r='24' fill='#e04f3e'/></g><g data-layer='badge_a' id='badge_a'><rect x='34' y='106' width='52' height='14' rx='7' fill='#181c24'/></g><g data-layer='badge_b' id='badge_b'><rect x='28' y='106' width='64' height='14' rx='7' fill='#2563eb'/></g></svg>",
+      "widthPx": 120,
+      "heightPx": 160,
+      "cardMode": true,
+      "variants": {
+        "badge": ["badge_a", "badge_b"]
+      }
+    },
+    {
+      "id": "caption_main",
+      "type": "typography",
+      "text": "Hybrid Stage",
+      "fontSizePx": 18,
+      "color": "#ffffff",
+      "backingColor": "#0f172ae6"
+    }
+  ],
+  "cast": [
+    { "actorId": "host", "assetId": "host_rig", "heightMeters": 1.65, "maskColorHex": "#22c55e" }
+  ],
+  "constraints": [
+    { "type": "on_ground", "entityId": "host", "mode": "rest" },
+    { "type": "on_ground", "entityId": "pedestal", "mode": "rest" }
+  ],
+  "shots": [
+    {
+      "id": "shot_01",
+      "durationFrames": 4,
+      "scale": "ms",
+      "primarySubject": "host",
+      "camera": {
+        "mode": "static",
+        "position": [0.1, 1.35, 6.2],
+        "target": [0.1, 0.85, -0.1],
+        "fovDeg": 42,
+        "depthRange": [0.5, 18.0]
+      },
+      "stage": [
+        { "entityId": "floor", "assetId": "floor_slab", "role": "floor", "position": [0.0, -0.1, 0.0] },
+        {
+          "entityId": "host",
+          "actorId": "host",
+          "role": "hero",
+          "position": [-0.95, 0.0, 0.0],
+          "actions": [{ "primitive": "idle_breath", "startFrame": 0, "endFrame": 4 }]
+        },
+        { "entityId": "pedestal", "assetId": "pedestal", "role": "prop", "position": [0.45, 0.31, 0.0] },
+        {
+          "entityId": "badge",
+          "assetId": "badge_puppet",
+          "role": "prop",
+          "position": [1.75, 0.85, -0.6],
+          "variants": { "badge": "badge_a" }
+        }
+      ],
+      "captions": [
+        { "text": "Hybrid Stage", "startFrame": 0, "endFrame": 4, "assetId": "caption_main" }
+      ]
+    },
+    {
+      "id": "shot_02",
+      "durationFrames": 4,
+      "scale": "ms",
+      "primarySubject": "host",
+      "camera": {
+        "mode": "static",
+        "position": [-1.8, 1.4, 5.1],
+        "target": [-0.2, 0.85, 0.0],
+        "fovDeg": 40,
+        "depthRange": [0.5, 18.0]
+      },
+      "stage": [
+        { "entityId": "floor", "assetId": "floor_slab", "role": "floor", "position": [0.0, -0.1, 0.0] },
+        {
+          "entityId": "host",
+          "actorId": "host",
+          "role": "hero",
+          "position": [-0.95, 0.0, 0.0],
+          "actions": [{ "primitive": "point_at", "startFrame": 0, "endFrame": 4 }]
+        },
+        { "entityId": "pedestal", "assetId": "pedestal", "role": "prop", "position": [0.45, 0.31, 0.0] },
+        {
+          "entityId": "badge",
+          "assetId": "badge_puppet",
+          "role": "prop",
+          "position": [1.75, 0.85, -0.6],
+          "variants": { "badge": "badge_b" }
+        }
+      ]
+    }
+  ]
+}

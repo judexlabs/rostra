@@ -38,7 +38,7 @@ pub enum Command {
     ExportScene(ExportSceneArgs),
     /// Print canonical `Why / Implement & Fix / Do NOT` guidance for one rule ID.
     Explain(ExplainArgs),
-    /// Run deterministic offline benchmark scoring (placeholder until Task 11).
+    /// Run deterministic offline benchmark scoring and optional ablation evaluation.
     Bench(BenchArgs),
     /// Start the workspace-sandboxed local stdio MCP server (8 tools).
     Mcp(McpArgs),
@@ -301,12 +301,12 @@ pub struct ExplainArgs {
 
 #[derive(Debug, Args)]
 pub struct BenchArgs {
-    /// Benchmark suite identifier (`all`, `l1`, `l2`, `l3`, `l4`).
-    pub suite: String,
-    /// Run BYO-Agent offline ablation scoring against recorded JSONL traces.
+    /// Path to benchmark suite JSON manifest (e.g. `benchmarks/suite.json`).
+    pub suite: PathBuf,
+    /// Optional path to recorded BYO-Agent ablation JSONL trace file.
     #[arg(long)]
-    pub ablation: bool,
-    /// Optional JSON output path.
+    pub ablation: Option<PathBuf>,
+    /// Optional JSON output path for the benchmark report.
     #[arg(long)]
     pub out: Option<PathBuf>,
 }

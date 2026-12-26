@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "l1-phone-stand",
+    "profile": "product-showcase",
+    "seed": 103,
+    "fps": 30,
+    "resolution": [160, 120],
+    "pixelsPerUnit": 100
+  },
+  "look": {
+    "preset": "minimal-pbr",
+    "toneMapping": "agx",
+    "lighting": "studio-three-point",
+    "backgroundColor": "#181c24",
+    "outline": { "enabled": false, "widthPx": 0, "color": "#0b0d12" }
+  },
+  "assets": [
+    {
+      "id": "floor_slab",
+      "type": "parametric_3d",
+      "primitive": "box",
+      "size": [4.0, 0.2, 4.0],
+      "material": { "color": "#262c38", "roughness": 0.9, "metallic": 0.0 }
+    },
+    {
+      "id": "phone_stand",
+      "type": "parametric_3d",
+      "op": "union",
+      "material": { "color": "#475569", "roughness": 0.42, "metallic": 0.25 },
+      "children": [
+        {
+          "primitive": "box",
+          "size": [0.28, 0.04, 0.34],
+          "chamfer": 0.008,
+          "offset": [0.0, 0.02, 0.0]
+        },
+        {
+          "primitive": "box",
+          "size": [0.28, 0.42, 0.035],
+          "chamfer": 0.008,
+          "offset": [0.0, 0.2, -0.05],
+          "rotationDeg": [-20.0, 0.0, 0.0]
+        },
+        {
+          "primitive": "box",
+          "size": [0.28, 0.07, 0.04],
+          "chamfer": 0.006,
+          "offset": [0.0, 0.06, 0.14]
+        }
+      ]
+    }
+  ],
+  "cast": [],
+  "constraints": [
+    { "type": "on_ground", "entityId": "stand", "mode": "rest" }
+  ],
+  "shots": [
+    {
+      "id": "shot_01",
+      "durationFrames": 4,
+      "scale": "ms",
+      "primarySubject": "stand",
+      "camera": {
+        "mode": "static",
+        "position": [0.85, 0.62, 1.35],
+        "target": [0.0, 0.18, 0.0],
+        "fovDeg": 38,
+        "depthRange": [0.1, 10.0]
+      },
+      "stage": [
+        { "entityId": "floor", "assetId": "floor_slab", "role": "floor", "position": [0.0, -0.1, 0.0] },
+        { "entityId": "stand", "assetId": "phone_stand", "role": "hero", "position": [0.0, 0.0, 0.0] }
+      ]
+    }
+  ]
+}
