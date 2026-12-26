@@ -27,7 +27,9 @@ let_underscore_must_use = "deny"
 
 [workspace.dependencies]
 blake3 = "1.8"
+clap = { version = "4", features = ["derive"] }
 glam = "0.34"
+image = { version = "0.25", default-features = false, features = ["png"] }
 jsonschema = { version = "0.67", default-features = false }
 rand_chacha = "0.10"
 serde = { version = "1", features = ["derive"] }

@@ -13,5 +13,17 @@ description = "CLI and local stdio MCP server for Rostra"
 name = "rostra"
 path = "src/main.rs"
 
+[dependencies]
+clap.workspace = true
+glam.workspace = true
+image.workspace = true
+rostra-gate = { path = "../rostra-gate" }
+rostra-geom = { path = "../rostra-geom" }
+rostra-ir = { path = "../rostra-ir" }
+rostra-render = { path = "../rostra-render" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
 [lints]
 workspace = true

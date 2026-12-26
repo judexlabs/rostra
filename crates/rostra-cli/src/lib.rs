@@ -1,4 +1,25 @@
-//! Library entry point for the Rostra CLI and local stdio MCP server.
+//! Library entry point for the Rostra CLI, workspace sandbox, and local stdio MCP server.
 
-/// Placeholder crate marker for Phase 1 bootstrap.
-pub const CRATE_NAME: &str = "rostra-cli";
+pub mod assets;
+pub mod cli;
+pub mod commands;
+pub mod error;
+pub mod metrics_bridge;
+pub mod sandbox;
+
+use clap::Parser;
+
+use crate::cli::Cli;
+use crate::error::CliExit;
+
+/// Parse process arguments, execute the selected subcommand, and return its exit code (`0`/`1`/`2`).
+pub fn run_cli() -> CliExit {
+    let cli = Cli::parse();
+    match commands::dispatch(cli.command) {
+        Ok(code) => code,
+        Err(err) => {
+            eprintln!("error: {err}");
+            err.exit_code()
+        }
+    }
+}
