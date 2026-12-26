@@ -14,7 +14,9 @@
 - `crates/rostra-geom` — parametric 3D modeling, watertight checks, stylized humanoid rig, glTF/VRM & 2D SVG puppet import, and `.glb`/`.stl`/`.obj` export.
 - `crates/rostra-gate` — deterministic geometry, spatial, framing, and continuity rules (18 rules) and conservative `--fix`.
 - `crates/rostra-render` — headless `wgpu` 3D rendering, `vello_hybrid` / `vello_cpu` 2D compositing, Control Pack export, and optional `ffmpeg` pipe.
-- `crates/rostra-cli` — `rostra` CLI binary and local `stdio` MCP server.
+- `crates/rostra-cli` — `rostra` binary and local `stdio` MCP server.
+- `packages/rostra-sdk` (`@judexlabs/rostra`) — thin immutable TypeScript Scene IR v1 builder SDK.
+- `apps/site` (`@judexlabs/rostra-site`, `"private": true`) — standalone bilingual (`en` + `zh-cn`) product and docs site deployed to `rostra.judexlabs.com` (Cloudflare Worker `judexlabs-rostra`).
 - `specs/` — single-source rule Markdown (`rules/`), multi-file fixtures (`fixtures/`), and compiled catalog (`dist/catalog.json`).
 - `plugins/rostra/skills/stage-craft/` — compiled Craft Skill generated from `specs/rules/` (do not hand-edit).
 - `scripts/build-specs.mjs` — zero-dependency Node 24+ spec validator and compiler (`--check` enforces zero drift).
@@ -28,12 +30,30 @@
 
 ## Verification Commands
 
-Prerequisites: Rust (`rustc` >= 1.88, edition 2024) and Node.js `>= 24`.
+Prerequisites: Rust (`rustc` >= 1.88, edition 2024), Node.js `>= 24`, and `pnpm@12.30.1`.
 
 ```bash
 node scripts/build-specs.mjs --check
 node --test scripts/build-specs.test.mjs
+node tools/release/verify.mjs
+node --test tools/release/verify.test.mjs
 cargo check --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
+pnpm install --frozen-lockfile
+pnpm sdk:check
+pnpm sdk:test
+pnpm site:dev
+pnpm site:build
+pnpm site:check
+pnpm site:test
+pnpm site:preview
 ```
+
+### Cloudflare Workers Git Build Settings (`judexlabs-rostra`)
+
+- Root directory: `/`
+- Build command: `pnpm site:build`
+- Deploy command: `pnpm --filter @judexlabs/rostra-site exec wrangler deploy`
+- Custom domain: `rostra.judexlabs.com`
+- Watch paths: `apps/site/*`, `specs/dist/catalog.json`, `Cargo.toml`, `packages/rostra-sdk/package.json`, `benchmarks/suite.json`, `pnpm-lock.yaml`

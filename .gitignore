@@ -7,5 +7,7 @@ dist/
 !specs/dist/**
 docs/superpowers/
 .worktrees/
+.tanstack/
+.wrangler/
 *.tsbuildinfo
 .DS_Store

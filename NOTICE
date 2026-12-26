@@ -17,13 +17,13 @@ NOTICE file.
 
 ## Dual Licensing Summary
 
-- Source code, WGSL shaders, schemas, build scripts, and tooling: MIT License
-  (`MIT`, see `LICENSE`).
-- Specification documents, generated reference guides, and public benchmark
-  tasks: Creative Commons Attribution 4.0 International (`CC BY 4.0`, see
-  `LICENSE-DOCS`).
+- Source code, WGSL shaders, schemas, build scripts, site source, and tooling:
+  MIT License (`MIT`, see `LICENSE`).
+- Specification documents, generated reference guides, documentation prose
+  under `apps/site/src/content/docs/**`, and public benchmark tasks: Creative
+  Commons Attribution 4.0 International (`CC BY 4.0`, see `LICENSE-DOCS`).
 
-## Third-Party Bundled Font Asset
+## Third-Party Font Assets
 
 - `crates/rostra-geom/assets/Inter-Regular.ttf` — static Regular (`opsz=14`,
   `wght=400`) Latin subset of **Inter** (`https://github.com/rsms/inter`),
@@ -33,3 +33,6 @@ NOTICE file.
 - Copyright 2020 The Inter Project Authors (`https://github.com/rsms/inter`).
 - Licensed under the SIL Open Font License, Version 1.1 (`SIL OFL-1.1`, full
   text in `crates/rostra-geom/assets/OFL-Inter.txt`).
+- `apps/site` self-hosts **Inter** (`@fontsource-variable/inter`) and
+  **JetBrains Mono** (`@fontsource-variable/jetbrains-mono`) variable fonts
+  under the SIL Open Font License, Version 1.1 (`SIL OFL-1.1`).

@@ -9,6 +9,8 @@
   <h1>Rostra</h1>
   <p><strong>Deterministic 2D/2.5D/3D video compiler, continuity gate, and Control Pack exporter.</strong></p>
   <p>
+    <a href="https://rostra.judexlabs.com">Website</a> &#183;
+    <a href="https://rostra.judexlabs.com/docs">Docs</a> &#183;
     <a href="INSTALL.md">Install</a> &#183;
     <a href="CHANGELOG.md">Changelog</a> &#183;
     <a href="specs/rules">Rule Specs</a> &#183;
@@ -46,6 +48,7 @@ Rostra turns stage authoring into a closed compiler loop: **author -> check -> i
 | Headless renderer | `crates/rostra-render` | Headless `wgpu` 3D G-Buffer/beauty passes, `vello_hybrid`/`vello_cpu` 2D compositing, OpenPose `BODY_18`, `BLAKE3` cache, streaming Control Pack writer, and optional `ffmpeg` pipe |
 | CLI & MCP server | `crates/rostra-cli` | `rostra` binary (10 subcommands) and workspace-sandboxed `stdio` MCP server (8 tools) |
 | TypeScript SDK | `packages/rostra-sdk` | Thin builder SDK (`@judexlabs/rostra`): `createScene`, `serializeScene`, `parametric3d`, `puppet2d`, `stylizedHumanoid`, `shot` |
+| Product & Docs Site | `apps/site` | Bilingual (`EN`/`ZH-CN`) docs site deployed to `rostra.judexlabs.com` (Worker `judexlabs-rostra`) with Pagefind and `/llms-full.txt` |
 | Rules & Craft Skill | `specs/`, `scripts/build-specs.mjs` | Single-source Markdown specs compiled to `specs/dist/catalog.json` and `plugins/rostra/skills/stage-craft/` |
 | Multi-harness plugin | `plugins/rostra` | Manifests for Claude Code, Codex, and Antigravity, MCP configs, concise `rules/AGENTS.md`, and `skills/rostra/SKILL.md` |
 | Offline benchmark | `benchmarks/` | 12-task L1–L4 deterministic benchmark suite (`suite.json`) and optional BYO-Agent ablation scorer |
@@ -141,8 +144,12 @@ node --test tools/release/verify.test.mjs
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-pnpm --dir packages/rostra-sdk check
-pnpm --dir packages/rostra-sdk test
+pnpm install --frozen-lockfile
+pnpm sdk:check
+pnpm sdk:test
+pnpm site:build
+pnpm site:check
+pnpm site:test
 ```
 
 ## Licensing

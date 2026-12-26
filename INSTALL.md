@@ -32,9 +32,10 @@ cargo build --release --bin rostra
 The `@judexlabs/rostra` package lives inside this repository at `packages/rostra-sdk` (not yet published to npm):
 
 ```bash
-pnpm --dir packages/rostra-sdk install --frozen-lockfile
-pnpm --dir packages/rostra-sdk check
-pnpm --dir packages/rostra-sdk test
+pnpm install --frozen-lockfile
+cargo build --bin rostra
+pnpm sdk:check
+pnpm sdk:test
 ```
 
 ## Installing Tagged Releases (`scripts/install.sh`)

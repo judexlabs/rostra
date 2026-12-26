@@ -1,0 +1,22 @@
+{
+  "name": "rostra-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sdk:build": "pnpm --filter @judexlabs/rostra build",
+    "sdk:check": "pnpm --filter @judexlabs/rostra check",
+    "sdk:test": "pnpm --filter @judexlabs/rostra test",
+    "site:build": "pnpm --filter @judexlabs/rostra-site build",
+    "site:check": "vp -C apps/site check --deny-warnings",
+    "site:dev": "vp -C apps/site dev",
+    "site:preview": "pnpm --filter @judexlabs/rostra-site preview",
+    "site:test": "vp -C apps/site test"
+  },
+  "devDependencies": {
+    "vite-plus": "^1.12.0"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "packageManager": "pnpm@12.30.1"
+}

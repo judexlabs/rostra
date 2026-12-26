@@ -1,0 +1,92 @@
+---
+title: Installation & Environment
+description: Build Rostra from source with Cargo, configure optional ffmpeg and headless Vulkan software adapters, and preview the POSIX installer.
+---
+
+<Aside type="caution" title="Source-only pre-release">
+  Rostra <ProductVersion product="rostra" artifact="cli" /> is currently distributed from source only. Prebuilt GitHub Release archives, crates.io crates, and npm packages (`@judexlabs/rostra`) are not yet published.
+</Aside>
+
+## Prerequisites
+
+| Requirement | Notes |
+| --- | --- |
+| Rust `>= 1.88` (edition 2024) | Required to build and install the `rostra` CLI from `crates/rostra-cli` |
+| `ffmpeg` (optional) | Required to encode `.mp4`, `.mkv`, `.mov`, or `.webm` video and probe compressed audio (`mp3`, `flac`, `ogg`, `m4a`). Without it, non-strict renders emit lossless PNG frames; `--strict-env` fails with `RST-ENV-001` (exit `2`) |
+| GPU / software Vulkan (optional) | Headless `wgpu` uses a hardware GPU when present and falls back automatically to a CPU software adapter + `vello_cpu`. Pass `--strict-gpu` to reject software adapters (`RST-ENV-002`, exit `2`) |
+| Node.js `>= 24` & `pnpm@12.30.1` | Required only for `scripts/build-specs.mjs`, `tools/release/verify.mjs`, `packages/rostra-sdk`, and `apps/site` |
+
+## Build from Source
+
+Install the `rostra` binary globally from a local clone:
+
+```bash
+git clone https://github.com/judexlabs/rostra.git
+cd rostra
+cargo install --path crates/rostra-cli
+rostra --version
+```
+
+Or build inside the checkout without modifying `~/.cargo/bin`:
+
+```bash
+cargo build --release --bin rostra
+./target/release/rostra --version
+```
+
+## Headless Linux Setup (Lavapipe)
+
+On Linux servers or CI runners without a hardware GPU, install `ffmpeg` and Mesa's Vulkan software rasterizer so `wgpu`'s automatic software fallback works cleanly:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends ffmpeg libvulkan1 mesa-vulkan-drivers
+```
+
+## `ffmpeg` Resolution Order
+
+`rostra` resolves `ffmpeg` strictly in this order:
+
+1. Explicit `ffmpeg_path` in `rostra.toml` (CLI mode only).
+2. Host environment variable `ROSTRA_FFMPEG_PATH`.
+3. `ffmpeg` on `PATH`.
+
+<Aside type="caution" title="No silent fallback & MCP security boundary">
+  If an explicit `ffmpeg_path` or `ROSTRA_FFMPEG_PATH` points to a missing or unusable binary, Rostra does **not** fall back silently to `PATH`. In `rostra mcp` mode, workspace `rostra.toml` / `configPath` `ffmpeg_path` overrides are rejected with `RST-SEC-001` so only host `ROSTRA_FFMPEG_PATH` or `PATH` is accepted.
+</Aside>
+
+## Workspace Tools & TypeScript SDK
+
+To run spec checks, release hygiene verification, or the local `@judexlabs/rostra` builder SDK:
+
+```bash
+pnpm install --frozen-lockfile
+cargo build --bin rostra
+pnpm sdk:check
+pnpm sdk:test
+```
+
+## Pre-Release POSIX Installer (`scripts/install.sh`)
+
+Once tagged `rostra@<version>` archives are published on GitHub Releases, `scripts/install.sh` supports `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu`, and `aarch64-unknown-linux-gnu`. It mandatorily verifies SHA-256 digests against `SHA256SUMS.txt` and inspects archive entries with `tar -tvzf` to reject symlinks, hardlinks, special files, and traversal paths before extraction.
+
+Preview the resolved target and URLs today without downloading:
+
+```bash
+ROSTRA_VERSION=0.1.0 ./scripts/install.sh --dry-run
+```
+
+| Environment Variable | Default | Purpose |
+| --- | --- | --- |
+| `ROSTRA_VERSION` | Latest `rostra@*` release tag | Explicit semver version (optional `rostra@` prefix stripped) |
+| `ROSTRA_INSTALL_DIR` | `$HOME/.local/bin` | Absolute destination directory (no `..` segments) |
+| `ROSTRA_RELEASE_BASE_URL` | `https://github.com/judexlabs/rostra/releases/download` | HTTPS release mirror base URL |
+
+## Strict Environment & Exit Codes
+
+| Code | Exit | Meaning |
+| --- | --- | --- |
+| `RST-SEC-001` | `2` | Path, symlink, external glTF URI, font dir, cache dir, or MCP `ffmpeg_path` override escaped the workspace root |
+| `RST-ENV-001` | `2` | `ffmpeg` missing or unusable under `--strict-env` / `strictEnv: true` |
+| `RST-ENV-002` | `2` | No hardware GPU adapter available under `--strict-gpu` / `strictGpu: true` |
+| `RST-ENV-003` | `2` | Strict font fallback or missing glyph under `--strict-env` / `strictEnv: true` |

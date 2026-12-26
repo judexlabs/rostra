@@ -1,0 +1,92 @@
+---
+title: 安装与环境配置
+description: 使用 Cargo 从源码构建 Rostra，配置可选的 ffmpeg 与无头 Vulkan 软件渲染适配器，并预览 POSIX 安装脚本。
+---
+
+<Aside type="caution" title="源码构建预发布阶段">
+  Rostra <ProductVersion product="rostra" artifact="cli" /> 目前仅支持从源码构建。GitHub Releases 预编译包、crates.io crate 与 npm 包（`@judexlabs/rostra`）尚未发布。
+</Aside>
+
+## 环境要求
+
+| 依赖项 | 说明 |
+| --- | --- |
+| Rust `>= 1.88`（edition 2024） | 从 `crates/rostra-cli` 编译安装 `rostra` CLI 必需 |
+| `ffmpeg`（可选） | 编码 `.mp4`、`.mkv`、`.mov` 或 `.webm` 视频及探测压缩音频（`mp3`、`flac`、`ogg`、`m4a`）所需。缺失时非严格模式会输出无损 PNG 序列帧；`--strict-env` 则报 `RST-ENV-001`（退出码 `2`） |
+| GPU / 软件 Vulkan（可选） | 无头 `wgpu` 优先使用硬件 GPU，缺失时自动回退至 CPU 软件适配器 + `vello_cpu`。传入 `--strict-gpu` 可拒绝软件适配器（`RST-ENV-002`，退出码 `2`） |
+| Node.js `>= 24` 与 `pnpm@12.30.1` | 仅在运行 `scripts/build-specs.mjs`、`tools/release/verify.mjs`、`packages/rostra-sdk` 与 `apps/site` 时需要 |
+
+## 从源码构建
+
+从本地克隆全局安装 `rostra` 二进制：
+
+```bash
+git clone https://github.com/judexlabs/rostra.git
+cd rostra
+cargo install --path crates/rostra-cli
+rostra --version
+```
+
+也可以只在仓库内编译 release 二进制而不写入 `~/.cargo/bin`：
+
+```bash
+cargo build --release --bin rostra
+./target/release/rostra --version
+```
+
+## 无头 Linux 环境配置（Lavapipe）
+
+在没有硬件 GPU 的 Linux 服务器或 CI 节点上，安装 `ffmpeg` 与 Mesa 的 Vulkan 软件光栅器即可让 `wgpu` 自动回退正常运行：
+
+```bash
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends ffmpeg libvulkan1 mesa-vulkan-drivers
+```
+
+## `ffmpeg` 解析优先级
+
+`rostra` 严格按以下顺序查找 `ffmpeg`：
+
+1. `rostra.toml` 中显式配置的 `ffmpeg_path`（仅限 CLI 模式）。
+2. 宿主机环境变量 `ROSTRA_FFMPEG_PATH`。
+3. `PATH` 中的 `ffmpeg`。
+
+<Aside type="caution" title="禁止静默回退与 MCP 安全边界">
+  若显式配置的 `ffmpeg_path` 或 `ROSTRA_FFMPEG_PATH` 指向不存在或不可用的二进制，Rostra **不会**静默回退到 `PATH`。在 `rostra mcp` 模式下，工作区 `rostra.toml` / `configPath` 中的 `ffmpeg_path` 覆盖会被直接拒绝（`RST-SEC-001`），仅接受宿主机 `ROSTRA_FFMPEG_PATH` 或 `PATH`。
+</Aside>
+
+## 工作区工具与 TypeScript SDK
+
+在仓库根工作区校验规范、发布卫生以及本地 `@judexlabs/rostra` SDK：
+
+```bash
+pnpm install --frozen-lockfile
+cargo build --bin rostra
+pnpm sdk:check
+pnpm sdk:test
+```
+
+## 预发布 POSIX 安装脚本（`scripts/install.sh`）
+
+待 `rostra@<version>` 标签发布到 GitHub Releases 后，`scripts/install.sh` 将支持 `aarch64-apple-darwin`、`x86_64-apple-darwin`、`x86_64-unknown-linux-gnu` 与 `aarch64-unknown-linux-gnu`。脚本会强制对照 `SHA256SUMS.txt` 校验 SHA-256 摘要，并在解包前用 `tar -tvzf` 拒绝软链接、硬链接、特殊文件与路径穿越条目。
+
+现在可以零下载预览解析结果：
+
+```bash
+ROSTRA_VERSION=0.1.0 ./scripts/install.sh --dry-run
+```
+
+| 环境变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `ROSTRA_VERSION` | 最新 `rostra@*` 标签 | 指定语义化版本号（自动去除 `rostra@` 前缀） |
+| `ROSTRA_INSTALL_DIR` | `$HOME/.local/bin` | 绝对安装目录（禁止包含 `..` 路径段） |
+| `ROSTRA_RELEASE_BASE_URL` | `https://github.com/judexlabs/rostra/releases/download` | HTTPS 发布镜像前缀 |
+
+## 严格环境错误码与退出码
+
+| 代码 | 退出码 | 含义 |
+| --- | --- | --- |
+| `RST-SEC-001` | `2` | 路径、软链接、外部 glTF URI、字体目录、缓存目录或 MCP `ffmpeg_path` 覆盖越界 |
+| `RST-ENV-001` | `2` | `--strict-env` / `strictEnv: true` 下 `ffmpeg` 缺失或不可用 |
+| `RST-ENV-002` | `2` | `--strict-gpu` / `strictGpu: true` 下无可用硬件 GPU 适配器 |
+| `RST-ENV-003` | `2` | `--strict-env` / `strictEnv: true` 下触发字体回退或缺少字形 |
