@@ -9,5 +9,15 @@ keywords.workspace = true
 categories.workspace = true
 description = "Deterministic geometry, spatial, framing, and continuity gate for Rostra"
 
+[dependencies]
+glam.workspace = true
+parry2d = "0.27"
+parry3d = "0.27"
+rostra-geom = { path = "../rostra-geom" }
+rostra-ir = { path = "../rostra-ir" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
 [lints]
 workspace = true

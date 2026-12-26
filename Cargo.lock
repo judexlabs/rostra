@@ -1964,6 +1964,16 @@ version = "0.1.0"
 [[package]]
 name = "rostra-gate"
 version = "0.1.0"
+dependencies = [
+ "glam 0.34.4",
+ "parry2d",
+ "parry3d",
+ "rostra-geom",
+ "rostra-ir",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
 
 [[package]]
 name = "rostra-geom"
