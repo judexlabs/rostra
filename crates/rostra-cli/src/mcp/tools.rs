@@ -8,7 +8,7 @@ use rostra_ir::{ProfileId, default_rule_severity, parse_scene_json};
 use rostra_render::{InspectViewMode, resolve_ffmpeg_binary};
 use serde_json::{Map, Value, json};
 
-use crate::assets::sample_rendered_metrics;
+use crate::assets::{sample_rendered_metrics, scene_requires_ffmpeg_for_audio};
 use crate::commands::fix::strip_null_fields;
 use crate::commands::inspect::inspect_workspace;
 use crate::error::CliError;
@@ -63,7 +63,7 @@ fn tool_check(sandbox: &WorkspaceSandbox, args: &Map<String, Value>) -> Result<V
     if sample_step == 0 {
         return Err(ToolFailure::msg("sampleStep must be >= 1"));
     }
-    if strict_env && loaded.ws.scene.project.audio_track.is_some() {
+    if strict_env && scene_requires_ffmpeg_for_audio(&loaded.ws.scene) {
         let _ = resolve_ffmpeg_binary(None, true).map_err(CliError::from)?;
     }
     let rendered = if static_only {

@@ -156,27 +156,36 @@ pub(crate) fn compute_authored_ground_gap(
     let mut authored = solved.clone();
     authored.position.y = interpolate_authored_pos(entry, frame.local_frame)[1];
     let empty_bones = std::collections::BTreeMap::new();
-    let bones = match mode {
-        GroundMode::PerFrame => {
-            if let Some(clips) = frame.active_actions.get(entity_id) {
-                let cp = rostra_geom::sample_action_clips(
-                    clips,
-                    frame.local_frame,
-                    frame.fps,
-                    frame.noise_seed,
-                );
-                blend_poses(&cp, &authored.bone_rotations, 1.0)
-            } else {
-                authored.bone_rotations.clone()
-            }
-        }
-        GroundMode::Rest => empty_bones,
+    let lowest = |entity: &EntityTransform, bones| {
+        input
+            .assets
+            .and_then(|bank| bank.lowest_world_y(&entity.asset_id, entity, bones))
+            .or_else(|| local_bounds(input, &entity.asset_id).map(|b| b.world_aabb(entity).0.y))
     };
-    let low_y = input
-        .assets
-        .and_then(|bank| bank.lowest_world_y(&authored.asset_id, &authored, &bones))
-        .or_else(|| local_bounds(input, &authored.asset_id).map(|b| b.world_aabb(&authored).0.y))?;
-    Some(low_y - support_y)
+    if mode == GroundMode::PerFrame
+        && let Some(clips) = frame
+            .active_actions
+            .get(entity_id)
+            .filter(|c| !c.is_empty())
+    {
+        let rest_gap = lowest(&authored, &empty_bones)? - support_y;
+        let cp =
+            rostra_geom::sample_action_clips(clips, frame.local_frame, frame.fps, frame.noise_seed);
+        let posed_bones = blend_poses(&cp, &authored.bone_rotations, 1.0);
+        let solved_gap = lowest(solved, &posed_bones)? - support_y;
+        return if rest_gap.abs() > CONSTRAINT_TOLERANCE_METERS {
+            Some(rest_gap)
+        } else if solved_gap.abs() > CONSTRAINT_TOLERANCE_METERS {
+            Some(solved_gap)
+        } else {
+            Some(rest_gap)
+        };
+    }
+    let bones = match mode {
+        GroundMode::PerFrame => &authored.bone_rotations,
+        GroundMode::Rest => &empty_bones,
+    };
+    Some(lowest(&authored, bones)? - support_y)
 }
 
 fn attached_entity_ids(input: &GateInput<'_>) -> BTreeSet<String> {

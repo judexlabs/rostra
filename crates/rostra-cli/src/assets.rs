@@ -171,6 +171,21 @@ fn load_workspace_config(
     })
 }
 
+/// Return `true` iff `scene.project.audio_track` is non-empty after trimming and not a `.wav` file
+/// (pure-Rust WAV needs no external `ffmpeg` binary).
+pub fn scene_requires_ffmpeg_for_audio(scene: &SceneIr) -> bool {
+    let Some(raw) = scene.project.audio_track.as_deref() else {
+        return false;
+    };
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    !Path::new(trimmed)
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("wav"))
+}
+
 fn validate_project_paths(
     scene: &SceneIr,
     base_dir: &Path,

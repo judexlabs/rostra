@@ -131,7 +131,7 @@ impl BoundsProvider for ResolvedAssetBank {
                     }
                 }
             }
-            if !ch.bone_colliders.is_empty() && !min_y.is_finite() {
+            if !ch.bone_colliders.is_empty() {
                 let scale_max = transform
                     .scale
                     .x

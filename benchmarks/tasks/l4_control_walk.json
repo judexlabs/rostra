@@ -37,7 +37,7 @@
     { "actorId": "walker", "assetId": "walker_rig", "heightMeters": 1.65, "maskColorHex": "#22c55e" }
   ],
   "constraints": [
-    { "type": "on_ground", "entityId": "walker", "mode": "rest" }
+    { "type": "on_ground", "entityId": "walker", "mode": "per_frame" }
   ],
   "shots": [
     {

@@ -154,6 +154,7 @@ fn rf3_scene_with_sit_compression(compression_m: f32) -> (SceneIr, ResolvedAsset
         "schemaVersion": "1.0",
         "project": { "name": "rf3-sit", "profile": "short-vertical", "seed": 7, "fps": 30, "resolution": [1080, 1920] },
         "assets": [
+            { "id": "floor_slab", "type": "parametric_3d", "primitive": "box", "size": [10.0, 0.2, 10.0] },
             { "id": "hero", "type": "stylized_humanoid", "heightMeters": 1.65 },
             { "id": "mug", "type": "parametric_3d", "primitive": "cylinder", "radius": 0.045, "height": 0.1 },
             { "id": "stool", "type": "parametric_3d", "primitive": "box", "size": [0.45, 0.48, 0.45] }
@@ -171,6 +172,7 @@ fn rf3_scene_with_sit_compression(compression_m: f32) -> (SceneIr, ResolvedAsset
             "durationFrames": 12,
             "camera": { "mode": "static", "position": [0, 1.4, 5.0], "target": [0, 0.9, 0], "fovDeg": 45 },
             "stage": [
+                { "entityId": "floor", "assetId": "floor_slab", "role": "floor", "position": [0.0, -0.1, 0.0] },
                 {
                     "entityId": "walker", "actorId": "walker", "position": [-0.9, 0, 0],
                     "actions": [
@@ -247,6 +249,15 @@ fn review_focus_3_intentional_contacts_pass_and_penetration_bounds_hold() {
     assert!(
         interpen.is_empty(),
         "intentional contacts must emit 0 no-interpenetration errors, got: {interpen:#?}"
+    );
+    let grounded: Vec<_> = pass_report
+        .diagnostics
+        .iter()
+        .filter(|d| d.rule_id == "rostra/spatial/grounded-contact")
+        .collect();
+    assert!(
+        grounded.is_empty(),
+        "intentional contacts must emit 0 grounded-contact errors, got: {grounded:#?}"
     );
 
     // Pushing sit compression to 18mm (> 15mm sit margin) must fail.

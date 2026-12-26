@@ -1,6 +1,7 @@
 use std::fs;
+use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -306,6 +307,157 @@ fn pure_2d_vector_occlusion_reports_fractional_visibility_and_occluder() {
             })),
         "expected instance-mask subject-visibility naming zeta_cover: {report:#?}"
     );
+
+    cleanup(&root);
+}
+
+fn write_minimal_wav(path: &Path) {
+    let mut wav = Vec::with_capacity(46);
+    wav.extend_from_slice(b"RIFF");
+    wav.extend_from_slice(&38u32.to_le_bytes());
+    wav.extend_from_slice(b"WAVEfmt ");
+    wav.extend_from_slice(&16u32.to_le_bytes());
+    wav.extend_from_slice(&1u16.to_le_bytes()); // PCM
+    wav.extend_from_slice(&1u16.to_le_bytes()); // mono
+    wav.extend_from_slice(&8_000u32.to_le_bytes()); // sample rate
+    wav.extend_from_slice(&16_000u32.to_le_bytes()); // byte rate
+    wav.extend_from_slice(&2u16.to_le_bytes()); // block align
+    wav.extend_from_slice(&16u16.to_le_bytes()); // bits per sample
+    wav.extend_from_slice(b"data");
+    wav.extend_from_slice(&2u32.to_le_bytes());
+    wav.extend_from_slice(&[0u8, 0u8]);
+    fs::write(path, wav).unwrap_or_else(|e| panic!("write wav {}: {e}", path.display()));
+}
+
+fn call_mcp_check_strict_env(
+    workspace: &Path,
+    scene_rel: &str,
+    missing_ffmpeg: &Path,
+) -> serde_json::Value {
+    let mut child = rostra_cmd()
+        .args(["mcp", "--workspace"])
+        .arg(workspace)
+        .env("ROSTRA_FFMPEG_PATH", missing_ffmpeg)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap_or_else(|e| panic!("spawn rostra mcp: {e}"));
+    let mut stdin = child
+        .stdin
+        .take()
+        .unwrap_or_else(|| panic!("missing stdin"));
+    let mut stdout = BufReader::new(
+        child
+            .stdout
+            .take()
+            .unwrap_or_else(|| panic!("missing stdout")),
+    );
+    let reqs = [
+        serde_json::json!({
+            "jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": { "protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": { "name": "test", "version": "1.0" } }
+        }),
+        serde_json::json!({
+            "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+            "params": { "name": "rostra_check", "arguments": { "path": scene_rel, "staticOnly": true, "strictEnv": true } }
+        }),
+    ];
+    let mut last_resp = serde_json::Value::Null;
+    for req in reqs {
+        writeln!(stdin, "{req}")
+            .and_then(|()| stdin.flush())
+            .unwrap_or_else(|e| panic!("mcp write: {e}"));
+        let mut line = String::new();
+        let n = stdout
+            .read_line(&mut line)
+            .unwrap_or_else(|e| panic!("mcp read: {e}"));
+        assert!(n > 0, "unexpected EOF from rostra mcp");
+        last_resp =
+            serde_json::from_str(line.trim()).unwrap_or_else(|e| panic!("mcp json: {e}: {line}"));
+    }
+    drop(stdin);
+    let status = child.wait().unwrap_or_else(|e| panic!("wait mcp: {e}"));
+    assert_eq!(status.code(), Some(0));
+    last_resp
+}
+
+#[test]
+fn strict_env_exempts_empty_and_wav_audio_but_rejects_mp3() {
+    let root = temp_dir("strict-env-audio");
+    let missing_ffmpeg = root.join("no-such-ffmpeg");
+    write_minimal_wav(&root.join("tone.wav"));
+    write_minimal_wav(&root.join("TONE.WAV"));
+    fs::write(root.join("track.mp3"), b"ID3").unwrap_or_else(|e| panic!("write mp3: {e}"));
+
+    for (label, audio_val, expect_pass) in [
+        ("empty", "", true),
+        ("wav", "tone.wav", true),
+        ("wav_upper", "TONE.WAV", true),
+        ("mp3", "track.mp3", false),
+    ] {
+        let scene_name = format!("scene_{label}.json");
+        let scene_path = root.join(&scene_name);
+        let scene = serde_json::json!({
+            "schemaVersion": "1.0",
+            "project": {
+                "name": format!("audio-{label}"),
+                "profile": "cinematic-16x9",
+                "seed": 1,
+                "fps": 24,
+                "resolution": [160, 90],
+                "audioTrack": audio_val
+            },
+            "assets": [{ "id": "cube", "type": "parametric_3d", "primitive": "box", "size": [0.4, 0.4, 0.4] }],
+            "shots": [{
+                "id": "s1",
+                "durationFrames": 2,
+                "camera": { "mode": "static", "position": [0.0, 0.2, 3.0], "target": [0.0, 0.2, 0.0], "fovDeg": 45.0 },
+                "stage": [{ "entityId": "c1", "assetId": "cube", "position": [0.0, 0.2, 0.0] }]
+            }]
+        });
+        fs::write(
+            &scene_path,
+            serde_json::to_string_pretty(&scene).unwrap_or_default(),
+        )
+        .unwrap_or_else(|e| panic!("write {scene_name}: {e}"));
+
+        let cli = rostra_cmd()
+            .args(["check"])
+            .arg(&scene_path)
+            .args(["--static-only", "--strict-env", "--format", "json"])
+            .env("ROSTRA_FFMPEG_PATH", &missing_ffmpeg)
+            .output()
+            .unwrap_or_else(|e| panic!("cli check {label}: {e}"));
+        let mcp = call_mcp_check_strict_env(&root, &scene_name, &missing_ffmpeg);
+        let is_err = mcp["result"]["isError"].as_bool().unwrap_or(false);
+        let mcp_text = mcp["result"]["content"][0]["text"].as_str().unwrap_or("");
+        if expect_pass {
+            assert_eq!(
+                cli.status.code(),
+                Some(0),
+                "CLI {label} stderr={}",
+                String::from_utf8_lossy(&cli.stderr)
+            );
+            assert!(!is_err, "MCP {label} unexpected error: {mcp}");
+        } else {
+            let cli_stderr = String::from_utf8_lossy(&cli.stderr);
+            assert_ne!(
+                cli.status.code(),
+                Some(0),
+                "CLI {label} must fail with --strict-env"
+            );
+            assert!(
+                cli_stderr.contains("RST-ENV-001"),
+                "CLI {label} expected RST-ENV-001, got: {cli_stderr}"
+            );
+            assert!(is_err, "MCP {label} must return isError=true: {mcp}");
+            assert!(
+                mcp_text.contains("RST-ENV-001"),
+                "MCP {label} expected RST-ENV-001, got: {mcp_text}"
+            );
+        }
+    }
 
     cleanup(&root);
 }

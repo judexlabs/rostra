@@ -2,7 +2,7 @@
 
 use rostra_gate::{GateInput, check_scene, format_report};
 
-use crate::assets::{LoadedWorkspace, sample_rendered_metrics};
+use crate::assets::{LoadedWorkspace, sample_rendered_metrics, scene_requires_ffmpeg_for_audio};
 use crate::cli::CheckArgs;
 use crate::error::{CliError, CliExit};
 
@@ -17,7 +17,7 @@ pub fn run(args: CheckArgs) -> Result<CliExit, CliError> {
         return Err(CliError::input("--sample-step must be >= 1"));
     }
 
-    if args.strict_env && ws.scene.project.audio_track.is_some() {
+    if args.strict_env && scene_requires_ffmpeg_for_audio(&ws.scene) {
         let _ = rostra_render::resolve_ffmpeg_binary(ws.config_ffmpeg_path().as_deref(), true)?;
     }
 

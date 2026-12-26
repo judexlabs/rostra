@@ -103,10 +103,30 @@ fn offline_benchmark_suite_and_ablation_trace_meet_thresholds() {
         report.l3_cache_hit_rate
     );
 
-    // L4: Control Pack 5-channel zero-drift parity == true
+    // L4: Control Pack 5-channel zero-drift parity == true and zero interpenetration across suite.
     assert!(
         report.control_pack_parity,
         "expected L4 Control Pack channel parity == true"
+    );
+    assert_eq!(
+        report.interpenetration_rate, 0.0,
+        "expected zero interpenetration rate across benchmark suite, got {}",
+        report.interpenetration_rate
+    );
+    let l4_walk = report
+        .tasks
+        .iter()
+        .find(|t| t.id == "l4_control_walk")
+        .unwrap_or_else(|| panic!("missing l4_control_walk task in benchmark report"));
+    assert_eq!(
+        l4_walk.interpenetration_events, 0,
+        "expected l4_control_walk interpenetration_events == 0, got {}",
+        l4_walk.interpenetration_events
+    );
+    assert_eq!(
+        l4_walk.gate_errors, 0,
+        "expected l4_control_walk gate_errors == 0, got {}",
+        l4_walk.gate_errors
     );
 
     // Ablation delta: gate enabled reduces penetration and token usage.

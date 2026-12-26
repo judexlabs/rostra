@@ -376,3 +376,91 @@ fn nan_joint_angles_are_detected_and_repaired_and_fix_mesh_normals_guards_empty_
     assert!(report.is_watertight);
     assert_eq!(report.inverted_normal_ratio, 0.0);
 }
+
+#[test]
+fn floating_walk_cycle_per_frame_fails_grounded_contact_and_fixes_to_ground() {
+    let raw = r##"{
+        "schemaVersion": "1.0",
+        "project": { "name": "walk-float", "profile": "short-vertical", "seed": 11, "fps": 30, "resolution": [1080, 1920] },
+        "assets": [
+            { "id": "floor_slab", "type": "parametric_3d", "primitive": "box", "size": [10.0, 0.2, 10.0] },
+            { "id": "hero", "type": "stylized_humanoid", "heightMeters": 1.65 }
+        ],
+        "cast": [
+            { "actorId": "walker", "assetId": "hero", "heightMeters": 1.65, "maskColorHex": "#22c55e" }
+        ],
+        "constraints": [
+            { "type": "on_ground", "entityId": "walker", "mode": "per_frame" }
+        ],
+        "shots": [{
+            "id": "s1",
+            "durationFrames": 6,
+            "camera": { "mode": "static", "position": [0, 1.3, 5.0], "target": [0, 0.85, 0], "fovDeg": 42 },
+            "stage": [
+                { "entityId": "floor", "assetId": "floor_slab", "role": "floor", "position": [0.0, -0.1, 0.0] },
+                {
+                    "entityId": "walker",
+                    "actorId": "walker",
+                    "position": [0.0, 0.5, 0.0],
+                    "actions": [{ "primitive": "walk_cycle", "startFrame": 0, "endFrame": 6 }]
+                }
+            ]
+        }]
+    }"##;
+    let scene = parse_scene_json(raw).unwrap_or_else(|e| panic!("parse walk float: {e}"));
+    let before = check_with_bank(&scene);
+    assert!(
+        before
+            .diagnostics
+            .iter()
+            .any(|d| d.rule_id == "rostra/spatial/grounded-contact"),
+        "floating walk_cycle character at y=0.5 must fail grounded-contact: {before:#?}"
+    );
+
+    let bank = build_bank(&scene);
+    let tl = evaluate_timeline(&scene, &bank).unwrap_or_else(|e| panic!("eval walk float: {e}"));
+    let cfg = RostraConfig::default();
+    let mut input = GateInput::new(&scene, &cfg, &tl);
+    input.assets = Some(&bank);
+
+    let fixed = fix_scene(&scene, &input);
+    assert!(
+        !fixed.applied_fixes.is_empty(),
+        "expected fix_scene to shift floating walker to ground"
+    );
+    let fixed_y = fixed.fixed_scene.shots[0].stage[1].position[1];
+    assert!(
+        fixed_y.abs() < 0.01,
+        "expected repaired walker rest Y near 0.0, got {fixed_y}"
+    );
+    assert!(
+        !fixed
+            .after_report
+            .diagnostics
+            .iter()
+            .any(|d| d.rule_id == "rostra/spatial/grounded-contact"),
+        "repaired walk_cycle must have 0 grounded-contact diagnostics: {:#?}",
+        fixed.after_report.diagnostics
+    );
+    assert!(
+        !fixed
+            .after_report
+            .diagnostics
+            .iter()
+            .any(|d| d.rule_id == "rostra/spatial/no-interpenetration"),
+        "repaired walk_cycle must have 0 no-interpenetration diagnostics: {:#?}",
+        fixed.after_report.diagnostics
+    );
+
+    let bank2 = build_bank(&fixed.fixed_scene);
+    let tl2 =
+        evaluate_timeline(&fixed.fixed_scene, &bank2).unwrap_or_else(|e| panic!("eval2: {e}"));
+    let mut input2 = GateInput::new(&fixed.fixed_scene, &cfg, &tl2);
+    input2.assets = Some(&bank2);
+    let second = fix_scene(&fixed.fixed_scene, &input2);
+    assert!(
+        second.applied_fixes.is_empty(),
+        "second fix_scene pass must be idempotent: {:#?}",
+        second.applied_fixes
+    );
+}

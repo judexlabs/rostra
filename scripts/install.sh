@@ -6,6 +6,7 @@ INSTALL_DIR="${ROSTRA_INSTALL_DIR:-${HOME:-}/.local/bin}"
 BASE_URL="${ROSTRA_RELEASE_BASE_URL:-https://github.com/${REPO}/releases/download}"
 DRY_RUN=0
 TMPDIR_WORK=""
+STAGED_BIN=""
 
 usage() {
   cat <<'EOF'
@@ -30,8 +31,13 @@ err() {
 }
 
 cleanup() {
+  if [ -n "$STAGED_BIN" ] && [ -e "$STAGED_BIN" ]; then
+    rm -f "$STAGED_BIN"
+    STAGED_BIN=""
+  fi
   if [ -n "$TMPDIR_WORK" ] && [ -d "$TMPDIR_WORK" ]; then
     rm -rf "$TMPDIR_WORK"
+    TMPDIR_WORK=""
   fi
 }
 
@@ -95,9 +101,9 @@ fetch_to() {
   url="$1"
   dest="$2"
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL "$url" -o "$dest"
+    curl -fsSL --proto '=https' --tlsv1.2 "$url" -o "$dest"
   elif command -v wget >/dev/null 2>&1; then
-    wget -qO "$dest" "$url"
+    wget --https-only --secure-protocol=TLSv1_2 -qO "$dest" "$url"
   else
     err "either curl or wget is required"
   fi
@@ -106,9 +112,9 @@ fetch_to() {
 fetch_stdout() {
   url="$1"
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL "$url"
+    curl -fsSL --proto '=https' --tlsv1.2 "$url"
   elif command -v wget >/dev/null 2>&1; then
-    wget -qO- "$url"
+    wget --https-only --secure-protocol=TLSv1_2 -qO- "$url"
   else
     err "either curl or wget is required"
   fi
@@ -194,20 +200,24 @@ verify_archive_entries() {
   old_ifs="$IFS"
   IFS='
 '
+  set -f
   for entry in $names_listing; do
     IFS="$old_ifs"
     case "$entry" in
       /* | .. | ../* | */.. | */../* | *\\* | "")
+        set +f
         err "unsafe entry in archive: ${entry}"
         ;;
     esac
     if ! printf '%s\n' "$entry" | grep -Eq '^[A-Za-z0-9._/-]+$'; then
+      set +f
       err "disallowed characters in archive entry: ${entry}"
     fi
     if [ "$entry" = "$expected_bin" ]; then
       found_bin=1
     fi
   done
+  set +f
   IFS="$old_ifs"
   [ "$found_bin" -eq 1 ] || err "expected binary missing inside archive: ${expected_bin}"
 }
@@ -272,6 +282,9 @@ main() {
   need_cmd mktemp
   need_cmd awk
   need_cmd tr
+  need_cmd grep
+  need_cmd head
+  need_cmd wc
 
   if ! command -v sha256sum >/dev/null 2>&1 && ! command -v shasum >/dev/null 2>&1; then
     err "either sha256sum or shasum is required to verify checksums"
@@ -282,7 +295,9 @@ main() {
   archive_name="${archive_dir}.tar.gz"
   release_url="${BASE_URL%/}/rostra@${version}"
 
-  trap cleanup EXIT INT TERM
+  trap cleanup EXIT
+  trap 'cleanup; exit 130' INT
+  trap 'cleanup; exit 143' TERM
   TMPDIR_WORK="$(mktemp -d)"
 
   archive_path="${TMPDIR_WORK}/${archive_name}"
@@ -314,8 +329,11 @@ main() {
   [ ! -d "$dest_bin" ] || err "destination path is a directory: ${dest_bin}"
 
   mkdir -p "$INSTALL_DIR"
-  chmod +x "$extracted_bin"
-  mv "$extracted_bin" "$dest_bin"
+  STAGED_BIN="$(mktemp "${INSTALL_DIR}/.rostra.tmp.XXXXXX")"
+  cat "$extracted_bin" > "$STAGED_BIN"
+  chmod +x "$STAGED_BIN"
+  mv -f "$STAGED_BIN" "$dest_bin"
+  STAGED_BIN=""
 
   installed_ver="$("$dest_bin" --version)"
   printf 'Installed %s to %s\n' "$installed_ver" "$dest_bin"
