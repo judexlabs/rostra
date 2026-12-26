@@ -128,7 +128,7 @@ impl FontRegistry {
         strict_env: bool,
     ) -> Result<ResolvedFontReport, GeomError> {
         if let Some(path) = explicit_font_path {
-            return self.resolve_explicit(text, path, strict_env);
+            return self.resolve_explicit(text, requested_family, path, strict_env);
         }
         let required_chars = collect_required_chars(text);
         let requested = requested_family.filter(|s| !s.trim().is_empty());
@@ -152,6 +152,7 @@ impl FontRegistry {
     fn resolve_explicit(
         &self,
         text: &str,
+        requested_family: Option<&str>,
         path: &Path,
         strict_env: bool,
     ) -> Result<ResolvedFontReport, GeomError> {
@@ -162,16 +163,15 @@ impl FontRegistry {
         let font_blake3 = blake3::hash(&bytes).to_hex().to_string();
         let mut db = Database::new();
         db.load_font_data(bytes);
-        let Some(face_info) = db.faces().next().cloned() else {
+        let Some(face_id) = select_face_id(&db, requested_family) else {
             return Err(GeomError::EnvFont {
                 code: ENV_FONT_ERROR_CODE,
                 message: format!("explicit font '{}' has no valid font faces", path.display()),
             });
         };
-        let resolved_family = face_info
-            .families
-            .first()
-            .map(|(n, _)| n.clone())
+        let resolved_family = db
+            .face(face_id)
+            .and_then(|f| f.families.first().map(|(n, _)| n.clone()))
             .unwrap_or_else(|| "Unknown".to_owned());
         let required_chars = collect_required_chars(text);
         let missing_glyphs =
@@ -392,6 +392,13 @@ fn count_missing_in_single_bytes(
     count_missing_glyphs_with_db(db, family, text, required_chars)
 }
 
+fn select_face_id(db: &Database, requested_family: Option<&str>) -> Option<ID> {
+    requested_family
+        .filter(|s| !s.trim().is_empty())
+        .and_then(|fam| query_family_id(db, fam))
+        .or_else(|| db.faces().next().map(|f| f.id))
+}
+
 fn count_missing_glyphs_with_db(
     db: Database,
     family: &str,
@@ -401,10 +408,8 @@ fn count_missing_glyphs_with_db(
     if required_chars.is_empty() {
         return 0;
     }
-    let cmap_missing = db
-        .faces()
-        .next()
-        .map(|f| count_missing_in_db_face(&db, f.id, required_chars))
+    let cmap_missing = select_face_id(&db, Some(family))
+        .map(|id| count_missing_in_db_face(&db, id, required_chars))
         .unwrap_or(required_chars.len());
     let mut font_system = FontSystem::new_with_locale_and_db("en-US".to_owned(), db);
     let mut buffer = Buffer::new(&mut font_system, Metrics::new(24.0, 30.0));

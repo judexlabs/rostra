@@ -477,7 +477,17 @@ pub(crate) fn build_collider_shape(points: &[[f32; 2]], bounds: [f32; 4]) -> Sha
     {
         return SharedShape::new(poly);
     }
+    let (cx, cy) = ((bounds[0] + bounds[2]) * 0.5, (bounds[1] + bounds[3]) * 0.5);
     let hx = ((bounds[2] - bounds[0]) * 0.5).max(0.5);
     let hy = ((bounds[3] - bounds[1]) * 0.5).max(0.5);
+    let corners = [
+        ParryVec2::new(cx - hx, cy - hy),
+        ParryVec2::new(cx + hx, cy - hy),
+        ParryVec2::new(cx + hx, cy + hy),
+        ParryVec2::new(cx - hx, cy + hy),
+    ];
+    if let Some(poly) = ConvexPolygon::from_convex_hull(&corners) {
+        return SharedShape::new(poly);
+    }
     SharedShape::new(Cuboid::new(ParryVec2::new(hx, hy)))
 }

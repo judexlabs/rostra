@@ -78,6 +78,8 @@ pub struct Puppet2dScene {
     pub colliders_2d: Vec<Collider2dProxy>,
     pub source_svg_blake3: String,
     pub card_mode: bool,
+    pub(crate) authored_part_visible: Vec<bool>,
+    pub(crate) authored_path_visible: Vec<Vec<bool>>,
 }
 
 impl Puppet2dScene {
@@ -115,23 +117,75 @@ impl Puppet2dScene {
                 enabled.insert(layer.as_str());
             }
         }
-        for part in &mut self.parts {
+        let mut own_visible = Vec::with_capacity(self.parts.len());
+        let mut id_to_idx: HashMap<String, usize> = HashMap::with_capacity(self.parts.len());
+        for (idx, part) in self.parts.iter().enumerate() {
+            id_to_idx.insert(part.id.clone(), idx);
+            let authored = self.authored_part_visible.get(idx).copied().unwrap_or(true);
             let keys = [
                 Some(part.id.as_str()),
                 part.data_part.as_deref(),
                 part.data_layer.as_deref(),
             ];
             let is_controlled = keys.iter().flatten().any(|k| controlled.contains(k));
-            if is_controlled {
-                let is_on = keys.iter().flatten().any(|k| enabled.contains(k));
-                part.visible = is_on;
-                for path in &mut part.paths {
-                    path.visible = is_on;
-                }
+            let is_on = !is_controlled || keys.iter().flatten().any(|k| enabled.contains(k));
+            own_visible.push(authored && is_on);
+        }
+        let parent_indices: Vec<Option<usize>> = self
+            .parts
+            .iter()
+            .map(|p| {
+                p.parent_id
+                    .as_deref()
+                    .and_then(|pid| id_to_idx.get(pid).copied())
+            })
+            .collect();
+        let mut effective: Vec<Option<bool>> = vec![None; self.parts.len()];
+        let mut visiting = vec![false; self.parts.len()];
+        for idx in 0..self.parts.len() {
+            let eff = resolve_effective_visibility(
+                idx,
+                &own_visible,
+                &parent_indices,
+                &mut effective,
+                &mut visiting,
+            );
+            self.parts[idx].visible = eff;
+            for (pi, path) in self.parts[idx].paths.iter_mut().enumerate() {
+                let path_authored = self
+                    .authored_path_visible
+                    .get(idx)
+                    .and_then(|v| v.get(pi))
+                    .copied()
+                    .unwrap_or(true);
+                path.visible = eff && path_authored;
             }
         }
         Ok(())
     }
+}
+
+fn resolve_effective_visibility(
+    idx: usize,
+    own_visible: &[bool],
+    parent_indices: &[Option<usize>],
+    cache: &mut [Option<bool>],
+    visiting: &mut [bool],
+) -> bool {
+    if let Some(v) = cache[idx] {
+        return v;
+    }
+    if visiting[idx] {
+        return false;
+    }
+    visiting[idx] = true;
+    let eff = own_visible[idx]
+        && parent_indices[idx].is_none_or(|p| {
+            resolve_effective_visibility(p, own_visible, parent_indices, cache, visiting)
+        });
+    visiting[idx] = false;
+    cache[idx] = Some(eff);
+    eff
 }
 
 fn load_svg_source(spec: &Puppet2dAsset, base_dir: &Path) -> Result<String, GeomError> {
@@ -260,6 +314,13 @@ pub fn load_puppet_2d(spec: &Puppet2dAsset, base_dir: &Path) -> Result<Puppet2dS
         .map(|(k, v)| (k.clone(), v.clone()))
         .collect();
 
+    let authored_part_visible: Vec<bool> = extractor.parts.iter().map(|p| p.visible).collect();
+    let authored_path_visible: Vec<Vec<bool>> = extractor
+        .parts
+        .iter()
+        .map(|p| p.paths.iter().map(|path| path.visible).collect())
+        .collect();
+
     Ok(Puppet2dScene {
         id: spec.id.clone(),
         parts: extractor.parts,
@@ -270,5 +331,7 @@ pub fn load_puppet_2d(spec: &Puppet2dAsset, base_dir: &Path) -> Result<Puppet2dS
         colliders_2d,
         source_svg_blake3,
         card_mode: spec.card_mode,
+        authored_part_visible,
+        authored_path_visible,
     })
 }
