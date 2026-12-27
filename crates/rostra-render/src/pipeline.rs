@@ -22,7 +22,7 @@ use crate::ffmpeg::{
     FFMPEG_UNAVAILABLE_REASON, FfmpegPipe, FfmpegResolution, VideoEncodingReport,
     resolve_ffmpeg_binary, video_codec_for_path,
 };
-use crate::metrics::{RenderedFrameStats, compute_rendered_frame_metrics};
+use crate::metrics::{RenderedFrameStats, compute_rendered_frame_metrics_with_layer};
 use crate::pass_2d::{build_evaluated_2d_layer, composite_2d_pass_with_report};
 use crate::pass_pose::{
     camera_frame_record, project_pose_body18_with_assets, render_pose_image_rgb,
@@ -266,11 +266,21 @@ pub fn render_sequence(
         }
 
         if req.compute_metrics {
-            frame_metrics.push(compute_rendered_frame_metrics(
+            let layer_2d = build_evaluated_2d_layer(
+                frame,
+                req.scene,
+                req.assets,
+                &vector_scenes,
+                req.base_dir,
+                &all_font_dirs,
+                req.strict_env,
+            );
+            frame_metrics.push(compute_rendered_frame_metrics_with_layer(
                 frame,
                 &cached.beauty_rgba,
                 &cached.mask_rgb,
                 None,
+                Some(&layer_2d),
             ));
         }
     }

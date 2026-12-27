@@ -10,6 +10,7 @@ import {
   serializeScene,
   shot,
   stylizedHumanoid,
+  vector2d,
 } from '../src/index.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '../../..');
@@ -169,10 +170,63 @@ function buildCsgPositionedScene() {
     );
 }
 
+function build2dKeyframeScene() {
+  const bgSvg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180"><rect width="320" height="180" fill="#181c24"/></svg>';
+  const puppetSvg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><g id="arm_l" data-part="arm_l"><rect x="20" y="20" width="20" height="60" fill="#2563eb"/></g><g id="m_a" data-layer="m_a"><circle cx="60" cy="60" r="10" fill="#fff"/></g><g id="m_b" data-layer="m_b"><rect x="50" y="55" width="20" height="10" fill="#fff"/></g></svg>';
+
+  return createScene('sdk-2d-keyframes')
+    .profile('cinematic-16x9')
+    .fps(24)
+    .resolution(320, 180)
+    .asset(vector2d('bg_vec').inlineSvg(bgSvg).size(320, 180))
+    .asset(
+      puppet2d('actor_puppet')
+        .inlineSvg(puppetSvg)
+        .size(120, 120)
+        .joint({ name: 'arm_l', pivot: [30, 20], minAngleDeg: -90, maxAngleDeg: 90 })
+        .variant('mouth', ['m_a', 'm_b']),
+    )
+    .shot(
+      shot('shot_01')
+        .durationFrames(12)
+        .camera({
+          mode: 'orthographic',
+          position: [0, 0, 5],
+          target: [0, 0, 0],
+          orthoHeight: 3.6,
+          depthRange: [0.1, 20],
+        })
+        .stage({
+          entityId: 'bg',
+          assetId: 'bg_vec',
+          role: 'background',
+          position: [0, 0, -0.5],
+        })
+        .stage({
+          entityId: 'actor',
+          assetId: 'actor_puppet',
+          role: 'hero',
+          position: [0, 0, 0],
+          keyframes: [{ frame: 0, position: [0, 0, 0], easing: 'ease_in_out' }],
+          boneKeyframes: {
+            arm_l: [
+              { frame: 0, rotationDeg: [0, 0, 0] },
+              { frame: 11, rotationDeg: [0, 0, 15], easing: 'ease_out' },
+            ],
+          },
+          variants: { mouth: 'm_a' },
+          variantKeyframes: [{ frame: 6, slot: 'mouth', value: 'm_b' }],
+        }),
+    );
+}
+
 describe('@judexlabs/rostra builder SDK', () => {
   let tempDir = '';
   let cliCheckOutput = '';
   let csgCheckOutput = '';
+  let kfCheckOutput = '';
   let binaryExists = false;
 
   beforeAll(() => {
@@ -193,6 +247,13 @@ describe('@judexlabs/rostra builder SDK', () => {
     csgCheckOutput = execFileSync(
       rostraBin,
       ['check', csgPath, '--static-only', '--format', 'json'],
+      { encoding: 'utf8' },
+    );
+    const kfPath = path.join(tempDir, 'kf.scene.json');
+    writeFileSync(kfPath, serializeScene(build2dKeyframeScene()), 'utf8');
+    kfCheckOutput = execFileSync(
+      rostraBin,
+      ['check', kfPath, '--static-only', '--format', 'json'],
       { encoding: 'utf8' },
     );
   });
@@ -341,5 +402,74 @@ describe('@judexlabs/rostra builder SDK', () => {
     expect(
       second.assets[0]?.type === 'parametric_3d' ? second.assets[0].missingFaces : null,
     ).toEqual(['top']);
+  });
+
+  it('supports vector2d, stage keyframes, boneKeyframes, and variantKeyframes with deep cloning and rostra check', () => {
+    expect(binaryExists).toBe(true);
+    const bgSvg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180"><rect width="320" height="180" fill="#181c24"/></svg>';
+    const puppetSvg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><g id="arm_l" data-part="arm_l"><rect x="20" y="20" width="20" height="60" fill="#2563eb"/></g><g id="m_a" data-layer="m_a"><circle cx="60" cy="60" r="10" fill="#fff"/></g><g id="m_b" data-layer="m_b"><rect x="50" y="55" width="20" height="10" fill="#fff"/></g></svg>';
+
+    const rawPos: [number, number, number] = [0, 0, 0];
+    const rawRot: [number, number, number] = [0, 0, 15];
+    const rawShot = shot('shot_01')
+      .durationFrames(12)
+      .camera({
+        mode: 'orthographic',
+        position: [0, 0, 5],
+        target: [0, 0, 0],
+        orthoHeight: 3.6,
+        depthRange: [0.1, 20],
+      })
+      .stage({
+        entityId: 'bg',
+        assetId: 'bg_vec',
+        role: 'background',
+        position: [0, 0, -0.5],
+      })
+      .stage({
+        entityId: 'actor',
+        assetId: 'actor_puppet',
+        role: 'hero',
+        position: [0, 0, 0],
+        keyframes: [{ frame: 0, position: rawPos, easing: 'ease_in_out' }],
+        boneKeyframes: {
+          arm_l: [
+            { frame: 0, rotationDeg: [0, 0, 0] },
+            { frame: 11, rotationDeg: rawRot, easing: 'ease_out' },
+          ],
+        },
+        variants: { mouth: 'm_a' },
+        variantKeyframes: [{ frame: 6, slot: 'mouth', value: 'm_b' }],
+      });
+
+    rawPos[0] = 99;
+    rawRot[2] = 99;
+
+    const scene = createScene('sdk-2d-keyframes')
+      .profile('cinematic-16x9')
+      .fps(24)
+      .resolution(320, 180)
+      .asset(vector2d('bg_vec').inlineSvg(bgSvg).size(320, 180))
+      .asset(
+        puppet2d('actor_puppet')
+          .inlineSvg(puppetSvg)
+          .size(120, 120)
+          .joint({ name: 'arm_l', pivot: [30, 20], minAngleDeg: -90, maxAngleDeg: 90 })
+          .variant('mouth', ['m_a', 'm_b']),
+      )
+      .shot(rawShot);
+
+    const built = scene.build();
+    expect(built.assets[0]?.type).toBe('vector_2d');
+    const actor = built.shots[0]?.stage[1];
+    expect(actor?.keyframes?.[0]?.position?.[0]).toBe(0);
+    const armTrack = actor?.boneKeyframes?.['arm_l'];
+    expect(Array.isArray(armTrack) ? armTrack[1]?.rotationDeg?.[2] : null).toBe(15);
+    expect(actor?.variantKeyframes).toEqual([{ frame: 6, slot: 'mouth', value: 'm_b' }]);
+
+    const report = JSON.parse(kfCheckOutput) as { errorCount: number };
+    expect(report.errorCount).toBe(0);
   });
 });

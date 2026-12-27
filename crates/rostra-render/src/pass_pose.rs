@@ -153,6 +153,9 @@ pub fn project_pose_body18_with_assets(
         if !entity.visible {
             continue;
         }
+        if assets.puppets.contains_key(&entity.asset_id) {
+            continue;
+        }
         let asset_skel = assets
             .meshes
             .get(&entity.asset_id)

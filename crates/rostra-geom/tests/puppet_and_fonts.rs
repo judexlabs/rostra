@@ -463,3 +463,45 @@ fn font_dirs_and_typography_helper_and_unknown_family_strict_env() {
 
     remove_temp_dir(&dir);
 }
+
+#[test]
+fn puppet_2d_apply_slot_variants_toggles_only_selected_layer_per_slot() {
+    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <g id="body" data-part="body"><rect x="20" y="20" width="80" height="80" fill="#334155"/></g>
+  <g id="mouth_a" data-layer="mouth_a"><rect x="40" y="70" width="40" height="8" fill="#ef4444"/></g>
+  <g id="mouth_b" data-layer="mouth_b"><rect x="40" y="70" width="40" height="8" fill="#2563eb"/></g>
+</svg>"##;
+    let spec = Puppet2dAsset {
+        id: "slot_puppet".to_owned(),
+        svg_path: None,
+        inline_svg: Some(svg.to_owned()),
+        content_hash: None,
+        width_px: Some(120.0),
+        height_px: Some(120.0),
+        joints: Vec::new(),
+        variants: BTreeMap::from([(
+            "mouth".to_owned(),
+            vec!["mouth_a".to_owned(), "mouth_b".to_owned()],
+        )]),
+        card_mode: false,
+    };
+    let mut scene = load_puppet_2d(&spec, &std::env::temp_dir())
+        .unwrap_or_else(|e| panic!("failed to load slot puppet: {e}"));
+    scene
+        .apply_slot_variants(&BTreeMap::from([(
+            "mouth".to_owned(),
+            "mouth_b".to_owned(),
+        )]))
+        .unwrap_or_else(|e| panic!("apply_slot_variants failed: {e}"));
+
+    let visible_of = |layer: &str| {
+        scene
+            .parts
+            .iter()
+            .find(|p| p.id == layer || p.data_layer.as_deref() == Some(layer))
+            .map(|p| p.visible)
+    };
+    assert_eq!(visible_of("body"), Some(true));
+    assert_eq!(visible_of("mouth_a"), Some(false));
+    assert_eq!(visible_of("mouth_b"), Some(true));
+}

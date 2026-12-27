@@ -485,3 +485,72 @@ fn export_scene_glb_roundtrips_through_gltf_parser() {
         .unwrap_or_else(|| panic!("missing animation"));
     assert!(anim.channels().count() >= 19 + 8);
 }
+
+#[test]
+fn stylized_humanoid_builds_palette_texture_and_swatch_uvs() {
+    let mut spec_a = default_humanoid(1.65);
+    spec_a.palette = Some(HumanoidPalette {
+        skin: Some("#f0c8a8".to_owned()),
+        hair: Some("#1e293b".to_owned()),
+        primary: Some("#2563eb".to_owned()),
+        secondary: Some("#334155".to_owned()),
+        accent: Some("#f59e0b".to_owned()),
+    });
+    let mut spec_b = default_humanoid(1.65);
+    spec_b.palette = Some(HumanoidPalette {
+        skin: Some("#e5b48e".to_owned()),
+        hair: Some("#4a2c2a".to_owned()),
+        primary: Some("#dc2626".to_owned()),
+        secondary: Some("#1f2937".to_owned()),
+        accent: Some("#e2e8f0".to_owned()),
+    });
+
+    let ch_a = build_stylized_humanoid(&spec_a).unwrap_or_else(|e| panic!("humanoid a: {e}"));
+    let ch_b = build_stylized_humanoid(&spec_b).unwrap_or_else(|e| panic!("humanoid b: {e}"));
+
+    assert_eq!(ch_a.textures.len(), 1);
+    assert_eq!(ch_b.textures.len(), 1);
+    let tex_a = &ch_a.textures[0];
+    let tex_b = &ch_b.textures[0];
+    assert_eq!((tex_a.width, tex_a.height), (64, 8));
+    assert_eq!((tex_b.width, tex_b.height), (64, 8));
+
+    let sample = |tex: &rostra_geom::TextureData, slot: usize| -> [u8; 4] {
+        let x = slot * 8 + 4;
+        let y = 4;
+        let idx = (y * tex.width as usize + x) * 4;
+        [
+            tex.rgba8[idx],
+            tex.rgba8[idx + 1],
+            tex.rgba8[idx + 2],
+            tex.rgba8[idx + 3],
+        ]
+    };
+
+    assert_eq!(sample(tex_a, 2), [0x25, 0x63, 0xeb, 0xff]);
+    assert_eq!(sample(tex_b, 2), [0xdc, 0x26, 0x26, 0xff]);
+    assert_eq!(sample(tex_a, 0), [0xf0, 0xc8, 0xa8, 0xff]);
+    assert_eq!(sample(tex_a, 1), [0x1e, 0x29, 0x3b, 0xff]);
+    assert_eq!(sample(tex_a, 3), [0x33, 0x41, 0x55, 0xff]);
+    assert_eq!(sample(tex_a, 4), [0xf5, 0x9e, 0x0b, 0xff]);
+
+    let bone_idx = |name: &str| ch_a.skeleton.name_to_index[name] as u16;
+    let head_b = bone_idx("head");
+    let chest_b = bone_idx("chest");
+    let leg_b = bone_idx("upper_leg_l");
+    let has_uv_slot = |bone: u16, slot: usize| -> bool {
+        let target_u = (slot as f32 + 0.5) / 8.0;
+        ch_a.mesh.joints.iter().zip(&ch_a.mesh.uvs).any(|(j, uv)| {
+            j[0] == bone && (uv[0] - target_u).abs() < 1e-4 && (uv[1] - 0.5).abs() < 1e-4
+        })
+    };
+    assert!(has_uv_slot(head_b, 0), "head should map to skin slot 0");
+    assert!(
+        has_uv_slot(chest_b, 2),
+        "chest should map to primary slot 2"
+    );
+    assert!(
+        has_uv_slot(leg_b, 3),
+        "upper_leg_l should map to secondary slot 3"
+    );
+}

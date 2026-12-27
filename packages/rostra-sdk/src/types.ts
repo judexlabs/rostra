@@ -69,6 +69,16 @@ export type AssetSpec =
     }
   | {
       id: string;
+      type: 'vector_2d';
+      svgPath?: string;
+      inlineSvg?: string;
+      contentHash?: string;
+      widthPx?: number;
+      heightPx?: number;
+      cardMode?: boolean;
+    }
+  | {
+      id: string;
       type: 'typography';
       text: string;
       fontFamily?: string;
@@ -158,6 +168,29 @@ export type ConstraintSpec =
       minVisibility?: number;
     };
 
+interface TransformKeyframe {
+  frame: number;
+  position?: [number, number, number];
+  rotationDeg?: [number, number, number];
+  rotationQuat?: [number, number, number, number];
+  scale?: [number, number, number];
+  easing?: 'linear' | 'ease_in' | 'ease_out' | 'ease_in_out' | 'step';
+  teleport?: boolean;
+}
+
+interface BoneKeyframe {
+  frame: number;
+  rotationDeg?: [number, number, number];
+  rotationQuat?: [number, number, number, number];
+  easing?: 'linear' | 'ease_in' | 'ease_out' | 'ease_in_out' | 'step';
+}
+
+interface VariantKeyframe {
+  frame: number;
+  slot: string;
+  value: string;
+}
+
 export interface ShotSpec {
   id: string;
   durationFrames?: number;
@@ -207,6 +240,7 @@ export interface ShotSpec {
     scale?: [number, number, number];
     visible?: boolean;
     teleport?: boolean;
+    keyframes?: TransformKeyframe[];
     actions?: {
       primitive:
         | 'idle_breath'
@@ -225,8 +259,10 @@ export interface ShotSpec {
       targetId?: string;
       speed?: number;
     }[];
+    boneKeyframes?: Record<string, BoneKeyframe | BoneKeyframe[]>;
     expressions?: Record<string, number>;
     variants?: Record<string, string>;
+    variantKeyframes?: VariantKeyframe[];
   }[];
   exemptPairs?: [string, string][];
   captions?: {

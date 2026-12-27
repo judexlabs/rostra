@@ -3,10 +3,11 @@
 use std::collections::BTreeMap;
 
 use bytemuck::{Pod, Zeroable};
+use glam::{Quat, Vec3};
 use rostra_geom::{Puppet2dScene, ResolvedAssetBank, RiggedCharacter, Skeleton, TriMesh};
-use rostra_ir::MaterialSpec;
+use rostra_ir::{EntityTransform, MaterialSpec};
 
-use crate::error::RenderBackend;
+use crate::error::{RenderBackend, RenderError};
 
 /// Interleaved vertex layout uploaded to `wgpu` for both rigid and skinned 3D meshes.
 #[repr(C)]
@@ -77,6 +78,7 @@ pub struct GpuMeshAsset {
 pub struct Puppet2dPose {
     pub joint_angles_deg: BTreeMap<String, f32>,
     pub active_variants: Vec<String>,
+    pub slot_variants: BTreeMap<String, String>,
     /// Target raster texture dimensions `[width, height]`; `[0, 0]` uses `puppet.viewbox_px`.
     pub resolution_px: [u32; 2],
 }
@@ -120,6 +122,12 @@ impl Puppet2dPose {
             hasher.update(b"|v:");
             hasher.update(variant.as_bytes());
         }
+        for (slot, layer) in &self.slot_variants {
+            hasher.update(b"|s:");
+            hasher.update(slot.as_bytes());
+            hasher.update(b"=");
+            hasher.update(layer.as_bytes());
+        }
         hasher.update(b"|vis:");
         for part in &puppet.parts {
             hasher.update(&[u8::from(part.visible)]);
@@ -129,6 +137,64 @@ impl Puppet2dPose {
         }
         hasher.finalize().to_hex().to_string()
     }
+}
+
+/// Derive a [`Puppet2dPose`] from an evaluated entity transform and optional explicit override.
+pub(crate) fn derive_puppet_pose(
+    entity: &EntityTransform,
+    explicit: Option<&Puppet2dPose>,
+) -> Puppet2dPose {
+    let mut pose = explicit.cloned().unwrap_or_default();
+    if pose.slot_variants.is_empty() && !entity.variants.is_empty() {
+        pose.slot_variants = entity.variants.clone();
+    }
+    for (bone, quat) in &entity.bone_rotations {
+        let angle_deg = z_rotation_deg(*quat);
+        pose.joint_angles_deg
+            .entry(bone.clone())
+            .or_insert(angle_deg);
+    }
+    pose
+}
+
+/// Apply slot-based or legacy flat-key variant visibility to `puppet` if it declares variants.
+pub(crate) fn apply_puppet_pose_variants(
+    puppet: &Puppet2dScene,
+    pose: &Puppet2dPose,
+) -> Result<Option<Puppet2dScene>, RenderError> {
+    if puppet.variants.is_empty() {
+        return Ok(None);
+    }
+    let mut cloned = puppet.clone();
+    if !pose.slot_variants.is_empty() {
+        cloned
+            .apply_slot_variants(&pose.slot_variants)
+            .map_err(|err| RenderError::Puppet(err.to_string()))?;
+        return Ok(Some(cloned));
+    }
+    if !pose.active_variants.is_empty() {
+        let active: Vec<String> = pose
+            .active_variants
+            .iter()
+            .filter(|v| cloned.variants.contains_key(v.as_str()))
+            .cloned()
+            .collect();
+        if !active.is_empty() {
+            cloned
+                .set_active_variants(&active)
+                .map_err(|err| RenderError::Puppet(err.to_string()))?;
+            return Ok(Some(cloned));
+        }
+    }
+    cloned
+        .apply_slot_variants(&BTreeMap::new())
+        .map_err(|err| RenderError::Puppet(err.to_string()))?;
+    Ok(Some(cloned))
+}
+
+fn z_rotation_deg(q: Quat) -> f32 {
+    let v = q.normalize() * Vec3::X;
+    v.y.atan2(v.x).to_degrees()
 }
 
 /// Cached straight-alpha RGBA8 raster texture produced for a posed 2.5D puppet card.

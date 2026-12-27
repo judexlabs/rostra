@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use rostra_ir::EvaluatedFrame;
 use serde::{Deserialize, Serialize};
 
+use crate::pass_2d::Evaluated2dLayer;
 use crate::uniforms::parse_hex_rgb;
 
 /// WCAG contrast sample shaped identically to `rostra_gate::ContrastSample`.
@@ -43,6 +44,18 @@ pub fn compute_rendered_frame_metrics(
     beauty_rgba: &[u8],
     mask_rgb: &[u8],
     projected_boxes: Option<&BTreeMap<String, [u32; 4]>>,
+) -> RenderedFrameStats {
+    compute_rendered_frame_metrics_with_layer(frame, beauty_rgba, mask_rgb, projected_boxes, None)
+}
+
+/// Variant of [`compute_rendered_frame_metrics`] using actual rendered caption positions and
+/// colors from `layer_2d` so profile safe-margin offsets stay aligned with contrast sampling.
+pub fn compute_rendered_frame_metrics_with_layer(
+    frame: &EvaluatedFrame,
+    beauty_rgba: &[u8],
+    mask_rgb: &[u8],
+    projected_boxes: Option<&BTreeMap<String, [u32; 4]>>,
+    layer_2d: Option<&Evaluated2dLayer>,
 ) -> RenderedFrameStats {
     let w = frame.resolution[0] as usize;
     let h = frame.resolution[1] as usize;
@@ -134,10 +147,41 @@ pub fn compute_rendered_frame_metrics(
     }
 
     for (idx, cue) in frame.active_captions.iter().enumerate() {
-        let band_y0 = ((h as f32) * (0.82 - (idx as f32) * 0.08).max(0.1)).round() as usize;
-        let band_y1 = (band_y0 + (h / 10).max(8)).min(h);
-        let bg = average_region_rgb(beauty_rgba, w, band_y0, band_y1, w / 6, (w * 5) / 6);
-        let fg = [255u8, 255, 255];
+        let caption_entity = format!("caption_{idx}");
+        let typo =
+            layer_2d.and_then(|l| l.typography.iter().find(|t| t.entity_id == caption_entity));
+        let (band_y0, band_y1, x0, x1, fg) = if let Some(t) = typo {
+            let font_size = t.asset.font_size_px.unwrap_or(24.0).clamp(8.0, 256.0);
+            let half_h = (font_size * 0.75).max(8.0);
+            let cy = t.position_px[1];
+            let y0 = (cy - half_h).floor().clamp(0.0, h.saturating_sub(1) as f32) as usize;
+            let y1 = (cy + half_h).ceil().clamp((y0 + 1) as f32, h.max(1) as f32) as usize;
+            let est_half_w = if t.asset.backing_color.is_some() {
+                (t.asset.text.chars().count() as f32 * font_size * 0.25)
+                    .clamp(16.0, (w as f32) * 0.35)
+            } else {
+                (w as f32) * 0.33
+            };
+            let cx = t.position_px[0];
+            let lx = (cx - est_half_w)
+                .floor()
+                .clamp(0.0, w.saturating_sub(1) as f32) as usize;
+            let rx = (cx + est_half_w)
+                .ceil()
+                .clamp((lx + 1) as f32, w.max(1) as f32) as usize;
+            let fg_rgb = t
+                .asset
+                .color
+                .as_deref()
+                .map(|hex| parse_hex_rgb(hex, [255, 255, 255]))
+                .unwrap_or([255, 255, 255]);
+            (y0, y1, lx, rx, fg_rgb)
+        } else {
+            let y0 = ((h as f32) * (0.82 - (idx as f32) * 0.08).max(0.1)).round() as usize;
+            let y1 = (y0 + (h / 10).max(8)).min(h);
+            (y0, y1, w / 6, (w * 5) / 6, [255u8, 255, 255])
+        };
+        let bg = average_region_rgb(beauty_rgba, w, band_y0, band_y1, x0, x1);
         let ratio = contrast_ratio_rgb(fg, bg);
         contrast_samples.push(RenderedContrastSample {
             label: format!("caption:{idx}:{}", cue.text),
@@ -145,7 +189,7 @@ pub fn compute_rendered_frame_metrics(
             background_hex: Some(rgb_hex(bg)),
             contrast_ratio: ratio,
             min_required: 4.5,
-            entities: vec![format!("caption_{idx}")],
+            entities: vec![caption_entity],
         });
     }
 

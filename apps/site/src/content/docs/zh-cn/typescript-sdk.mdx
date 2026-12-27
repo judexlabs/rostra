@@ -30,6 +30,7 @@ import {
   serializeScene,
   shot,
   stylizedHumanoid,
+  vector2d,
 } from '@judexlabs/rostra';
 
 const housing = parametric3d('gear_housing')
@@ -51,6 +52,10 @@ const badge = puppet2d('badge')
   .cardMode(true)
   .variant('mouth', ['mouth_neutral', 'mouth_happy']);
 
+const backdrop = vector2d('bg_diagram')
+  .svgPath('assets/backdrop.svg')
+  .size(1920, 1080);
+
 const scene = createScene('sdk-demo')
   .profile('cinematic-16x9')
   .seed(42)
@@ -59,6 +64,7 @@ const scene = createScene('sdk-demo')
   .asset(housing)
   .asset(host)
   .asset(badge)
+  .asset(backdrop)
   .cast({ actorId: 'host', assetId: 'host_rig', heightMeters: 1.65, maskColorHex: '#22c55e' })
   .constraint({ type: 'on_ground', entityId: 'host', mode: 'rest' })
   .shot(

@@ -13,8 +13,9 @@ use rostra_ir::{
     Vector2dAsset, evaluate_timeline,
 };
 use rostra_render::{
-    GpuAssetBank, RenderContext, RenderError, RenderRequest, build_ffmpeg_args,
-    project_pose_body18_with_assets, render_sequence, video_codec_for_path,
+    CachedFrame, CameraFrameRecord, GpuAssetBank, PoseFrameRecord, RenderContext, RenderError,
+    RenderRequest, build_ffmpeg_args, project_pose_body18_with_assets, render_sequence,
+    store_cached_frame, video_codec_for_path,
 };
 
 static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
@@ -407,4 +408,43 @@ fn ffmpeg_args_match_container_codecs_and_reject_unknown_ext() {
 
     let bad = build_ffmpeg_args(640, 480, 30, None, Path::new("out.avi"));
     assert!(matches!(bad, Err(RenderError::InvalidInput(_))));
+}
+
+#[test]
+fn depth_png_writes_standard_big_endian_l16_samples() {
+    let tmp = make_temp_dir("depth_l16_endianness");
+    let expected: Vec<u16> = vec![0x0000, 0x4000, 0x8000, 0xfff0];
+    let frame = CachedFrame {
+        beauty_rgba: vec![0u8; 2 * 2 * 4],
+        depth_u16: expected.clone(),
+        normal_rgb: vec![128u8; 2 * 2 * 3],
+        mask_rgb: vec![0u8; 2 * 2 * 3],
+        pose_rgb: vec![0u8; 2 * 2 * 3],
+        pose: PoseFrameRecord {
+            frame: 0,
+            width: 2,
+            height: 2,
+            actors: Vec::new(),
+        },
+        camera: CameraFrameRecord {
+            frame: 0,
+            view_matrix: [[0.0; 4]; 4],
+            proj_matrix: [[0.0; 4]; 4],
+            fov_deg: 45.0,
+            position: [0.0, 0.0, 2.0],
+            target: [0.0, 0.0, 0.0],
+        },
+    };
+    store_cached_frame(&tmp, "abcd", 2, 2, &frame)
+        .unwrap_or_else(|e| panic!("store_cached_frame failed: {e}"));
+    let depth_path = tmp.join("frames/abcd/depth.png");
+    let decoded = image::open(&depth_path)
+        .unwrap_or_else(|e| panic!("image::open depth.png failed: {e}"))
+        .into_luma16();
+    assert_eq!(
+        decoded.as_raw(),
+        &expected,
+        "16-bit depth PNG must round-trip through standard PNG decoder without byte swap"
+    );
+    let _ignored = fs::remove_dir_all(&tmp);
 }

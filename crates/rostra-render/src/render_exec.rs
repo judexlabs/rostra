@@ -3,9 +3,7 @@
 use rostra_ir::EvaluatedFrame;
 use wgpu::util::DeviceExt;
 
-use crate::card_25d::{
-    build_card_quad, card_normal_matrix, derive_puppet_pose, rasterize_25d_card_texture,
-};
+use crate::card_25d::{build_card_quad, card_normal_matrix, rasterize_25d_card_texture};
 use crate::device::{RenderContext, RenderPipelines};
 use crate::error::RenderError;
 use crate::gpu_mesh::prepare_mesh_draw;
@@ -14,7 +12,7 @@ use crate::pass_record::{
     MeshDrawBundle, PreparedCardDraw, record_beauty_pass, record_gbuffer_pass, record_outline_pass,
     record_shadow_pass,
 };
-use crate::types::{FrameBuffers3d, GpuAssetBank};
+use crate::types::{FrameBuffers3d, GpuAssetBank, derive_puppet_pose};
 use crate::uniforms::{
     CardUniforms, build_frame_uniforms, create_readback_buffer, encode_texture_copy,
     normalize_depth_u16, parse_hex_rgb, read_mapped_rows, strip_alpha_rgb,

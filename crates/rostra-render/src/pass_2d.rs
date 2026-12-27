@@ -5,14 +5,15 @@ use std::path::{Path, PathBuf};
 
 use glam::Vec3;
 use rostra_geom::{FontRegistry, Puppet2dScene, ResolvedFontReport};
-use rostra_ir::{AssetSpec, EntityTransform, EvaluatedFrame, SceneIr, TypographyAsset};
+use rostra_ir::{AssetSpec, EntityRole, EntityTransform, EvaluatedFrame, SceneIr, TypographyAsset};
 use vello_cpu::kurbo::Affine;
 
-use crate::card_25d::derive_puppet_pose;
 use crate::device::RenderContext;
 use crate::error::RenderError;
 use crate::text_2d::render_typography_item;
-use crate::types::{FrameBuffers3d, GpuAssetBank, Puppet2dPose};
+use crate::types::{
+    FrameBuffers3d, GpuAssetBank, Puppet2dPose, apply_puppet_pose_variants, derive_puppet_pose,
+};
 use crate::uniforms::parse_hex_rgb;
 use crate::vec2d_draw::{
     composite_premul_over_straight, compute_part_transforms_2d, rasterize_puppet_overlay_premul,
@@ -242,24 +243,7 @@ fn render_vector_item(
     base: &mut FrameBuffers3d,
     item: &Vector2dItem,
 ) -> Result<(), RenderError> {
-    let posed_clone = if !item.pose.active_variants.is_empty() && !item.scene.variants.is_empty() {
-        let mut cloned = item.scene.clone();
-        let active: Vec<String> = item
-            .pose
-            .active_variants
-            .iter()
-            .filter(|v| cloned.variants.contains_key(v.as_str()))
-            .cloned()
-            .collect();
-        if !active.is_empty() {
-            cloned
-                .set_active_variants(&active)
-                .map_err(|err| RenderError::Puppet(err.to_string()))?;
-        }
-        Some(cloned)
-    } else {
-        None
-    };
+    let posed_clone = apply_puppet_pose_variants(&item.scene, &item.pose)?;
     let effective = posed_clone.as_ref().unwrap_or(&item.scene);
     let part_affines = compute_part_transforms_2d(effective, &item.pose.joint_angles_deg);
     let world_tf = vector_item_world_tf(item, effective);
@@ -285,6 +269,13 @@ fn render_vector_item(
         );
     }
     Ok(())
+}
+
+fn role_draw_priority(role: EntityRole) -> u8 {
+    match role {
+        EntityRole::Floor | EntityRole::Backdrop | EntityRole::Background => 0,
+        EntityRole::Hero | EntityRole::Prop => 1,
+    }
 }
 
 /// Extract pure-2D puppets (`!card_mode`), `vector_2d` assets, and active typography/captions
@@ -318,7 +309,15 @@ pub fn build_evaluated_2d_layer(
         })
         .collect();
 
-    for entity in frame.entities.values() {
+    let mut ordered_entities: Vec<&EntityTransform> = frame.entities.values().collect();
+    ordered_entities.sort_by(|a, b| {
+        role_draw_priority(a.role)
+            .cmp(&role_draw_priority(b.role))
+            .then_with(|| a.position.z.total_cmp(&b.position.z))
+            .then_with(|| a.entity_id.cmp(&b.entity_id))
+    });
+
+    for entity in ordered_entities {
         if !entity.visible {
             continue;
         }
@@ -347,7 +346,7 @@ pub fn build_evaluated_2d_layer(
         if let Some(vec_scene) = vector_scenes.get(&entity.asset_id)
             && !vec_scene.card_mode
         {
-            layer.vectors.push(Vector2dItem {
+            layer.puppets.push(Vector2dItem {
                 entity_id: entity.entity_id.clone(),
                 scene: vec_scene.clone(),
                 position_px: pos_px,
@@ -373,6 +372,7 @@ pub fn build_evaluated_2d_layer(
         }
     }
 
+    let safe_bottom = scene.project.profile.safe_margins().bottom;
     for (idx, cue) in frame.active_captions.iter().enumerate() {
         let mut asset = cue
             .asset_id
@@ -390,7 +390,7 @@ pub fn build_evaluated_2d_layer(
                 content_hash: None,
             });
         asset.text = cue.text.clone();
-        let bottom_y = h * (0.86 - (idx as f32) * 0.08).max(0.15);
+        let bottom_y = h * (1.0 - safe_bottom - 0.06 - (idx as f32) * 0.08).clamp(0.15, 0.90);
         layer.typography.push(TypographyItem {
             entity_id: format!("caption_{idx}"),
             asset,

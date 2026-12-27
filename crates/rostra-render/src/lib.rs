@@ -40,7 +40,10 @@ pub use inspect::{
     InspectFrameReport, InspectReport, InspectViewMode, render_inspect_snapshots,
     render_inspect_snapshots_with_assets,
 };
-pub use metrics::{RenderedContrastSample, RenderedFrameStats, compute_rendered_frame_metrics};
+pub use metrics::{
+    RenderedContrastSample, RenderedFrameStats, compute_rendered_frame_metrics,
+    compute_rendered_frame_metrics_with_layer,
+};
 pub use pass_2d::{
     Composite2dReport, Evaluated2dLayer, TypographyItem, Vector2dItem, build_evaluated_2d_layer,
     composite_2d_pass, composite_2d_pass_with_report,

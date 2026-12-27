@@ -124,7 +124,9 @@ pub(crate) fn prepare_mesh_draw(
         .get(&entity.entity_id)
         .map(|h| parse_hex_rgb(h, [255, 255, 255]))
         .unwrap_or([255, 255, 255]);
-    let default_albedo = if asset.skeleton.is_some() {
+    let default_albedo = if asset.texture_rgba8.is_some() {
+        [255, 255, 255]
+    } else if asset.skeleton.is_some() {
         [216, 207, 196]
     } else {
         [204, 208, 214]

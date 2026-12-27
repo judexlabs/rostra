@@ -226,15 +226,17 @@ pub(crate) fn write_gray16_png(
             data.len()
         )));
     }
-    let mut be_bytes = Vec::with_capacity(expected * 2);
+    // `image::codecs::png::PngEncoder::write_image` expects native-endian `L16` samples and
+    // reorders them to PNG big-endian internally.
+    let mut ne_bytes = Vec::with_capacity(expected * 2);
     for &sample in data {
-        be_bytes.extend_from_slice(&sample.to_be_bytes());
+        ne_bytes.extend_from_slice(&sample.to_ne_bytes());
     }
     refuse_symlink_dest(path)?;
     let file = File::create(path)?;
     let encoder = PngEncoder::new(BufWriter::new(file));
     encoder
-        .write_image(&be_bytes, width, height, ColorType::L16.into())
+        .write_image(&ne_bytes, width, height, ColorType::L16.into())
         .map_err(|err| RenderError::Image(err.to_string()))
 }
 
@@ -274,9 +276,10 @@ fn decode_gray16_png(path: &Path, width: u32, height: u32) -> Result<Vec<u16>, R
     decoder
         .read_image(&mut raw)
         .map_err(|err| RenderError::Image(err.to_string()))?;
+    // `image::codecs::png::PngDecoder::read_image` returns native-endian `L16` bytes.
     let mut out = Vec::with_capacity(raw.len() / 2);
     for chunk in raw.as_chunks::<2>().0 {
-        out.push(u16::from_be_bytes(*chunk));
+        out.push(u16::from_ne_bytes(*chunk));
     }
     Ok(out)
 }

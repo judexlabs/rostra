@@ -3,6 +3,7 @@ import type { AssetSpec, Buildable } from './types.ts';
 type Parametric3dAsset = Extract<AssetSpec, { type: 'parametric_3d' }>;
 type StylizedHumanoidAsset = Extract<AssetSpec, { type: 'stylized_humanoid' }>;
 type Puppet2dAsset = Extract<AssetSpec, { type: 'puppet_2d' }>;
+type Vector2dAsset = Extract<AssetSpec, { type: 'vector_2d' }>;
 type ParametricNode = NonNullable<Parametric3dAsset['children']>[number];
 type Vec2 = [number, number];
 type Vec3 = [number, number, number];
@@ -240,6 +241,42 @@ class Puppet2dBuilder implements Buildable<Puppet2dAsset> {
   }
 }
 
+class Vector2dBuilder implements Buildable<Vector2dAsset> {
+  readonly #spec: Vector2dAsset;
+
+  constructor(spec: Vector2dAsset) {
+    this.#spec = spec;
+  }
+
+  #with(patch: Partial<Vector2dAsset>): Vector2dBuilder {
+    return new Vector2dBuilder({ ...this.#spec, ...patch });
+  }
+
+  svgPath(relativePath: string): Vector2dBuilder {
+    return this.#with({ svgPath: relativePath });
+  }
+
+  inlineSvg(markup: string): Vector2dBuilder {
+    return this.#with({ inlineSvg: markup });
+  }
+
+  contentHash(hash: string): Vector2dBuilder {
+    return this.#with({ contentHash: hash });
+  }
+
+  size(widthPx: number, heightPx: number): Vector2dBuilder {
+    return this.#with({ widthPx, heightPx });
+  }
+
+  cardMode(enabled: boolean): Vector2dBuilder {
+    return this.#with({ cardMode: enabled });
+  }
+
+  build(): Vector2dAsset {
+    return { ...this.#spec };
+  }
+}
+
 export function cloneAsset(asset: AssetSpec): AssetSpec {
   switch (asset.type) {
     case 'parametric_3d':
@@ -277,6 +314,8 @@ export function cloneAsset(asset: AssetSpec): AssetSpec {
         ...(variants ? { variants } : {}),
       };
     }
+    case 'vector_2d':
+      return { ...asset };
     case 'typography':
       return { ...asset };
   }
@@ -296,4 +335,8 @@ export function stylizedHumanoid(id: string): StylizedHumanoidBuilder {
 
 export function puppet2d(id: string): Puppet2dBuilder {
   return new Puppet2dBuilder({ id, type: 'puppet_2d' });
+}
+
+export function vector2d(id: string): Vector2dBuilder {
+  return new Vector2dBuilder({ id, type: 'vector_2d' });
 }

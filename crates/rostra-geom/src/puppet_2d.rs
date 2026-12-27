@@ -117,51 +117,121 @@ impl Puppet2dScene {
                 enabled.insert(layer.as_str());
             }
         }
-        let mut own_visible = Vec::with_capacity(self.parts.len());
-        let mut id_to_idx: HashMap<String, usize> = HashMap::with_capacity(self.parts.len());
-        for (idx, part) in self.parts.iter().enumerate() {
-            id_to_idx.insert(part.id.clone(), idx);
-            let authored = self.authored_part_visible.get(idx).copied().unwrap_or(true);
-            let keys = [
-                Some(part.id.as_str()),
-                part.data_part.as_deref(),
-                part.data_layer.as_deref(),
-            ];
-            let is_controlled = keys.iter().flatten().any(|k| controlled.contains(k));
-            let is_on = !is_controlled || keys.iter().flatten().any(|k| enabled.contains(k));
-            own_visible.push(authored && is_on);
-        }
-        let parent_indices: Vec<Option<usize>> = self
-            .parts
-            .iter()
-            .map(|p| {
-                p.parent_id
-                    .as_deref()
-                    .and_then(|pid| id_to_idx.get(pid).copied())
-            })
-            .collect();
-        let mut effective: Vec<Option<bool>> = vec![None; self.parts.len()];
-        let mut visiting = vec![false; self.parts.len()];
-        for idx in 0..self.parts.len() {
-            let eff = resolve_effective_visibility(
-                idx,
-                &own_visible,
-                &parent_indices,
-                &mut effective,
-                &mut visiting,
-            );
-            self.parts[idx].visible = eff;
-            for (pi, path) in self.parts[idx].paths.iter_mut().enumerate() {
-                let path_authored = self
-                    .authored_path_visible
-                    .get(idx)
-                    .and_then(|v| v.get(pi))
-                    .copied()
-                    .unwrap_or(true);
-                path.visible = eff && path_authored;
+        apply_controlled_layer_visibility(
+            &mut self.parts,
+            &self.authored_part_visible,
+            &self.authored_path_visible,
+            &controlled,
+            &enabled,
+        );
+        Ok(())
+    }
+
+    /// Toggle visibility per canonical Scene IR slot map (`slot -> chosen_layer`).
+    ///
+    /// Layers managed by `self.variants` are hidden unless selected for their slot (or defaulted
+    /// to the slot's first declared layer when that slot is absent from `slot_variants`).
+    pub fn apply_slot_variants(
+        &mut self,
+        slot_variants: &std::collections::BTreeMap<String, String>,
+    ) -> Result<(), GeomError> {
+        let mut controlled: HashSet<&str> = HashSet::new();
+        for layers in self.variants.values() {
+            for layer in layers {
+                controlled.insert(layer.as_str());
             }
         }
+        let mut enabled: HashSet<&str> = HashSet::new();
+        let mut covered_slots: HashSet<&str> = HashSet::new();
+
+        for (slot, chosen) in slot_variants {
+            if let Some(layers) = self.variants.get(slot)
+                && layers.iter().any(|l| l == chosen)
+            {
+                enabled.insert(chosen.as_str());
+                covered_slots.insert(slot.as_str());
+            } else if let Some(layers) = self.variants.get(chosen) {
+                // Legacy flat-key fallback when `chosen` names a variant map key directly.
+                for layer in layers {
+                    enabled.insert(layer.as_str());
+                }
+                covered_slots.insert(chosen.as_str());
+            } else if self.parts.iter().any(|p| {
+                p.id == *chosen
+                    || p.data_part.as_deref() == Some(chosen.as_str())
+                    || p.data_layer.as_deref() == Some(chosen.as_str())
+            }) {
+                enabled.insert(chosen.as_str());
+            }
+        }
+
+        for (slot, layers) in &self.variants {
+            if !covered_slots.contains(slot.as_str())
+                && let Some(first_layer) = layers.first()
+            {
+                enabled.insert(first_layer.as_str());
+            }
+        }
+
+        apply_controlled_layer_visibility(
+            &mut self.parts,
+            &self.authored_part_visible,
+            &self.authored_path_visible,
+            &controlled,
+            &enabled,
+        );
         Ok(())
+    }
+}
+
+fn apply_controlled_layer_visibility(
+    parts: &mut [PuppetPart],
+    authored_part_visible: &[bool],
+    authored_path_visible: &[Vec<bool>],
+    controlled: &HashSet<&str>,
+    enabled: &HashSet<&str>,
+) {
+    let mut own_visible = Vec::with_capacity(parts.len());
+    let mut id_to_idx: HashMap<String, usize> = HashMap::with_capacity(parts.len());
+    for (idx, part) in parts.iter().enumerate() {
+        id_to_idx.insert(part.id.clone(), idx);
+        let authored = authored_part_visible.get(idx).copied().unwrap_or(true);
+        let keys = [
+            Some(part.id.as_str()),
+            part.data_part.as_deref(),
+            part.data_layer.as_deref(),
+        ];
+        let is_controlled = keys.iter().flatten().any(|k| controlled.contains(k));
+        let is_on = !is_controlled || keys.iter().flatten().any(|k| enabled.contains(k));
+        own_visible.push(authored && is_on);
+    }
+    let parent_indices: Vec<Option<usize>> = parts
+        .iter()
+        .map(|p| {
+            p.parent_id
+                .as_deref()
+                .and_then(|pid| id_to_idx.get(pid).copied())
+        })
+        .collect();
+    let mut effective: Vec<Option<bool>> = vec![None; parts.len()];
+    let mut visiting = vec![false; parts.len()];
+    for (idx, part) in parts.iter_mut().enumerate() {
+        let eff = resolve_effective_visibility(
+            idx,
+            &own_visible,
+            &parent_indices,
+            &mut effective,
+            &mut visiting,
+        );
+        part.visible = eff;
+        for (pi, path) in part.paths.iter_mut().enumerate() {
+            let path_authored = authored_path_visible
+                .get(idx)
+                .and_then(|v| v.get(pi))
+                .copied()
+                .unwrap_or(true);
+            path.visible = eff && path_authored;
+        }
     }
 }
 

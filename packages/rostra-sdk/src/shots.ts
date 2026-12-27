@@ -4,17 +4,50 @@ type CameraSpec = ShotSpec['camera'];
 type StageEntry = ShotSpec['stage'][number];
 type CaptionCue = NonNullable<ShotSpec['captions']>[number];
 type ShotScale = NonNullable<ShotSpec['scale']>;
+type BoneTrack = NonNullable<StageEntry['boneKeyframes']>[string];
+type BoneKeyframe = Exclude<BoneTrack, unknown[]>;
+
+function cloneBoneKeyframe(kf: BoneKeyframe): BoneKeyframe {
+  return {
+    ...kf,
+    ...(kf.rotationDeg ? { rotationDeg: [...kf.rotationDeg] } : {}),
+    ...(kf.rotationQuat ? { rotationQuat: [...kf.rotationQuat] } : {}),
+  };
+}
 
 function cloneStageEntry(entry: StageEntry): StageEntry {
+  const boneKeyframes = entry.boneKeyframes
+    ? Object.fromEntries(
+        Object.entries(entry.boneKeyframes).map(([bone, track]) => [
+          bone,
+          Array.isArray(track) ? track.map(cloneBoneKeyframe) : cloneBoneKeyframe(track),
+        ]),
+      )
+    : undefined;
   return {
     ...entry,
     ...(entry.position ? { position: [...entry.position] } : {}),
     ...(entry.rotationDeg ? { rotationDeg: [...entry.rotationDeg] } : {}),
     ...(entry.rotationQuat ? { rotationQuat: [...entry.rotationQuat] } : {}),
     ...(entry.scale ? { scale: [...entry.scale] } : {}),
+    ...(entry.keyframes
+      ? {
+          keyframes: entry.keyframes.map((k) => ({
+            ...k,
+            ...(k.position ? { position: [...k.position] } : {}),
+            ...(k.rotationDeg ? { rotationDeg: [...k.rotationDeg] } : {}),
+            ...(k.rotationQuat ? { rotationQuat: [...k.rotationQuat] } : {}),
+            ...(k.scale ? { scale: [...k.scale] } : {}),
+          })),
+        }
+      : {}),
     ...(entry.actions ? { actions: entry.actions.map((a) => ({ ...a })) } : {}),
+    ...(boneKeyframes ? { boneKeyframes } : {}),
     ...(entry.expressions ? { expressions: { ...entry.expressions } } : {}),
     ...(entry.variants ? { variants: { ...entry.variants } } : {}),
+    ...(entry.variantKeyframes
+      ? { variantKeyframes: entry.variantKeyframes.map((vk) => ({ ...vk })) }
+      : {}),
   };
 }
 

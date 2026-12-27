@@ -9,8 +9,8 @@ use rostra_geom::{FontRegistry, ResolvedAssetBank};
 use rostra_ir::{BoundsProvider, ConstraintSpec, EntityRole, EvaluatedFrame, SceneIr};
 use rostra_render::{
     Evaluated2dLayer, FrameBuffers3d, GpuAssetBank, RenderContext, RenderedFrameStats,
-    build_evaluated_2d_layer, composite_2d_pass_with_report, compute_rendered_frame_metrics,
-    render_3d_passes,
+    build_evaluated_2d_layer, composite_2d_pass_with_report,
+    compute_rendered_frame_metrics_with_layer, render_3d_passes,
 };
 
 use crate::assets::LoadedWorkspace;
@@ -64,11 +64,12 @@ pub fn compute_refined_frame_metrics(
             projected_boxes.insert(eid, rect);
         }
     }
-    let stats = compute_rendered_frame_metrics(
+    let stats = compute_rendered_frame_metrics_with_layer(
         frame,
         &fb.beauty_rgba,
         &fb.mask_rgb,
         Some(&projected_boxes),
+        Some(layer_2d),
     );
     let mut metrics = map_rendered_stats(stats);
     refine_mask_visibility(frame, scene, &fb.mask_rgb, &projected_boxes, &mut metrics);

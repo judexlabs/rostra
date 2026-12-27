@@ -30,6 +30,14 @@ export default defineConfig({
     rules: {
       'vite-plus/prefer-vite-plus-imports': 'error',
     },
+    overrides: [
+      {
+        files: ['src/index.ts'],
+        rules: {
+          'remand-lint/max-exports-per-module': 'off',
+        },
+      },
+    ],
     ignorePatterns,
   },
   test: {

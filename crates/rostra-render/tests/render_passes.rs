@@ -227,6 +227,7 @@ fn puppet_2d_card_caches_and_preserves_prebaked_svg_transforms() {
     let pose_a = Puppet2dPose {
         joint_angles_deg: BTreeMap::new(),
         active_variants: vec!["base".to_owned()],
+        slot_variants: BTreeMap::new(),
         resolution_px: [100, 100],
     };
     let card_1: CardTexture = rasterize_25d_card_texture(&mut ctx, &puppet, &pose_a)
@@ -253,6 +254,7 @@ fn puppet_2d_card_caches_and_preserves_prebaked_svg_transforms() {
     let pose_b = Puppet2dPose {
         joint_angles_deg: BTreeMap::from([("shifted".to_owned(), 35.0)]),
         active_variants: vec!["alt".to_owned()],
+        slot_variants: BTreeMap::new(),
         resolution_px: [100, 100],
     };
     let card_b = rasterize_25d_card_texture(&mut ctx, &puppet, &pose_b)

@@ -2,11 +2,10 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use glam::{Mat4, Quat, Vec3};
+use glam::Mat4;
 use rostra_geom::{
     FillRule2d, LineCap2d, LineJoin2d, PathSegment2d, Puppet2dScene, PuppetPart, PuppetStroke,
 };
-use rostra_ir::EntityTransform;
 use vello_cpu::color::{AlphaColor, Srgb};
 use vello_cpu::kurbo::{Affine, BezPath, Cap, Join, Stroke};
 use vello_cpu::peniko::Fill;
@@ -14,7 +13,7 @@ use vello_hybrid::{RenderSize, Scene as HybridScene, TextureBindings};
 
 use crate::device::RenderContext;
 use crate::error::RenderError;
-use crate::types::{CardTexture, CardVertex, Puppet2dPose};
+use crate::types::{CardTexture, CardVertex, Puppet2dPose, apply_puppet_pose_variants};
 use crate::uniforms::{
     create_readback_buffer, encode_texture_copy, read_mapped_rows, unpremultiply_rgba8,
 };
@@ -56,32 +55,6 @@ pub(crate) fn build_card_quad(
     ];
     let indices = [0, 3, 2, 0, 2, 1];
     (verts, indices)
-}
-
-/// Derive a [`Puppet2dPose`] from an evaluated entity transform and optional explicit override.
-pub(crate) fn derive_puppet_pose(
-    entity: &EntityTransform,
-    explicit: Option<&Puppet2dPose>,
-) -> Puppet2dPose {
-    let mut pose = explicit.cloned().unwrap_or_default();
-    if pose.active_variants.is_empty() && !entity.variants.is_empty() {
-        let mut variants: Vec<String> = entity.variants.values().cloned().collect();
-        variants.sort();
-        variants.dedup();
-        pose.active_variants = variants;
-    }
-    for (bone, quat) in &entity.bone_rotations {
-        let angle_deg = z_rotation_deg(*quat);
-        pose.joint_angles_deg
-            .entry(bone.clone())
-            .or_insert(angle_deg);
-    }
-    pose
-}
-
-fn z_rotation_deg(q: Quat) -> f32 {
-    let v = q.normalize() * Vec3::X;
-    v.y.atan2(v.x).to_degrees()
 }
 
 /// Compute per-part 2D affine transforms from articulated `Joint2d` rotations (cycle-safe).
@@ -247,23 +220,7 @@ pub fn rasterize_25d_card_texture(
         return Ok(cached.clone());
     }
 
-    let posed_puppet = if !pose.active_variants.is_empty() && !puppet.variants.is_empty() {
-        let mut cloned = puppet.clone();
-        let active: Vec<String> = pose
-            .active_variants
-            .iter()
-            .filter(|v| cloned.variants.contains_key(v.as_str()))
-            .cloned()
-            .collect();
-        if !active.is_empty() {
-            cloned
-                .set_active_variants(&active)
-                .map_err(|err| RenderError::Puppet(err.to_string()))?;
-        }
-        Some(cloned)
-    } else {
-        None
-    };
+    let posed_puppet = apply_puppet_pose_variants(puppet, pose)?;
     let effective = posed_puppet.as_ref().unwrap_or(puppet);
     let part_affines = compute_part_transforms(effective, &pose.joint_angles_deg);
     let vb_w = f64::from(effective.viewbox_px[0].max(1.0));

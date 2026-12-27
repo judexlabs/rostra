@@ -1,11 +1,13 @@
 use std::collections::{BTreeMap, HashMap};
 
 use glam::{Quat, Vec3};
-use rostra_geom::{MorphTargetDelta, RiggedCharacter, Skeleton, build_parametric_3d};
+use rostra_geom::{
+    MorphTargetDelta, RiggedCharacter, Skeleton, build_parametric_3d, build_stylized_humanoid,
+};
 use rostra_ir::{
     CameraMode, DEFAULT_PIXELS_PER_UNIT, EntityRole, EntityTransform, EvaluatedFrame,
-    LightingPreset, LookConfig, LookPreset, MaterialSpec, OutlineConfig, Parametric3dAsset,
-    PrimitiveKind, SolvedCamera, ToneMapping,
+    HumanoidPalette, LightingPreset, LookConfig, LookPreset, MaterialSpec, OutlineConfig,
+    Parametric3dAsset, PrimitiveKind, SolvedCamera, StylizedHumanoidAsset, ToneMapping,
 };
 use rostra_render::{GpuAssetBank, RenderContext, render_3d_passes};
 
@@ -271,5 +273,144 @@ fn minimal_pbr_backlit_half_vector_has_no_nan_blowout() {
     assert_eq!(
         black_blowout, 0,
         "unexpected pure-black NaN blowout pixels inside backlit PBR sphere ({black_blowout}/{fg_pixels})"
+    );
+}
+
+#[test]
+fn stylized_humanoid_renders_distinct_palette_colors_without_beige_tint() {
+    let mut ctx = RenderContext::new_headless(false)
+        .unwrap_or_else(|err| panic!("failed to init context: {err}"));
+
+    let make_actor = |id: &str, primary: &str, secondary: &str, hair: &str| StylizedHumanoidAsset {
+        id: id.to_owned(),
+        height_meters: 1.65,
+        head_ratio: Some(0.26),
+        body_type: Some("standard".to_owned()),
+        hair_preset: Some("short".to_owned()),
+        outfit_preset: Some("jacket".to_owned()),
+        palette: Some(HumanoidPalette {
+            skin: Some("#e8bea0".to_owned()),
+            hair: Some(hair.to_owned()),
+            primary: Some(primary.to_owned()),
+            secondary: Some(secondary.to_owned()),
+            accent: Some(primary.to_owned()),
+        }),
+        accessories: Vec::new(),
+        face_style: Some("minimal".to_owned()),
+        content_hash: None,
+    };
+
+    let char_a = build_stylized_humanoid(&make_actor("rig_a", "#1d4ed8", "#1e3a8a", "#1e3a8a"))
+        .unwrap_or_else(|e| panic!("rig_a: {e}"));
+    let char_b = build_stylized_humanoid(&make_actor("rig_b", "#dc2626", "#991b1b", "#7f1d1d"))
+        .unwrap_or_else(|e| panic!("rig_b: {e}"));
+
+    let mut assets = GpuAssetBank::new();
+    assets.insert_character("rig_a", char_a, None);
+    assets.insert_character("rig_b", char_b, None);
+
+    let entity = |id: &str, asset_id: &str, actor_id: &str, x: f32| EntityTransform {
+        entity_id: id.to_owned(),
+        asset_id: asset_id.to_owned(),
+        actor_id: Some(actor_id.to_owned()),
+        role: EntityRole::Hero,
+        contact_intent: None,
+        position: Vec3::new(x, 0.0, 0.0),
+        rotation: Quat::IDENTITY,
+        scale: Vec3::ONE,
+        visible: true,
+        teleport: false,
+        bone_rotations: BTreeMap::new(),
+        expressions: BTreeMap::new(),
+        variants: BTreeMap::new(),
+    };
+
+    let frame = EvaluatedFrame {
+        frame: 0,
+        shot_id: "palette_shot".to_owned(),
+        local_frame: 0,
+        fps: 24,
+        resolution: [160, 120],
+        pixels_per_unit: DEFAULT_PIXELS_PER_UNIT,
+        look: LookConfig {
+            preset: LookPreset::ToonEditorial,
+            tone_mapping: ToneMapping::Agx,
+            outline: OutlineConfig {
+                enabled: false,
+                width_px: 0.0,
+                color: "#0b0d12".to_owned(),
+            },
+            lighting: LightingPreset::StudioThreePoint,
+            background_color: Some("#181c24".to_owned()),
+        },
+        asset_hashes: BTreeMap::new(),
+        mask_colors: BTreeMap::from([
+            ("a".to_owned(), "#22c55e".to_owned()),
+            ("b".to_owned(), "#38bdf8".to_owned()),
+        ]),
+        entities: BTreeMap::from([
+            ("a".to_owned(), entity("a", "rig_a", "actor_a", -0.55)),
+            ("b".to_owned(), entity("b", "rig_b", "actor_b", 0.55)),
+        ]),
+        camera: SolvedCamera {
+            mode: CameraMode::Static,
+            position: Vec3::new(0.0, 1.0, 3.6),
+            target: Vec3::new(0.0, 0.85, 0.0),
+            up: Vec3::Y,
+            fov_deg: 42.0,
+            ortho_height: None,
+            depth_range: [0.5, 16.0],
+        },
+        active_visemes: BTreeMap::new(),
+        active_captions: Vec::new(),
+        active_actions: BTreeMap::new(),
+        noise_seed: 0,
+        residuals: Vec::new(),
+    };
+
+    let fb = render_3d_passes(&mut ctx, &frame, &assets)
+        .unwrap_or_else(|err| panic!("palette render failed: {err}"));
+
+    let mean_rgb = |mask_hex: &str| -> (f64, f64, f64, usize) {
+        let target = parse_hex_rgb(mask_hex);
+        let mut r = 0.0;
+        let mut g = 0.0;
+        let mut b = 0.0;
+        let mut n = 0usize;
+        for (px, mk) in fb
+            .beauty_rgba
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(fb.mask_rgb.as_chunks::<3>().0.iter())
+        {
+            if *mk == target {
+                r += f64::from(px[0]);
+                g += f64::from(px[1]);
+                b += f64::from(px[2]);
+                n += 1;
+            }
+        }
+        (
+            r / n.max(1) as f64,
+            g / n.max(1) as f64,
+            b / n.max(1) as f64,
+            n,
+        )
+    };
+
+    let (ar, _ag, ab, an) = mean_rgb("#22c55e");
+    let (br, _bg, bb, bn) = mean_rgb("#38bdf8");
+    assert!(
+        an > 200 && bn > 200,
+        "expected both actors visible ({an}, {bn})"
+    );
+    assert!(
+        ab > ar * 1.4,
+        "blue-palette actor should render strongly blue (mean R={ar:.1}, B={ab:.1})"
+    );
+    assert!(
+        br > bb * 1.4,
+        "red-palette actor should render strongly red (mean R={br:.1}, B={bb:.1})"
     );
 }

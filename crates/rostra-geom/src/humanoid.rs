@@ -340,6 +340,72 @@ pub fn build_stylized_humanoid(spec: &StylizedHumanoidAsset) -> Result<RiggedCha
         skeleton,
         expressions,
         bone_colliders,
-        textures: Vec::new(),
+        textures: vec![build_palette_texture(spec)],
     })
+}
+
+fn parse_palette_hex(raw: Option<&str>, fallback: [u8; 3]) -> [u8; 3] {
+    let Some(hex) = raw.map(|s| s.trim().trim_start_matches('#')) else {
+        return fallback;
+    };
+    match hex.len() {
+        3 => {
+            let b = hex.as_bytes();
+            let nibble = |c: u8| match c {
+                b'0'..=b'9' => Some(c - b'0'),
+                b'a'..=b'f' => Some(c - b'a' + 10),
+                b'A'..=b'F' => Some(c - b'A' + 10),
+                _ => None,
+            };
+            match (nibble(b[0]), nibble(b[1]), nibble(b[2])) {
+                (Some(r), Some(g), Some(bl)) => [r * 17, g * 17, bl * 17],
+                _ => fallback,
+            }
+        }
+        6 => match (
+            u8::from_str_radix(&hex[0..2], 16),
+            u8::from_str_radix(&hex[2..4], 16),
+            u8::from_str_radix(&hex[4..6], 16),
+        ) {
+            (Ok(r), Ok(g), Ok(b)) => [r, g, b],
+            _ => fallback,
+        },
+        _ => fallback,
+    }
+}
+
+fn build_palette_texture(spec: &StylizedHumanoidAsset) -> TextureData {
+    let pal = spec.palette.as_ref();
+    let skin = parse_palette_hex(pal.and_then(|p| p.skin.as_deref()), [0xf0, 0xc8, 0xa8]);
+    let hair = parse_palette_hex(pal.and_then(|p| p.hair.as_deref()), [0x2c, 0x25, 0x30]);
+    let primary = parse_palette_hex(pal.and_then(|p| p.primary.as_deref()), [0x3b, 0x82, 0xf6]);
+    let secondary = parse_palette_hex(pal.and_then(|p| p.secondary.as_deref()), [0x33, 0x41, 0x55]);
+    let accent = parse_palette_hex(pal.and_then(|p| p.accent.as_deref()), [0xe0, 0x4f, 0x3e]);
+    let eye = [0x18, 0x18, 0x1b];
+    let mouth = [0xb4, 0x53, 0x53];
+    let cheek = [
+        skin[0].saturating_add(14),
+        skin[1].saturating_sub(18),
+        skin[2].saturating_sub(18),
+    ];
+    let swatches = [skin, hair, primary, secondary, accent, eye, mouth, cheek];
+    let width = 64u32;
+    let height = 8u32;
+    let mut rgba8 = vec![0u8; (width * height * 4) as usize];
+    for y in 0..height {
+        for x in 0..width {
+            let color = swatches[(x / 8) as usize];
+            let idx = ((y * width + x) * 4) as usize;
+            rgba8[idx] = color[0];
+            rgba8[idx + 1] = color[1];
+            rgba8[idx + 2] = color[2];
+            rgba8[idx + 3] = 255;
+        }
+    }
+    TextureData {
+        name: format!("{}_palette", spec.id),
+        width,
+        height,
+        rgba8,
+    }
 }

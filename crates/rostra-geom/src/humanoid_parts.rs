@@ -8,6 +8,24 @@ use rostra_ir::StylizedHumanoidAsset;
 use crate::humanoid_morphs::FaceZone;
 use crate::mesh::GeomError;
 
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum PaletteSlot {
+    Skin = 0,
+    Hair = 1,
+    Primary = 2,
+    Secondary = 3,
+    Accent = 4,
+    Eye = 5,
+    Mouth = 6,
+    Cheek = 7,
+}
+
+impl PaletteSlot {
+    fn uv(self) -> [f32; 2] {
+        [(self as u8 as f32 + 0.5) / 8.0, 0.5]
+    }
+}
+
 pub(crate) struct PartBuilder {
     pub positions: Vec<[f32; 3]>,
     pub normals: Vec<[f32; 3]>,
@@ -41,6 +59,7 @@ impl PartBuilder {
         primary_bone: u16,
         secondary_bone: Option<(u16, f32)>,
         zone: FaceZone,
+        slot: PaletteSlot,
     ) -> Result<(), GeomError> {
         let base = u32::try_from(self.positions.len()).map_err(|_| GeomError::InvalidAsset {
             id: "stylized_humanoid".to_owned(),
@@ -48,6 +67,7 @@ impl PartBuilder {
         })?;
         let [cx, cy, cz] = center;
         let [rx, ry, rz] = radii;
+        let swatch_uv = slot.uv();
         let (j, w) = match secondary_bone {
             Some((sb, sw)) => {
                 let sw_c = sw.clamp(0.0, 0.5);
@@ -56,10 +76,10 @@ impl PartBuilder {
             None => ([primary_bone, 0, 0, 0], [1.0, 0.0, 0.0, 0.0]),
         };
 
-        let mut push_vert = |p: [f32; 3], n: [f32; 3], uv: [f32; 2], vzone: FaceZone| {
+        let mut push_vert = |p: [f32; 3], n: [f32; 3], _uv: [f32; 2], vzone: FaceZone| {
             self.positions.push(p);
             self.normals.push(n);
-            self.uvs.push(uv);
+            self.uvs.push(swatch_uv);
             self.joints.push(j);
             self.weights.push(w);
             self.zones.push(vzone);
@@ -156,6 +176,7 @@ pub(crate) fn populate_body_parts(
         bone: u16,
         secondary: Option<(u16, f32)>,
         zone: FaceZone,
+        slot: PaletteSlot,
     }
     let torso = [
         TorsoPart {
@@ -166,6 +187,7 @@ pub(crate) fn populate_body_parts(
             bone: 0,
             secondary: None,
             zone: FaceZone::None,
+            slot: PaletteSlot::Secondary,
         },
         TorsoPart {
             center: bind[1],
@@ -175,6 +197,7 @@ pub(crate) fn populate_body_parts(
             bone: 1,
             secondary: Some((0, 0.25)),
             zone: FaceZone::None,
+            slot: PaletteSlot::Primary,
         },
         TorsoPart {
             center: bind[2],
@@ -184,6 +207,7 @@ pub(crate) fn populate_body_parts(
             bone: 2,
             secondary: Some((1, 0.2)),
             zone: FaceZone::None,
+            slot: PaletteSlot::Primary,
         },
         TorsoPart {
             center: bind[3],
@@ -193,6 +217,7 @@ pub(crate) fn populate_body_parts(
             bone: 3,
             secondary: Some((2, 0.25)),
             zone: FaceZone::None,
+            slot: PaletteSlot::Skin,
         },
         TorsoPart {
             center: [0.0, head_cy, 0.0],
@@ -202,6 +227,7 @@ pub(crate) fn populate_body_parts(
             bone: 4,
             secondary: None,
             zone: FaceZone::HeadFront,
+            slot: PaletteSlot::Skin,
         },
     ];
     for p in torso {
@@ -213,6 +239,7 @@ pub(crate) fn populate_body_parts(
             p.bone,
             p.secondary,
             p.zone,
+            p.slot,
         )?;
     }
 
@@ -230,6 +257,7 @@ pub(crate) fn populate_body_parts(
         4,
         None,
         FaceZone::None,
+        PaletteSlot::Hair,
     )?;
 
     let fs = match spec.face_style.as_deref().unwrap_or("minimal") {
@@ -240,58 +268,67 @@ pub(crate) fn populate_body_parts(
     let fz = head_rz * 0.96;
     let ey = head_cy + head_ry * 0.08;
     let ex = head_rx * 0.36;
-    let face_parts: [([f32; 3], [f32; 3], usize, FaceZone); 8] = [
+    type FacePartSpec = ([f32; 3], [f32; 3], usize, FaceZone, PaletteSlot);
+    let face_parts: [FacePartSpec; 8] = [
         (
             [ex, ey, fz],
             [0.015 * fs, 0.019 * fs, 0.012],
             6,
             FaceZone::LeftEye,
+            PaletteSlot::Eye,
         ),
         (
             [-ex, ey, fz],
             [0.015 * fs, 0.019 * fs, 0.012],
             6,
             FaceZone::RightEye,
+            PaletteSlot::Eye,
         ),
         (
             [ex, ey + 0.030, fz],
             [0.022, 0.008, 0.009],
             5,
             FaceZone::LeftBrow,
+            PaletteSlot::Eye,
         ),
         (
             [-ex, ey + 0.030, fz],
             [0.022, 0.008, 0.009],
             5,
             FaceZone::RightBrow,
+            PaletteSlot::Eye,
         ),
         (
             [0.0, head_cy - head_ry * 0.25, fz * 1.01],
             [0.028, 0.009, 0.010],
             5,
             FaceZone::UpperLip,
+            PaletteSlot::Mouth,
         ),
         (
             [0.0, head_cy - head_ry * 0.37, fz * 1.00],
             [0.024, 0.009, 0.010],
             5,
             FaceZone::LowerLip,
+            PaletteSlot::Mouth,
         ),
         (
             [ex * 1.25, head_cy - head_ry * 0.14, fz * 0.88],
             [0.020, 0.014, 0.012],
             5,
             FaceZone::LeftCheek,
+            PaletteSlot::Cheek,
         ),
         (
             [-ex * 1.25, head_cy - head_ry * 0.14, fz * 0.88],
             [0.020, 0.014, 0.012],
             5,
             FaceZone::RightCheek,
+            PaletteSlot::Cheek,
         ),
     ];
-    for (c, r, rings, z) in face_parts {
-        pb.add_ellipsoid(c, r, rings, 8, 4, None, z)?;
+    for (c, r, rings, z, slot) in face_parts {
+        pb.add_ellipsoid(c, r, rings, 8, 4, None, z, slot)?;
     }
 
     if spec
@@ -307,6 +344,7 @@ pub(crate) fn populate_body_parts(
             4,
             None,
             FaceZone::None,
+            PaletteSlot::Accent,
         )?;
         pb.add_ellipsoid(
             [-ex, ey, fz + 0.018],
@@ -316,8 +354,19 @@ pub(crate) fn populate_body_parts(
             4,
             None,
             FaceZone::None,
+            PaletteSlot::Accent,
         )?;
     }
+
+    let long_sleeve = matches!(
+        spec.outfit_preset.as_deref().unwrap_or("casual"),
+        "jacket" | "formal"
+    );
+    let lower_arm_slot = if long_sleeve {
+        PaletteSlot::Primary
+    } else {
+        PaletteSlot::Skin
+    };
 
     for (sign, b) in [(1.0_f32, 5_u16), (-1.0_f32, 9_u16)] {
         let i = usize::from(b);
@@ -334,6 +383,7 @@ pub(crate) fn populate_body_parts(
             b,
             Some((2, 0.25)),
             FaceZone::None,
+            PaletteSlot::Primary,
         )?;
         pb.add_ellipsoid(
             bind[i + 1],
@@ -343,6 +393,7 @@ pub(crate) fn populate_body_parts(
             b + 1,
             Some((b, 0.2)),
             FaceZone::None,
+            PaletteSlot::Primary,
         )?;
         pb.add_ellipsoid(
             bind[i + 2],
@@ -352,6 +403,7 @@ pub(crate) fn populate_body_parts(
             b + 2,
             Some((b + 1, 0.2)),
             FaceZone::None,
+            lower_arm_slot,
         )?;
         pb.add_ellipsoid(
             hand,
@@ -361,6 +413,7 @@ pub(crate) fn populate_body_parts(
             b + 3,
             None,
             FaceZone::None,
+            PaletteSlot::Skin,
         )?;
     }
 
@@ -374,6 +427,7 @@ pub(crate) fn populate_body_parts(
             b,
             Some((0, 0.2)),
             FaceZone::None,
+            PaletteSlot::Secondary,
         )?;
         pb.add_ellipsoid(
             bind[i + 1],
@@ -383,6 +437,7 @@ pub(crate) fn populate_body_parts(
             b + 1,
             Some((b, 0.2)),
             FaceZone::None,
+            PaletteSlot::Secondary,
         )?;
         pb.add_ellipsoid(
             bind[i + 2],
@@ -392,6 +447,7 @@ pub(crate) fn populate_body_parts(
             b + 2,
             Some((b + 1, 0.15)),
             FaceZone::None,
+            PaletteSlot::Accent,
         )?;
     }
     Ok(())
