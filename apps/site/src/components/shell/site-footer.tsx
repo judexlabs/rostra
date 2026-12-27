@@ -1,7 +1,7 @@
 import { SITE_CONFIG } from '@/config/site';
 import { getCommonDictionary } from '@/i18n/dictionaries/common';
 import type { Locale } from '@/i18n/locales';
-import { toDocsPath } from '@/i18n/urls';
+import { toDocsPath, toSitePath } from '@/i18n/urls';
 import { JudexMark } from './judex-mark';
 
 export interface SiteFooterProps {
@@ -27,6 +27,7 @@ export function SiteFooter({ locale }: SiteFooterProps) {
     { label: dict.nav.remand, href: remandHref, external: true },
     { label: dict.nav.inquest, href: inquestHref, external: true },
     { label: dict.nav.docket, href: SITE_CONFIG.docketUrl, external: true },
+    { label: dict.nav.showcase, href: toSitePath('/showcase', locale), external: false },
     { label: dict.nav.docs, href: toDocsPath('', locale), external: false },
     { label: dict.nav.llmsTxt, href: '/llms.txt', external: false },
     { label: dict.nav.github, href: SITE_CONFIG.repoUrl, external: true },

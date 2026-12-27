@@ -26,8 +26,15 @@ export interface RostraDictionary {
     readonly heading: string;
     readonly lead: string;
     readonly installCta: string;
+    readonly showcaseCta: string;
     readonly docsCta: string;
     readonly metaLine: string;
+  };
+  readonly showcasePreview: {
+    readonly heading: string;
+    readonly lead: string;
+    readonly viewAllCta: string;
+    readonly inspectLabel: string;
   };
   readonly pipeline: {
     readonly heading: string;
@@ -87,8 +94,15 @@ const ROSTRA_DICTIONARY: Readonly<Record<Locale, RostraDictionary>> = {
       heading: 'Deterministic staging and rendering for coding agents.',
       lead: 'Rostra compiles declarative Scene IR v1 JSON into frame-accurate 2D, 2.5D, and 3D renders, enforces 18 deterministic geometry, spatial, framing, and continuity rules, caches frames with BLAKE3, and streams 5-channel Control Packs through a single Rust CLI or sandboxed stdio MCP server.',
       installCta: 'Build from Source',
+      showcaseCta: 'Explore Showcase',
       docsCta: 'Read Docs',
       metaLine: `v${ROSTRA_SITE_DATA.cliVersion} source-only · ${ruleCount} rules · ${cliCount} CLI subcommands · ${mcpCount} MCP tools · ${benchCount} benchmarks · MIT / CC BY 4.0`,
+    },
+    showcasePreview: {
+      heading: 'Rendered outputs across 2D, 3D & Hybrid',
+      lead: 'Every clip below is compiled offline by the native Rostra CLI with zero gate errors or warnings. Inspect aligned Control Pack passes, drag 360° PBR turntables, and copy the Scene IR or TypeScript SDK source.',
+      viewAllCta: 'Open interactive showcase',
+      inspectLabel: 'Inspect',
     },
     pipeline: {
       heading: 'Closed-loop stage compilation',
@@ -220,8 +234,15 @@ const ROSTRA_DICTIONARY: Readonly<Record<Locale, RostraDictionary>> = {
       heading: '面向编码 Agent 的确定性制片与渲染内核。',
       lead: 'Rostra 将声明式 Scene IR v1 JSON 编译为帧级可复现的 2D、2.5D 与 3D 画面，内置 18 条几何、空间、构图与连续性确定性规则、BLAKE3 帧级增量缓存与 5 通道 Control Pack 流式导出，通过单一 Rust CLI 或工作区沙箱 stdio MCP 服务运行。',
       installCta: '从源码构建',
+      showcaseCta: '查看成品展示',
       docsCta: '阅读文档',
       metaLine: `v${ROSTRA_SITE_DATA.cliVersion} 源码构建 · ${ruleCount} 条规则 · ${cliCount} 个 CLI 子命令 · ${mcpCount} 个 MCP 工具 · ${benchCount} 道基准题 · MIT / CC BY 4.0`,
+    },
+    showcasePreview: {
+      heading: '2D、3D 与混合管线真实成品',
+      lead: '下方画面全部由原生 Rostra CLI 离线编译产出，且 18 条连续性门禁零报错零警告。可进入交互检视台逐帧查看 Control Pack 通道、拖拽 360° PBR 转盘并复制 Scene IR / TS SDK 源码。',
+      viewAllCta: '打开交互成品展示',
+      inspectLabel: '检视',
     },
     pipeline: {
       heading: '闭环确定性制片编译',

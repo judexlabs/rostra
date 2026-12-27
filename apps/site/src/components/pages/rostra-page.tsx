@@ -1,5 +1,6 @@
 import { ArrowRightIcon } from 'lucide-react';
 import { RostraInstaller } from '@/components/sections/rostra-installer';
+import { ShowcasePreview } from '@/components/sections/showcase-preview';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,7 +19,7 @@ import {
 } from '@/data/rostra-install';
 import { getRostraDictionary } from '@/i18n/dictionaries/rostra';
 import type { Locale } from '@/i18n/locales';
-import { toDocsPath } from '@/i18n/urls';
+import { toDocsPath, toSitePath } from '@/i18n/urls';
 import { cn } from '@/lib/utils';
 
 export interface RostraPageProps {
@@ -93,8 +94,14 @@ export function RostraPage({ locale }: RostraPageProps) {
                 {dict.hero.installCta}
               </a>
               <a
-                href={docsHref}
+                href={toSitePath('/showcase', locale)}
                 className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'px-4.5')}
+              >
+                {dict.hero.showcaseCta}
+              </a>
+              <a
+                href={docsHref}
+                className={cn(buttonVariants({ variant: 'ghost', size: 'lg' }), 'px-4.5')}
               >
                 {dict.hero.docsCta}
               </a>
@@ -106,6 +113,8 @@ export function RostraPage({ locale }: RostraPageProps) {
           </div>
         </div>
       </section>
+
+      <ShowcasePreview locale={locale} />
 
       <section
         id="pipeline"

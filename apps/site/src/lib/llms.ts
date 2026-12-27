@@ -91,6 +91,7 @@ export function buildLlmsIndex(records: readonly LlmsDocRecord[]): string {
       '## Key Links',
       '',
       `- [Rostra Home](${SITE_CONFIG.siteUrl}/): Product overview, Control Pack contract, and source-build instructions.`,
+      `- [Rostra Interactive Showcase](${SITE_CONFIG.siteUrl}/showcase): Pre-rendered 2D, 3D, and Hybrid examples with Control Pack channel inspection, 360-degree turntable, 4-view snapshots, and Scene IR / TS SDK source.`,
       `- [Rostra Documentation](${SITE_CONFIG.docsUrl}): Bilingual guides for Scene IR v1, rigs, rendering, 18 rules, CLI, MCP, and TypeScript SDK.`,
       `- [Full Documentation Corpus](${SITE_CONFIG.siteUrl}/llms-full.txt): Complete plain-text corpus of all English Rostra docs with expanded rule tables.`,
       `- [Source Repository](${SITE_CONFIG.repoUrl}): MIT source code, CC BY 4.0 specs and docs, Rust crates, benchmarks, and multi-harness plugins.`,

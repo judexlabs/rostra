@@ -1,0 +1,410 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "fps": 24,
+    "name": "3d-toon-dialogue",
+    "pixelsPerUnit": 100,
+    "profile": "cinematic-16x9",
+    "resolution": [
+      960,
+      540
+    ],
+    "seed": 302
+  },
+  "look": {
+    "backgroundColor": "#181d29",
+    "lighting": "studio-three-point",
+    "outline": {
+      "color": "#0b0d12",
+      "enabled": true,
+      "widthPx": 1.5
+    },
+    "preset": "toon-editorial",
+    "toneMapping": "agx"
+  },
+  "assets": [
+    {
+      "id": "floor_slab",
+      "material": {
+        "color": "#242b38",
+        "metallic": 0,
+        "roughness": 0.9
+      },
+      "primitive": "box",
+      "size": [
+        12,
+        0.2,
+        12
+      ],
+      "type": "parametric_3d"
+    },
+    {
+      "chamfer": 0.025,
+      "id": "stage_podium",
+      "material": {
+        "color": "#475569",
+        "metallic": 0.15,
+        "roughness": 0.55
+      },
+      "primitive": "box",
+      "size": [
+        0.42,
+        0.68,
+        0.42
+      ],
+      "type": "parametric_3d"
+    },
+    {
+      "children": [
+        {
+          "height": 0.06,
+          "offset": [
+            0,
+            0.03,
+            0
+          ],
+          "primitive": "cylinder",
+          "radius": 0.11,
+          "segments": 20
+        },
+        {
+          "offset": [
+            0,
+            0.15,
+            0
+          ],
+          "primitive": "sphere",
+          "radius": 0.095,
+          "segments": 20
+        }
+      ],
+      "id": "stage_beacon",
+      "material": {
+        "color": "#f59e0b",
+        "metallic": 0.4,
+        "roughness": 0.3
+      },
+      "op": "union",
+      "type": "parametric_3d"
+    },
+    {
+      "faceStyle": "sharp",
+      "hairPreset": "short",
+      "headRatio": 0.25,
+      "heightMeters": 1.68,
+      "id": "lead_rig",
+      "outfitPreset": "jacket",
+      "palette": {
+        "accent": "#f59e0b",
+        "hair": "#1e293b",
+        "primary": "#2563eb",
+        "secondary": "#1e293b",
+        "skin": "#f0c8a8"
+      },
+      "type": "stylized_humanoid"
+    },
+    {
+      "accessories": [
+        "glasses"
+      ],
+      "faceStyle": "cute",
+      "hairPreset": "bob",
+      "headRatio": 0.26,
+      "heightMeters": 1.62,
+      "id": "cohost_rig",
+      "outfitPreset": "casual",
+      "palette": {
+        "accent": "#e2e8f0",
+        "hair": "#4a2c2a",
+        "primary": "#e04f3e",
+        "secondary": "#334155",
+        "skin": "#e5b48e"
+      },
+      "type": "stylized_humanoid"
+    }
+  ],
+  "cast": [
+    {
+      "actorId": "lead",
+      "assetId": "lead_rig",
+      "heightMeters": 1.68,
+      "maskColorHex": "#22c55e"
+    },
+    {
+      "actorId": "cohost",
+      "assetId": "cohost_rig",
+      "heightMeters": 1.62,
+      "maskColorHex": "#38bdf8"
+    }
+  ],
+  "constraints": [
+    {
+      "entityId": "lead",
+      "mode": "rest",
+      "type": "on_ground"
+    },
+    {
+      "entityId": "cohost",
+      "mode": "rest",
+      "type": "on_ground"
+    },
+    {
+      "entityId": "podium",
+      "mode": "rest",
+      "type": "on_ground"
+    },
+    {
+      "entityId": "beacon",
+      "supportId": "podium",
+      "type": "on_top_of"
+    }
+  ],
+  "shots": [
+    {
+      "camera": {
+        "depthRange": [
+          0.5,
+          18
+        ],
+        "fovDeg": 40,
+        "mode": "static",
+        "position": [
+          0,
+          1.38,
+          4.35
+        ],
+        "target": [
+          0,
+          0.86,
+          -0.1
+        ]
+      },
+      "durationFrames": 36,
+      "id": "shot_01",
+      "primarySubject": "lead",
+      "scale": "mcu",
+      "stage": [
+        {
+          "assetId": "floor_slab",
+          "entityId": "floor",
+          "position": [
+            0,
+            -0.1,
+            0
+          ],
+          "role": "floor"
+        },
+        {
+          "assetId": "stage_podium",
+          "entityId": "podium",
+          "maskColorHex": "#94a3b8",
+          "position": [
+            0,
+            0.34,
+            -0.62
+          ],
+          "role": "prop"
+        },
+        {
+          "assetId": "stage_beacon",
+          "entityId": "beacon",
+          "maskColorHex": "#f59e0b",
+          "position": [
+            0,
+            0.68,
+            -0.62
+          ],
+          "role": "prop"
+        },
+        {
+          "actions": [
+            {
+              "endFrame": 36,
+              "primitive": "present_gesture",
+              "startFrame": 0,
+              "weight": 0.9
+            },
+            {
+              "endFrame": 32,
+              "primitive": "wave",
+              "startFrame": 8,
+              "weight": 0.6
+            }
+          ],
+          "actorId": "lead",
+          "entityId": "lead",
+          "position": [
+            -0.66,
+            0,
+            0
+          ],
+          "role": "hero",
+          "rotationDeg": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "actions": [
+            {
+              "endFrame": 36,
+              "primitive": "idle_breath",
+              "startFrame": 0,
+              "weight": 0.8
+            },
+            {
+              "endFrame": 34,
+              "primitive": "nod",
+              "startFrame": 12,
+              "weight": 0.9
+            }
+          ],
+          "actorId": "cohost",
+          "entityId": "cohost",
+          "position": [
+            0.66,
+            0,
+            0
+          ],
+          "role": "hero",
+          "rotationDeg": [
+            0,
+            -18,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "allowAxisCross": false,
+      "camera": {
+        "depthRange": [
+          0.5,
+          18
+        ],
+        "fovDeg": 38,
+        "mode": "static",
+        "position": [
+          -1.45,
+          1.32,
+          3.85
+        ],
+        "target": [
+          0.1,
+          0.88,
+          -0.05
+        ]
+      },
+      "durationFrames": 36,
+      "id": "shot_02",
+      "primarySubject": "cohost",
+      "scale": "mcu",
+      "stage": [
+        {
+          "assetId": "floor_slab",
+          "entityId": "floor",
+          "position": [
+            0,
+            -0.1,
+            0
+          ],
+          "role": "floor"
+        },
+        {
+          "assetId": "stage_podium",
+          "entityId": "podium",
+          "maskColorHex": "#94a3b8",
+          "position": [
+            0,
+            0.34,
+            -0.62
+          ],
+          "role": "prop"
+        },
+        {
+          "assetId": "stage_beacon",
+          "entityId": "beacon",
+          "maskColorHex": "#f59e0b",
+          "position": [
+            0,
+            0.68,
+            -0.62
+          ],
+          "role": "prop"
+        },
+        {
+          "actions": [
+            {
+              "endFrame": 36,
+              "primitive": "idle_breath",
+              "startFrame": 0,
+              "weight": 0.8
+            },
+            {
+              "endFrame": 30,
+              "primitive": "nod",
+              "startFrame": 6,
+              "weight": 0.8
+            }
+          ],
+          "actorId": "lead",
+          "entityId": "lead",
+          "position": [
+            -0.66,
+            0,
+            0
+          ],
+          "role": "hero",
+          "rotationDeg": [
+            0,
+            26,
+            0
+          ]
+        },
+        {
+          "actions": [
+            {
+              "endFrame": 36,
+              "primitive": "point_at",
+              "startFrame": 0,
+              "weight": 1
+            },
+            {
+              "endFrame": 36,
+              "primitive": "idle_breath",
+              "startFrame": 0,
+              "weight": 0.5
+            }
+          ],
+          "actorId": "cohost",
+          "entityId": "cohost",
+          "position": [
+            0.66,
+            0,
+            0
+          ],
+          "role": "hero",
+          "rotationDeg": [
+            0,
+            -24,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "outputs": {
+    "controlPack": {
+      "channels": [
+        "depth",
+        "normal",
+        "mask",
+        "pose",
+        "camera"
+      ],
+      "dir": "out/control-pack",
+      "enabled": true
+    }
+  }
+}

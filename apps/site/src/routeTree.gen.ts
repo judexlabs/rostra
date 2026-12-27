@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
+import { Route as ShowcaseRouteImport } from './routes/showcase'
 import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as DocsSplatRouteImport } from './routes/docs/$'
 import { Route as ZhCnIndexRouteImport } from './routes/zh-cn/index'
+import { Route as ZhCnShowcaseRouteImport } from './routes/zh-cn/showcase'
 import { Route as ZhCnDocsIndexRouteImport } from './routes/zh-cn/docs/index'
 import { Route as ZhCnDocsSplatRouteImport } from './routes/zh-cn/docs/$'
 
@@ -25,6 +27,11 @@ const IndexRoute = IndexRouteImport.update({
 const R404Route = R404RouteImport.update({
   id: '/404',
   path: '/404',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShowcaseRoute = ShowcaseRouteImport.update({
+  id: '/showcase',
+  path: '/showcase',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsIndexRoute = DocsIndexRouteImport.update({
@@ -42,6 +49,11 @@ const ZhCnIndexRoute = ZhCnIndexRouteImport.update({
   path: '/zh-cn/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ZhCnShowcaseRoute = ZhCnShowcaseRouteImport.update({
+  id: '/zh-cn/showcase',
+  path: '/zh-cn/showcase',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ZhCnDocsIndexRoute = ZhCnDocsIndexRouteImport.update({
   id: '/zh-cn/docs/',
   path: '/zh-cn/docs/',
@@ -56,7 +68,9 @@ const ZhCnDocsSplatRoute = ZhCnDocsSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/showcase': typeof ShowcaseRoute
   '/docs/$': typeof DocsSplatRoute
+  '/zh-cn/showcase': typeof ZhCnShowcaseRoute
   '/docs/': typeof DocsIndexRoute
   '/zh-cn/': typeof ZhCnIndexRoute
   '/zh-cn/docs/$': typeof ZhCnDocsSplatRoute
@@ -65,7 +79,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/showcase': typeof ShowcaseRoute
   '/docs/$': typeof DocsSplatRoute
+  '/zh-cn/showcase': typeof ZhCnShowcaseRoute
   '/docs': typeof DocsIndexRoute
   '/zh-cn': typeof ZhCnIndexRoute
   '/zh-cn/docs/$': typeof ZhCnDocsSplatRoute
@@ -75,7 +91,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/showcase': typeof ShowcaseRoute
   '/docs/$': typeof DocsSplatRoute
+  '/zh-cn/showcase': typeof ZhCnShowcaseRoute
   '/docs/': typeof DocsIndexRoute
   '/zh-cn/': typeof ZhCnIndexRoute
   '/zh-cn/docs/$': typeof ZhCnDocsSplatRoute
@@ -86,7 +104,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/404'
+    | '/showcase'
     | '/docs/$'
+    | '/zh-cn/showcase'
     | '/docs/'
     | '/zh-cn/'
     | '/zh-cn/docs/$'
@@ -95,7 +115,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/404'
+    | '/showcase'
     | '/docs/$'
+    | '/zh-cn/showcase'
     | '/docs'
     | '/zh-cn'
     | '/zh-cn/docs/$'
@@ -104,7 +126,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/404'
+    | '/showcase'
     | '/docs/$'
+    | '/zh-cn/showcase'
     | '/docs/'
     | '/zh-cn/'
     | '/zh-cn/docs/$'
@@ -114,7 +138,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R404Route: typeof R404Route
+  ShowcaseRoute: typeof ShowcaseRoute
   DocsSplatRoute: typeof DocsSplatRoute
+  ZhCnShowcaseRoute: typeof ZhCnShowcaseRoute
   DocsIndexRoute: typeof DocsIndexRoute
   ZhCnIndexRoute: typeof ZhCnIndexRoute
   ZhCnDocsSplatRoute: typeof ZhCnDocsSplatRoute
@@ -135,6 +161,13 @@ declare module '@tanstack/react-router' {
       path: '/404'
       fullPath: '/404'
       preLoaderRoute: typeof R404RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/showcase': {
+      id: '/showcase'
+      path: '/showcase'
+      fullPath: '/showcase'
+      preLoaderRoute: typeof ShowcaseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs/': {
@@ -158,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ZhCnIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/zh-cn/showcase': {
+      id: '/zh-cn/showcase'
+      path: '/zh-cn/showcase'
+      fullPath: '/zh-cn/showcase'
+      preLoaderRoute: typeof ZhCnShowcaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/zh-cn/docs/': {
       id: '/zh-cn/docs/'
       path: '/zh-cn/docs'
@@ -178,7 +218,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R404Route: R404Route,
+  ShowcaseRoute: ShowcaseRoute,
   DocsSplatRoute: DocsSplatRoute,
+  ZhCnShowcaseRoute: ZhCnShowcaseRoute,
   DocsIndexRoute: DocsIndexRoute,
   ZhCnIndexRoute: ZhCnIndexRoute,
   ZhCnDocsSplatRoute: ZhCnDocsSplatRoute,

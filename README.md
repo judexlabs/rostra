@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://rostra.judexlabs.com">Overview</a> &#183;
+  <a href="https://rostra.judexlabs.com/showcase">Showcase</a> &#183;
   <a href="https://rostra.judexlabs.com/docs">Docs</a> &#183;
   <a href="./INSTALL.md">Install</a> &#183;
   <a href="https://rostra.judexlabs.com/docs/rules">Rules</a> &#183;
@@ -39,6 +40,7 @@ Requires **Rust `>=1.88`** (edition 2024). `ffmpeg` is optional (falls back to l
 | Topic | Link |
 | :--- | :--- |
 | Quick start | [rostra.judexlabs.com/docs/quick-start](https://rostra.judexlabs.com/docs/quick-start) |
+| Interactive showcase & `examples/` | [rostra.judexlabs.com/showcase](https://rostra.judexlabs.com/showcase) |
 | Scene IR v1 schema | [rostra.judexlabs.com/docs/scene-ir](https://rostra.judexlabs.com/docs/scene-ir) |
 | Rules & continuity gate (18 rules) | [rostra.judexlabs.com/docs/rules](https://rostra.judexlabs.com/docs/rules) |
 | Rendering & 5-channel Control Packs | [rostra.judexlabs.com/docs/rendering-and-control-packs](https://rostra.judexlabs.com/docs/rendering-and-control-packs) |

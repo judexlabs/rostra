@@ -1,7 +1,7 @@
 import { toDocsPath, toSitePath } from '../i18n/urls.ts';
 import { ALL_DOC_SLUGS } from './docs.ts';
 
-export const STATIC_PAGE_PATHS: readonly string[] = ['/'] as const;
+export const STATIC_PAGE_PATHS: readonly string[] = ['/', '/showcase'] as const;
 
 export const EN_CANONICAL_ROUTES: readonly string[] = [
   ...STATIC_PAGE_PATHS,

@@ -19,7 +19,9 @@
 - `apps/site` (`@judexlabs/rostra-site`, `"private": true`) — standalone bilingual (`en` + `zh-cn`) product and docs site deployed to `rostra.judexlabs.com` (Cloudflare Worker `judexlabs-rostra`).
 - `specs/` — single-source rule Markdown (`rules/`), multi-file fixtures (`fixtures/`), and compiled catalog (`dist/catalog.json`).
 - `plugins/rostra/skills/stage-craft/` — compiled Craft Skill generated from `specs/rules/` (do not hand-edit).
+- `examples/` — 5 curated, zero-warning 2D/3D/Hybrid runnable example workspaces (`rostra.toml`, `scene.ts`, `rostra.scene.json`, and optional SVGs).
 - `scripts/build-specs.mjs` — zero-dependency Node 24+ spec validator and compiler (`--check` enforces zero drift).
+- `scripts/build-examples.mjs` — offline showcase compiler (`pnpm examples:build` via native `rostra` + `ffmpeg` + `cwebp`) and Node 24-only drift/budget verifier (`pnpm examples:check`).
 
 ## Public Hygiene & Engineering Rules
 
@@ -43,6 +45,8 @@ cargo test --workspace
 pnpm install --frozen-lockfile
 pnpm sdk:check
 pnpm sdk:test
+pnpm examples:check
+node --test scripts/build-examples.test.mjs
 pnpm site:dev
 pnpm site:build
 pnpm site:check

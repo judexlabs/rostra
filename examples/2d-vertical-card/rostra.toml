@@ -1,0 +1,2 @@
+default_profile = "short-vertical"
+cache_dir = ".rostra/cache"

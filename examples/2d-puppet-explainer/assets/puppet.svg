@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" width="320" height="400">
+  <g id="shadow" data-part="shadow">
+    <ellipse cx="160" cy="356" rx="82" ry="14" fill="#090d16" opacity="0.7"/>
+  </g>
+  <g id="arm_l" data-part="arm_l">
+    <rect x="68" y="188" width="36" height="96" rx="18" fill="#3b82f6" stroke="#0b0f19" stroke-width="4"/>
+    <circle cx="86" cy="286" r="18" fill="#f0c8a8" stroke="#0b0f19" stroke-width="4"/>
+  </g>
+  <g id="arm_r" data-part="arm_r">
+    <rect x="216" y="188" width="36" height="96" rx="18" fill="#3b82f6" stroke="#0b0f19" stroke-width="4"/>
+    <circle cx="234" cy="286" r="18" fill="#f0c8a8" stroke="#0b0f19" stroke-width="4"/>
+  </g>
+  <g id="torso" data-part="torso">
+    <rect x="104" y="178" width="112" height="148" rx="34" fill="#2563eb" stroke="#0b0f19" stroke-width="4"/>
+    <path d="M136 178 L160 226 L184 178 Z" fill="#e2e8f0"/>
+    <rect x="122" y="316" width="30" height="40" rx="10" fill="#1e293b" stroke="#0b0f19" stroke-width="4"/>
+    <rect x="168" y="316" width="30" height="40" rx="10" fill="#1e293b" stroke="#0b0f19" stroke-width="4"/>
+    <g id="status_check" data-layer="status_check">
+      <rect x="126" y="246" width="68" height="30" rx="15" fill="#f59e0b" stroke="#0b0f19" stroke-width="3"/>
+      <circle cx="144" cy="261" r="6" fill="#111827"/>
+      <rect x="156" y="257" width="26" height="8" rx="4" fill="#111827"/>
+    </g>
+    <g id="status_pass" data-layer="status_pass">
+      <rect x="126" y="246" width="68" height="30" rx="15" fill="#22c55e" stroke="#0b0f19" stroke-width="3"/>
+      <path d="M144 261 L155 271 L176 251" fill="none" stroke="#0b0f19" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g id="head" data-part="head">
+    <rect x="144" y="156" width="32" height="28" rx="8" fill="#e5b895"/>
+    <circle cx="160" cy="108" r="62" fill="#f0c8a8" stroke="#0b0f19" stroke-width="4"/>
+    <path d="M96 102 C94 26 226 26 224 102 C204 72 116 72 96 102 Z" fill="#1e293b" stroke="#0b0f19" stroke-width="4"/>
+    <circle cx="136" cy="108" r="7" fill="#0b0f19"/>
+    <circle cx="184" cy="108" r="7" fill="#0b0f19"/>
+    <circle cx="116" cy="122" r="9" fill="#e04f3e" opacity="0.28"/>
+    <circle cx="204" cy="122" r="9" fill="#e04f3e" opacity="0.28"/>
+    <g id="expr_calm" data-layer="expr_calm">
+      <path d="M142 132 H178" fill="none" stroke="#0b0f19" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g id="expr_smile" data-layer="expr_smile">
+      <path d="M138 128 Q160 152 182 128" fill="none" stroke="#0b0f19" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 480" width="380" height="480">
+  <g id="card_frame" data-part="card_frame">
+    <rect x="14" y="14" width="352" height="452" rx="28" fill="#171e2e" stroke="#334155" stroke-width="4"/>
+    <rect x="44" y="46" width="124" height="12" rx="6" fill="#64748b"/>
+    <circle cx="318" cy="52" r="9" fill="#e04f3e"/>
+    <circle cx="190" cy="212" r="112" fill="#0f172a" stroke="#2b364f" stroke-width="6"/>
+    <circle cx="190" cy="212" r="76" fill="none" stroke="#1e293b" stroke-width="10"/>
+  </g>
+  <g id="dial_arm" data-part="dial_arm">
+    <rect x="184" y="114" width="12" height="98" rx="6" fill="#f8fafc"/>
+    <circle cx="190" cy="116" r="13" fill="#e04f3e" stroke="#0f172a" stroke-width="4"/>
+    <circle cx="190" cy="212" r="16" fill="#e2e8f0" stroke="#0f172a" stroke-width="4"/>
+  </g>
+  <g id="phase_01" data-layer="phase_01">
+    <rect x="52" y="366" width="276" height="58" rx="16" fill="#2563eb"/>
+    <rect x="78" y="388" width="90" height="14" rx="7" fill="#f8fafc"/>
+    <rect x="184" y="388" width="44" height="14" rx="7" fill="#93c5fd"/>
+    <rect x="242" y="388" width="44" height="14" rx="7" fill="#60a5fa" opacity="0.5"/>
+  </g>
+  <g id="phase_02" data-layer="phase_02">
+    <rect x="52" y="366" width="276" height="58" rx="16" fill="#e04f3e"/>
+    <rect x="78" y="388" width="150" height="14" rx="7" fill="#f8fafc"/>
+    <rect x="242" y="388" width="44" height="14" rx="7" fill="#fecaca"/>
+  </g>
+  <g id="phase_03" data-layer="phase_03">
+    <rect x="52" y="366" width="276" height="58" rx="16" fill="#16a34a"/>
+    <rect x="78" y="388" width="208" height="14" rx="7" fill="#f8fafc"/>
+  </g>
+</svg>

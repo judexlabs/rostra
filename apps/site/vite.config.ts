@@ -25,6 +25,7 @@ const sharedIgnorePatterns = [
   '.wrangler/**',
   'src/routeTree.gen.ts',
   'src/components/ui/**',
+  'src/data/showcase-manifest.json',
   'components.json',
   'src/content/docs/**/*.mdx',
 ];

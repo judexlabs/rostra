@@ -116,15 +116,17 @@ function stripFencedCodeBlocks(markdown: string): string {
 }
 
 describe('built artifacts, sitemap, headers, and Pagefind', () => {
-  it('emits exactly 29 HTML files (14 EN + 14 ZH-CN + flat 404.html) and required static endpoints', () => {
-    expect(EXPECTED_PER_LOCALE).toBe(14);
-    expect(EXPECTED_CANONICAL).toBe(28);
-    expect(EXPECTED_HTML).toBe(29);
+  it('emits exactly 31 HTML files (15 EN + 15 ZH-CN + flat 404.html) and required static endpoints', () => {
+    expect(EXPECTED_PER_LOCALE).toBe(15);
+    expect(EXPECTED_CANONICAL).toBe(30);
+    expect(EXPECTED_HTML).toBe(31);
     expect(fs.existsSync(path.join(DIST_DIR, '404'))).toBe(false);
 
     const requiredFiles = [
       'index.html',
       'zh-cn/index.html',
+      'showcase/index.html',
+      'zh-cn/showcase/index.html',
       '404.html',
       'llms.txt',
       'llms-full.txt',
@@ -162,7 +164,7 @@ describe('built artifacts, sitemap, headers, and Pagefind', () => {
     expect(robots).not.toContain('sitemap-index.xml');
   });
 
-  it('emits 28 slashless rostra.judexlabs.com sitemap.xml entries with hreflang alternates and zero /404', () => {
+  it('emits 30 slashless rostra.judexlabs.com sitemap.xml entries with hreflang alternates and zero /404', () => {
     const xml = readDistFile('sitemap.xml');
 
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
@@ -194,7 +196,7 @@ describe('built artifacts, sitemap, headers, and Pagefind', () => {
     }
   });
 
-  it('indexes 14 en and 14 zh-cn pages in Pagefind with pagefind.js and zero pruned UI assets', () => {
+  it('indexes 15 en and 15 zh-cn pages in Pagefind with pagefind.js and zero pruned UI assets', () => {
     const pagefindDir = path.join(DIST_DIR, 'pagefind');
 
     expect(fs.existsSync(path.join(pagefindDir, 'pagefind.js'))).toBe(true);
@@ -233,6 +235,7 @@ describe('llms.txt and llms-full.txt corpora', () => {
     expect(llmsIndex).toContain(ROSTRA_SITE_DATA.sdkVersion);
     expect(llmsIndex).toContain('https://rostra.judexlabs.com/llms-full.txt');
     expect(llmsIndex).toContain('https://rostra.judexlabs.com/');
+    expect(llmsIndex).toContain('https://rostra.judexlabs.com/showcase');
     expect(llmsIndex).toContain('https://rostra.judexlabs.com/docs');
     expect(llmsIndex).toContain('https://judexlabs.com/privacy');
     expect(llmsIndex).toContain('https://github.com/judexlabs/rostra');
@@ -293,7 +296,7 @@ describe('link scoping and internal link integrity', () => {
     expect(violations).toEqual([]);
   });
 
-  it('resolves every internal <a href="/..."> and #fragment across all 28 canonical HTML pages', () => {
+  it('resolves every internal <a href="/..."> and #fragment across all 30 canonical HTML pages', () => {
     const idCache = new Map<string, Set<string>>();
     const issues: string[] = [];
 
@@ -320,6 +323,9 @@ describe('link scoping and internal link integrity', () => {
           cleanPath.endsWith('.xml') ||
           cleanPath.endsWith('.svg') ||
           cleanPath.endsWith('.png') ||
+          cleanPath.endsWith('.webp') ||
+          cleanPath.endsWith('.mp4') ||
+          cleanPath.endsWith('.glb') ||
           cleanPath.startsWith('/assets/') ||
           cleanPath.startsWith('/pagefind/')
         ) {

@@ -1,0 +1,270 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "fps": 24,
+    "name": "2d-puppet-explainer",
+    "pixelsPerUnit": 100,
+    "profile": "cinematic-16x9",
+    "resolution": [
+      960,
+      540
+    ],
+    "seed": 101
+  },
+  "look": {
+    "backgroundColor": "#101520",
+    "lighting": "flat",
+    "outline": {
+      "color": "#0b0d12",
+      "enabled": false,
+      "widthPx": 0
+    },
+    "preset": "toon-clean",
+    "toneMapping": "agx"
+  },
+  "assets": [
+    {
+      "cardMode": false,
+      "heightPx": 540,
+      "id": "stage_backdrop",
+      "svgPath": "assets/backdrop.svg",
+      "type": "vector_2d",
+      "widthPx": 960
+    },
+    {
+      "cardMode": false,
+      "heightPx": 400,
+      "id": "presenter",
+      "joints": [
+        {
+          "maxAngleDeg": 18,
+          "minAngleDeg": -18,
+          "name": "head",
+          "pivot": [
+            160,
+            166
+          ]
+        },
+        {
+          "maxAngleDeg": 45,
+          "minAngleDeg": -35,
+          "name": "arm_l",
+          "pivot": [
+            86,
+            200
+          ]
+        },
+        {
+          "maxAngleDeg": 25,
+          "minAngleDeg": -85,
+          "name": "arm_r",
+          "pivot": [
+            234,
+            200
+          ]
+        }
+      ],
+      "svgPath": "assets/puppet.svg",
+      "type": "puppet_2d",
+      "variants": {
+        "expression": [
+          "expr_calm",
+          "expr_smile"
+        ],
+        "status": [
+          "status_check",
+          "status_pass"
+        ]
+      },
+      "widthPx": 320
+    },
+    {
+      "backingColor": "#0f172af0",
+      "cardMode": false,
+      "color": "#ffffff",
+      "fontSizePx": 22,
+      "id": "caption_bar",
+      "text": "01 / Declarative 2D Vector Puppet",
+      "type": "typography"
+    }
+  ],
+  "cast": [],
+  "constraints": [],
+  "shots": [
+    {
+      "camera": {
+        "depthRange": [
+          0.1,
+          20
+        ],
+        "mode": "orthographic",
+        "orthoHeight": 5.4,
+        "position": [
+          0,
+          0,
+          5
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ]
+      },
+      "captions": [
+        {
+          "assetId": "caption_bar",
+          "endFrame": 24,
+          "startFrame": 0,
+          "text": "01 / Declarative 2D Vector Puppet"
+        },
+        {
+          "assetId": "caption_bar",
+          "endFrame": 48,
+          "startFrame": 24,
+          "text": "02 / Slot Variants & Joint Keyframes"
+        }
+      ],
+      "durationFrames": 48,
+      "id": "shot_01",
+      "primarySubject": "presenter",
+      "scale": "cu",
+      "stage": [
+        {
+          "assetId": "stage_backdrop",
+          "entityId": "backdrop",
+          "position": [
+            0,
+            0,
+            -0.5
+          ],
+          "role": "background"
+        },
+        {
+          "assetId": "presenter",
+          "boneKeyframes": {
+            "arm_l": [
+              {
+                "easing": "ease_in_out",
+                "frame": 0,
+                "rotationDeg": [
+                  0,
+                  0,
+                  8
+                ]
+              },
+              {
+                "easing": "ease_in_out",
+                "frame": 24,
+                "rotationDeg": [
+                  0,
+                  0,
+                  22
+                ]
+              },
+              {
+                "easing": "ease_in_out",
+                "frame": 47,
+                "rotationDeg": [
+                  0,
+                  0,
+                  10
+                ]
+              }
+            ],
+            "arm_r": [
+              {
+                "easing": "ease_in_out",
+                "frame": 0,
+                "rotationDeg": [
+                  0,
+                  0,
+                  -18
+                ]
+              },
+              {
+                "easing": "ease_out",
+                "frame": 18,
+                "rotationDeg": [
+                  0,
+                  0,
+                  -56
+                ]
+              },
+              {
+                "easing": "ease_in_out",
+                "frame": 36,
+                "rotationDeg": [
+                  0,
+                  0,
+                  -34
+                ]
+              },
+              {
+                "easing": "ease_in_out",
+                "frame": 47,
+                "rotationDeg": [
+                  0,
+                  0,
+                  -48
+                ]
+              }
+            ],
+            "head": [
+              {
+                "easing": "ease_in_out",
+                "frame": 0,
+                "rotationDeg": [
+                  0,
+                  0,
+                  -4
+                ]
+              },
+              {
+                "easing": "ease_in_out",
+                "frame": 24,
+                "rotationDeg": [
+                  0,
+                  0,
+                  6
+                ]
+              },
+              {
+                "easing": "ease_in_out",
+                "frame": 47,
+                "rotationDeg": [
+                  0,
+                  0,
+                  -2
+                ]
+              }
+            ]
+          },
+          "entityId": "presenter",
+          "maskColorHex": "#22c55e",
+          "position": [
+            -2.15,
+            0.2,
+            0
+          ],
+          "role": "hero",
+          "variantKeyframes": [
+            {
+              "frame": 24,
+              "slot": "expression",
+              "value": "expr_smile"
+            },
+            {
+              "frame": 24,
+              "slot": "status",
+              "value": "status_pass"
+            }
+          ],
+          "variants": {
+            "expression": "expr_calm",
+            "status": "status_check"
+          }
+        }
+      ]
+    }
+  ]
+}

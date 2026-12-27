@@ -1,0 +1,273 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "fps": 30,
+    "name": "3d-csg-turntable",
+    "pixelsPerUnit": 100,
+    "profile": "product-showcase",
+    "resolution": [
+      960,
+      540
+    ],
+    "seed": 301
+  },
+  "look": {
+    "backgroundColor": "#12161f",
+    "lighting": "studio-three-point",
+    "outline": {
+      "color": "#0b0d12",
+      "enabled": false,
+      "widthPx": 0
+    },
+    "preset": "minimal-pbr",
+    "toneMapping": "agx"
+  },
+  "assets": [
+    {
+      "id": "studio_floor",
+      "material": {
+        "color": "#1b212d",
+        "metallic": 0.04,
+        "roughness": 0.92
+      },
+      "primitive": "box",
+      "size": [
+        12,
+        0.2,
+        12
+      ],
+      "type": "parametric_3d"
+    },
+    {
+      "chamfer": 0.015,
+      "id": "plinth_base",
+      "material": {
+        "color": "#27303f",
+        "metallic": 0.18,
+        "roughness": 0.72
+      },
+      "primitive": "box",
+      "size": [
+        0.92,
+        0.08,
+        0.92
+      ],
+      "type": "parametric_3d"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "height": 0.09,
+              "offset": [
+                0,
+                0.045,
+                0
+              ],
+              "primitive": "cylinder",
+              "radius": 0.34,
+              "segments": 32
+            },
+            {
+              "height": 0.42,
+              "offset": [
+                0,
+                0.25,
+                0
+              ],
+              "primitive": "cylinder",
+              "radius": 0.21,
+              "segments": 32
+            },
+            {
+              "height": 0.56,
+              "offset": [
+                0,
+                0.29,
+                0
+              ],
+              "primitive": "cylinder",
+              "radius": 0.125,
+              "rotationDeg": [
+                0,
+                0,
+                90
+              ],
+              "segments": 28
+            }
+          ],
+          "op": "union"
+        },
+        {
+          "height": 0.62,
+          "offset": [
+            0,
+            0.25,
+            0
+          ],
+          "primitive": "cylinder",
+          "radius": 0.09,
+          "segments": 28
+        },
+        {
+          "height": 0.68,
+          "offset": [
+            0,
+            0.29,
+            0
+          ],
+          "primitive": "cylinder",
+          "radius": 0.055,
+          "rotationDeg": [
+            0,
+            0,
+            90
+          ],
+          "segments": 24
+        }
+      ],
+      "id": "hero_housing",
+      "material": {
+        "color": "#94a3b8",
+        "metallic": 0.8,
+        "roughness": 0.26
+      },
+      "op": "diff",
+      "type": "parametric_3d"
+    },
+    {
+      "children": [
+        {
+          "height": 0.075,
+          "primitive": "cylinder",
+          "radius": 0.235,
+          "segments": 32
+        },
+        {
+          "height": 0.14,
+          "primitive": "cylinder",
+          "radius": 0.095,
+          "segments": 28
+        }
+      ],
+      "id": "accent_collar",
+      "material": {
+        "color": "#e04f3e",
+        "metallic": 0.36,
+        "roughness": 0.3
+      },
+      "op": "diff",
+      "type": "parametric_3d"
+    }
+  ],
+  "cast": [],
+  "constraints": [
+    {
+      "entityId": "plinth",
+      "mode": "rest",
+      "type": "on_ground"
+    },
+    {
+      "entityId": "housing",
+      "supportId": "plinth",
+      "type": "on_top_of"
+    },
+    {
+      "entityId": "collar",
+      "supportId": "housing",
+      "type": "on_top_of"
+    }
+  ],
+  "shots": [
+    {
+      "camera": {
+        "depthRange": [
+          0.2,
+          12
+        ],
+        "endAngleDeg": 360,
+        "fovDeg": 38,
+        "mode": "orbit",
+        "orbitCenter": [
+          0,
+          0.29,
+          0
+        ],
+        "orbitRadius": 1.48,
+        "position": [
+          0,
+          0.82,
+          1.48
+        ],
+        "startAngleDeg": 0,
+        "target": [
+          0,
+          0.29,
+          0
+        ]
+      },
+      "durationFrames": 60,
+      "id": "shot_01",
+      "primarySubject": "housing",
+      "scale": "ms",
+      "stage": [
+        {
+          "assetId": "studio_floor",
+          "entityId": "floor",
+          "position": [
+            0,
+            -0.1,
+            0
+          ],
+          "role": "floor"
+        },
+        {
+          "assetId": "plinth_base",
+          "entityId": "plinth",
+          "maskColorHex": "#64748b",
+          "position": [
+            0,
+            0.04,
+            0
+          ],
+          "role": "prop"
+        },
+        {
+          "assetId": "hero_housing",
+          "entityId": "housing",
+          "maskColorHex": "#38bdf8",
+          "position": [
+            0,
+            0.08,
+            0
+          ],
+          "role": "hero"
+        },
+        {
+          "assetId": "accent_collar",
+          "entityId": "collar",
+          "maskColorHex": "#e04f3e",
+          "position": [
+            0,
+            0.5775,
+            0
+          ],
+          "role": "prop"
+        }
+      ]
+    }
+  ],
+  "outputs": {
+    "controlPack": {
+      "channels": [
+        "depth",
+        "normal",
+        "mask",
+        "camera"
+      ],
+      "dir": "out/control-pack",
+      "enabled": true
+    }
+  }
+}

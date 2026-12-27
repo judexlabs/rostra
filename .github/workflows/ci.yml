@@ -37,6 +37,10 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm sdk:check
+      - name: Verify showcase examples manifest, drift, and budgets
+        run: |
+          node scripts/build-examples.mjs --check
+          node --test scripts/build-examples.test.mjs
 
   site:
     name: Docs Site (build, check, test)
@@ -91,3 +95,9 @@ jobs:
           cargo build --bin rostra
           pnpm install --frozen-lockfile
           pnpm sdk:test
+      - name: Check curated showcase examples with rostra check
+        run: |
+          for scene in examples/*/rostra.scene.json; do
+            echo "Checking $scene"
+            ./target/debug/rostra check "$scene" --sample-step 4
+          done

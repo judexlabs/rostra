@@ -1,0 +1,1448 @@
+{
+  "schemaVersion": "1.0",
+  "generatedBy": "scripts/build-examples.mjs",
+  "totalAssetBytes": 3120703,
+  "examples": [
+    {
+      "slug": "2d-puppet-explainer",
+      "category": "2d",
+      "profile": "cinematic-16x9",
+      "aspectRatio": "16:9",
+      "resolution": [
+        960,
+        540
+      ],
+      "fps": 24,
+      "totalFrames": 48,
+      "durationSec": 2,
+      "lookPreset": "toon-clean",
+      "sourceSha256": "78e7e1323f750097c936410ed8abcb28065ef15e00d46f7b5cfda623826b0eb0",
+      "backend": "wgpu",
+      "channels": [
+        "beauty",
+        "mask"
+      ],
+      "media": {
+        "videoUrl": "/showcase/2d-puppet-explainer/beauty.mp4",
+        "posterUrl": "/showcase/2d-puppet-explainer/poster.webp"
+      },
+      "keyframes": [
+        {
+          "frameIndex": 0,
+          "frameNumber": 1,
+          "shotId": "shot_01",
+          "blake3Hash": "8ac8686d1819cc23f41b7e08c6167d2d54bdd28a4c756cc3765f8f61638e5564",
+          "channels": {
+            "beauty": "/showcase/2d-puppet-explainer/kf/000001/beauty.webp",
+            "mask": "/showcase/2d-puppet-explainer/kf/000001/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 7,
+          "frameNumber": 8,
+          "shotId": "shot_01",
+          "blake3Hash": "aba950ce02d7aa4fe68fc030fd1d5d525235d078f0fe48ab991e92bb0535c7fd",
+          "channels": {
+            "beauty": "/showcase/2d-puppet-explainer/kf/000008/beauty.webp",
+            "mask": "/showcase/2d-puppet-explainer/kf/000008/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 13,
+          "frameNumber": 14,
+          "shotId": "shot_01",
+          "blake3Hash": "e1ea7e5b654cc9bc351cff7bdb208d28f240a34b27b45a2f4e126d7638b8e83b",
+          "channels": {
+            "beauty": "/showcase/2d-puppet-explainer/kf/000014/beauty.webp",
+            "mask": "/showcase/2d-puppet-explainer/kf/000014/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 20,
+          "frameNumber": 21,
+          "shotId": "shot_01",
+          "blake3Hash": "8bd5b197efab0294d83d8e82eab1721698bc152cd05ed9cfc083100fc0c212b4",
+          "channels": {
+            "beauty": "/showcase/2d-puppet-explainer/kf/000021/beauty.webp",
+            "mask": "/showcase/2d-puppet-explainer/kf/000021/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 27,
+          "frameNumber": 28,
+          "shotId": "shot_01",
+          "blake3Hash": "fdeeed39a44f17083db3a25388944d5b72fde7f59be4c6a8e79b3fa3c49a6056",
+          "channels": {
+            "beauty": "/showcase/2d-puppet-explainer/kf/000028/beauty.webp",
+            "mask": "/showcase/2d-puppet-explainer/kf/000028/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 34,
+          "frameNumber": 35,
+          "shotId": "shot_01",
+          "blake3Hash": "826f5fa5881bfac522e12395dfe366462561f45c819365d5bd72b913191b57fd",
+          "channels": {
+            "beauty": "/showcase/2d-puppet-explainer/kf/000035/beauty.webp",
+            "mask": "/showcase/2d-puppet-explainer/kf/000035/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 40,
+          "frameNumber": 41,
+          "shotId": "shot_01",
+          "blake3Hash": "c17afbe7628c651cfe12b034a24431939cad3092aafc4e8b58117229874495d6",
+          "channels": {
+            "beauty": "/showcase/2d-puppet-explainer/kf/000041/beauty.webp",
+            "mask": "/showcase/2d-puppet-explainer/kf/000041/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 47,
+          "frameNumber": 48,
+          "shotId": "shot_01",
+          "blake3Hash": "aeea35af9e42fb42b00f1265b51b4605e207b25933b909ad65af3fcd2f33acd4",
+          "channels": {
+            "beauty": "/showcase/2d-puppet-explainer/kf/000048/beauty.webp",
+            "mask": "/showcase/2d-puppet-explainer/kf/000048/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        }
+      ],
+      "gateReport": {
+        "status": "pass",
+        "profile": "cinematic-16x9",
+        "errorCount": 0,
+        "warnCount": 0,
+        "rulesEvaluated": 18,
+        "skippedChecks": []
+      },
+      "sources": {
+        "sceneJson": "{\n  \"schemaVersion\": \"1.0\",\n  \"project\": {\n    \"fps\": 24,\n    \"name\": \"2d-puppet-explainer\",\n    \"pixelsPerUnit\": 100,\n    \"profile\": \"cinematic-16x9\",\n    \"resolution\": [\n      960,\n      540\n    ],\n    \"seed\": 101\n  },\n  \"look\": {\n    \"backgroundColor\": \"#101520\",\n    \"lighting\": \"flat\",\n    \"outline\": {\n      \"color\": \"#0b0d12\",\n      \"enabled\": false,\n      \"widthPx\": 0\n    },\n    \"preset\": \"toon-clean\",\n    \"toneMapping\": \"agx\"\n  },\n  \"assets\": [\n    {\n      \"cardMode\": false,\n      \"heightPx\": 540,\n      \"id\": \"stage_backdrop\",\n      \"svgPath\": \"assets/backdrop.svg\",\n      \"type\": \"vector_2d\",\n      \"widthPx\": 960\n    },\n    {\n      \"cardMode\": false,\n      \"heightPx\": 400,\n      \"id\": \"presenter\",\n      \"joints\": [\n        {\n          \"maxAngleDeg\": 18,\n          \"minAngleDeg\": -18,\n          \"name\": \"head\",\n          \"pivot\": [\n            160,\n            166\n          ]\n        },\n        {\n          \"maxAngleDeg\": 45,\n          \"minAngleDeg\": -35,\n          \"name\": \"arm_l\",\n          \"pivot\": [\n            86,\n            200\n          ]\n        },\n        {\n          \"maxAngleDeg\": 25,\n          \"minAngleDeg\": -85,\n          \"name\": \"arm_r\",\n          \"pivot\": [\n            234,\n            200\n          ]\n        }\n      ],\n      \"svgPath\": \"assets/puppet.svg\",\n      \"type\": \"puppet_2d\",\n      \"variants\": {\n        \"expression\": [\n          \"expr_calm\",\n          \"expr_smile\"\n        ],\n        \"status\": [\n          \"status_check\",\n          \"status_pass\"\n        ]\n      },\n      \"widthPx\": 320\n    },\n    {\n      \"backingColor\": \"#0f172af0\",\n      \"cardMode\": false,\n      \"color\": \"#ffffff\",\n      \"fontSizePx\": 22,\n      \"id\": \"caption_bar\",\n      \"text\": \"01 / Declarative 2D Vector Puppet\",\n      \"type\": \"typography\"\n    }\n  ],\n  \"cast\": [],\n  \"constraints\": [],\n  \"shots\": [\n    {\n      \"camera\": {\n        \"depthRange\": [\n          0.1,\n          20\n        ],\n        \"mode\": \"orthographic\",\n        \"orthoHeight\": 5.4,\n        \"position\": [\n          0,\n          0,\n          5\n        ],\n        \"target\": [\n          0,\n          0,\n          0\n        ]\n      },\n      \"captions\": [\n        {\n          \"assetId\": \"caption_bar\",\n          \"endFrame\": 24,\n          \"startFrame\": 0,\n          \"text\": \"01 / Declarative 2D Vector Puppet\"\n        },\n        {\n          \"assetId\": \"caption_bar\",\n          \"endFrame\": 48,\n          \"startFrame\": 24,\n          \"text\": \"02 / Slot Variants & Joint Keyframes\"\n        }\n      ],\n      \"durationFrames\": 48,\n      \"id\": \"shot_01\",\n      \"primarySubject\": \"presenter\",\n      \"scale\": \"cu\",\n      \"stage\": [\n        {\n          \"assetId\": \"stage_backdrop\",\n          \"entityId\": \"backdrop\",\n          \"position\": [\n            0,\n            0,\n            -0.5\n          ],\n          \"role\": \"background\"\n        },\n        {\n          \"assetId\": \"presenter\",\n          \"boneKeyframes\": {\n            \"arm_l\": [\n              {\n                \"easing\": \"ease_in_out\",\n                \"frame\": 0,\n                \"rotationDeg\": [\n                  0,\n                  0,\n                  8\n                ]\n              },\n              {\n                \"easing\": \"ease_in_out\",\n                \"frame\": 24,\n                \"rotationDeg\": [\n                  0,\n                  0,\n                  22\n                ]\n              },\n              {\n                \"easing\": \"ease_in_out\",\n                \"frame\": 47,\n                \"rotationDeg\": [\n                  0,\n                  0,\n                  10\n                ]\n              }\n            ],\n            \"arm_r\": [\n              {\n                \"easing\": \"ease_in_out\",\n                \"frame\": 0,\n                \"rotationDeg\": [\n                  0,\n                  0,\n                  -18\n                ]\n              },\n              {\n                \"easing\": \"ease_out\",\n                \"frame\": 18,\n                \"rotationDeg\": [\n                  0,\n                  0,\n                  -56\n                ]\n              },\n              {\n                \"easing\": \"ease_in_out\",\n                \"frame\": 36,\n                \"rotationDeg\": [\n                  0,\n                  0,\n                  -34\n                ]\n              },\n              {\n                \"easing\": \"ease_in_out\",\n                \"frame\": 47,\n                \"rotationDeg\": [\n                  0,\n                  0,\n                  -48\n                ]\n              }\n            ],\n            \"head\": [\n              {\n                \"easing\": \"ease_in_out\",\n                \"frame\": 0,\n                \"rotationDeg\": [\n                  0,\n                  0,\n                  -4\n                ]\n              },\n              {\n                \"easing\": \"ease_in_out\",\n                \"frame\": 24,\n                \"rotationDeg\": [\n                  0,\n                  0,\n                  6\n                ]\n              },\n              {\n                \"easing\": \"ease_in_out\",\n                \"frame\": 47,\n                \"rotationDeg\": [\n                  0,\n                  0,\n                  -2\n                ]\n              }\n            ]\n          },\n          \"entityId\": \"presenter\",\n          \"maskColorHex\": \"#22c55e\",\n          \"position\": [\n            -2.15,\n            0.2,\n            0\n          ],\n          \"role\": \"hero\",\n          \"variantKeyframes\": [\n            {\n              \"frame\": 24,\n              \"slot\": \"expression\",\n              \"value\": \"expr_smile\"\n            },\n            {\n              \"frame\": 24,\n              \"slot\": \"status\",\n              \"value\": \"status_pass\"\n            }\n          ],\n          \"variants\": {\n            \"expression\": \"expr_calm\",\n            \"status\": \"status_check\"\n          }\n        }\n      ]\n    }\n  ]\n}\n",
+        "sdkTs": "import { createScene, puppet2d, serializeScene, shot, vector2d } from '@judexlabs/rostra';\n\nexport function buildScene() {\n  return createScene('2d-puppet-explainer', 'cinematic-16x9')\n    .seed(101)\n    .fps(24)\n    .resolution(960, 540)\n    .look({\n      preset: 'toon-clean',\n      toneMapping: 'agx',\n      lighting: 'flat',\n      backgroundColor: '#101520',\n      outline: { enabled: false, widthPx: 0, color: '#0b0d12' },\n    })\n    .asset(vector2d('stage_backdrop').svgPath('assets/backdrop.svg').size(960, 540).cardMode(false))\n    .asset(\n      puppet2d('presenter')\n        .svgPath('assets/puppet.svg')\n        .size(320, 400)\n        .cardMode(false)\n        .joint({ name: 'head', pivot: [160, 166], minAngleDeg: -18, maxAngleDeg: 18 })\n        .joint({ name: 'arm_l', pivot: [86, 200], minAngleDeg: -35, maxAngleDeg: 45 })\n        .joint({ name: 'arm_r', pivot: [234, 200], minAngleDeg: -85, maxAngleDeg: 25 })\n        .variant('expression', ['expr_calm', 'expr_smile'])\n        .variant('status', ['status_check', 'status_pass']),\n    )\n    .asset({\n      id: 'caption_bar',\n      type: 'typography',\n      text: '01 / Declarative 2D Vector Puppet',\n      fontSizePx: 22,\n      color: '#ffffff',\n      backingColor: '#0f172af0',\n      cardMode: false,\n    })\n    .shot(\n      shot('shot_01')\n        .durationFrames(48)\n        .scale('cu')\n        .primarySubject('presenter')\n        .camera({\n          mode: 'orthographic',\n          position: [0, 0, 5],\n          target: [0, 0, 0],\n          orthoHeight: 5.4,\n          depthRange: [0.1, 20],\n        })\n        .stage({\n          entityId: 'backdrop',\n          assetId: 'stage_backdrop',\n          role: 'background',\n          position: [0, 0, -0.5],\n        })\n        .stage({\n          entityId: 'presenter',\n          assetId: 'presenter',\n          role: 'hero',\n          maskColorHex: '#22c55e',\n          position: [-2.15, 0.2, 0],\n          boneKeyframes: {\n            head: [\n              { frame: 0, rotationDeg: [0, 0, -4], easing: 'ease_in_out' },\n              { frame: 24, rotationDeg: [0, 0, 6], easing: 'ease_in_out' },\n              { frame: 47, rotationDeg: [0, 0, -2], easing: 'ease_in_out' },\n            ],\n            arm_l: [\n              { frame: 0, rotationDeg: [0, 0, 8], easing: 'ease_in_out' },\n              { frame: 24, rotationDeg: [0, 0, 22], easing: 'ease_in_out' },\n              { frame: 47, rotationDeg: [0, 0, 10], easing: 'ease_in_out' },\n            ],\n            arm_r: [\n              { frame: 0, rotationDeg: [0, 0, -18], easing: 'ease_in_out' },\n              { frame: 18, rotationDeg: [0, 0, -56], easing: 'ease_out' },\n              { frame: 36, rotationDeg: [0, 0, -34], easing: 'ease_in_out' },\n              { frame: 47, rotationDeg: [0, 0, -48], easing: 'ease_in_out' },\n            ],\n          },\n          variants: {\n            expression: 'expr_calm',\n            status: 'status_check',\n          },\n          variantKeyframes: [\n            { frame: 24, slot: 'expression', value: 'expr_smile' },\n            { frame: 24, slot: 'status', value: 'status_pass' },\n          ],\n        })\n        .caption({\n          text: '01 / Declarative 2D Vector Puppet',\n          startFrame: 0,\n          endFrame: 24,\n          assetId: 'caption_bar',\n        })\n        .caption({\n          text: '02 / Slot Variants & Joint Keyframes',\n          startFrame: 24,\n          endFrame: 48,\n          assetId: 'caption_bar',\n        }),\n    );\n}\n\nif (import.meta.main) {\n  process.stdout.write(serializeScene(buildScene()));\n}\n",
+        "cliCommands": {
+          "check": "rostra check examples/2d-puppet-explainer/rostra.scene.json",
+          "render": "rostra render examples/2d-puppet-explainer/rostra.scene.json --out out/beauty.mp4 --control-pack out/control-pack"
+        }
+      }
+    },
+    {
+      "slug": "2d-vertical-card",
+      "category": "2d",
+      "profile": "short-vertical",
+      "aspectRatio": "9:16",
+      "resolution": [
+        540,
+        960
+      ],
+      "fps": 30,
+      "totalFrames": 60,
+      "durationSec": 2,
+      "lookPreset": "toon-clean",
+      "sourceSha256": "1ae2c17b55f8e8733e5fbbcb491d71901178f6e5ae31156b9fa111ea4f090874",
+      "backend": "wgpu",
+      "channels": [
+        "beauty",
+        "mask"
+      ],
+      "media": {
+        "videoUrl": "/showcase/2d-vertical-card/beauty.mp4",
+        "posterUrl": "/showcase/2d-vertical-card/poster.webp"
+      },
+      "keyframes": [
+        {
+          "frameIndex": 0,
+          "frameNumber": 1,
+          "shotId": "shot_01",
+          "blake3Hash": "cc362f27795283c5772e529b7ee6ba8f2c886aead50768a2e86461d7c3efc7be",
+          "channels": {
+            "beauty": "/showcase/2d-vertical-card/kf/000001/beauty.webp",
+            "mask": "/showcase/2d-vertical-card/kf/000001/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 8,
+          "frameNumber": 9,
+          "shotId": "shot_01",
+          "blake3Hash": "755129c142207718c67e49ae073130baefa4e40c93bc4c8e3fb04ffa7a2596a4",
+          "channels": {
+            "beauty": "/showcase/2d-vertical-card/kf/000009/beauty.webp",
+            "mask": "/showcase/2d-vertical-card/kf/000009/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 17,
+          "frameNumber": 18,
+          "shotId": "shot_01",
+          "blake3Hash": "f6e1763ce4dbcf5ccc19c2f5c276a2a9fb74021fa962c456ae382439a5c13b3b",
+          "channels": {
+            "beauty": "/showcase/2d-vertical-card/kf/000018/beauty.webp",
+            "mask": "/showcase/2d-vertical-card/kf/000018/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 25,
+          "frameNumber": 26,
+          "shotId": "shot_01",
+          "blake3Hash": "fed0b99c945dbc529743d10fe618c2667bc96e6b09a0b235f3a8940a66e0aa86",
+          "channels": {
+            "beauty": "/showcase/2d-vertical-card/kf/000026/beauty.webp",
+            "mask": "/showcase/2d-vertical-card/kf/000026/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 34,
+          "frameNumber": 35,
+          "shotId": "shot_01",
+          "blake3Hash": "5355d698c9bdb4a2ebde7151717bfe95e46977f5742be5f4f15c40dd2a2d1d16",
+          "channels": {
+            "beauty": "/showcase/2d-vertical-card/kf/000035/beauty.webp",
+            "mask": "/showcase/2d-vertical-card/kf/000035/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 42,
+          "frameNumber": 43,
+          "shotId": "shot_01",
+          "blake3Hash": "c241967c560d054daae0b51514f9acac1120331ab8ea8c335e68c3a3bbb28586",
+          "channels": {
+            "beauty": "/showcase/2d-vertical-card/kf/000043/beauty.webp",
+            "mask": "/showcase/2d-vertical-card/kf/000043/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 51,
+          "frameNumber": 52,
+          "shotId": "shot_01",
+          "blake3Hash": "5da7af6b304a42bb5f9cdeadd40f3ccd8925b247087a5cf2bf7f9fd83ce5b641",
+          "channels": {
+            "beauty": "/showcase/2d-vertical-card/kf/000052/beauty.webp",
+            "mask": "/showcase/2d-vertical-card/kf/000052/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 59,
+          "frameNumber": 60,
+          "shotId": "shot_01",
+          "blake3Hash": "56ad2cf64923d42ecc500d729f956dc87183f54d1cc9141213a07ec358b9b65e",
+          "channels": {
+            "beauty": "/showcase/2d-vertical-card/kf/000060/beauty.webp",
+            "mask": "/showcase/2d-vertical-card/kf/000060/mask.webp"
+          },
+          "camera": {
+            "mode": "orthographic",
+            "position": [
+              0,
+              0,
+              5
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fovDeg": 45
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        }
+      ],
+      "gateReport": {
+        "status": "pass",
+        "profile": "short-vertical",
+        "errorCount": 0,
+        "warnCount": 0,
+        "rulesEvaluated": 18,
+        "skippedChecks": []
+      },
+      "sources": {
+        "sceneJson": "{\n  \"schemaVersion\": \"1.0\",\n  \"project\": {\n    \"fps\": 30,\n    \"name\": \"2d-vertical-card\",\n    \"pixelsPerUnit\": 100,\n    \"profile\": \"short-vertical\",\n    \"resolution\": [\n      540,\n      960\n    ],\n    \"seed\": 102\n  },\n  \"look\": {\n    \"backgroundColor\": \"#0e131d\",\n    \"lighting\": \"flat\",\n    \"outline\": {\n      \"color\": \"#0b0d12\",\n      \"enabled\": false,\n      \"widthPx\": 0\n    },\n    \"preset\": \"toon-clean\",\n    \"toneMapping\": \"agx\"\n  },\n  \"assets\": [\n    {\n      \"cardMode\": false,\n      \"heightPx\": 480,\n      \"id\": \"motion_card\",\n      \"joints\": [\n        {\n          \"maxAngleDeg\": 360,\n          \"minAngleDeg\": 0,\n          \"name\": \"dial_arm\",\n          \"pivot\": [\n            190,\n            212\n          ]\n        }\n      ],\n      \"svgPath\": \"assets/card_graphic.svg\",\n      \"type\": \"puppet_2d\",\n      \"variants\": {\n        \"phase\": [\n          \"phase_01\",\n          \"phase_02\",\n          \"phase_03\"\n        ]\n      },\n      \"widthPx\": 380\n    },\n    {\n      \"backingColor\": \"#0f172af0\",\n      \"cardMode\": false,\n      \"color\": \"#ffffff\",\n      \"fontSizePx\": 22,\n      \"id\": \"vertical_caption\",\n      \"text\": \"Safe Margins: 8% / 5% / 12% / 20%\",\n      \"type\": \"typography\"\n    }\n  ],\n  \"cast\": [],\n  \"constraints\": [],\n  \"shots\": [\n    {\n      \"camera\": {\n        \"depthRange\": [\n          0.1,\n          20\n        ],\n        \"mode\": \"orthographic\",\n        \"orthoHeight\": 9.6,\n        \"position\": [\n          0,\n          0,\n          5\n        ],\n        \"target\": [\n          0,\n          0,\n          0\n        ]\n      },\n      \"captions\": [\n        {\n          \"assetId\": \"vertical_caption\",\n          \"endFrame\": 30,\n          \"startFrame\": 0,\n          \"text\": \"9:16 Vertical Gate / WCAG >= 4.5\"\n        },\n        {\n          \"assetId\": \"vertical_caption\",\n          \"endFrame\": 60,\n          \"startFrame\": 30,\n          \"text\": \"Bottom 20% Reserved & Cleared\"\n        }\n      ],\n      \"durationFrames\": 60,\n      \"id\": \"shot_01\",\n      \"primarySubject\": \"card\",\n      \"scale\": \"mcu\",\n      \"stage\": [\n        {\n          \"assetId\": \"motion_card\",\n          \"boneKeyframes\": {\n            \"dial_arm\": [\n              {\n                \"easing\": \"linear\",\n                \"frame\": 0,\n                \"rotationDeg\": [\n                  0,\n                  0,\n                  0\n                ]\n              },\n              {\n                \"easing\": \"ease_in_out\",\n                \"frame\": 30,\n                \"rotationDeg\": [\n                  0,\n                  0,\n                  145\n                ]\n              },\n              {\n                \"easing\": \"ease_in_out\",\n                \"frame\": 59,\n                \"rotationDeg\": [\n                  0,\n                  0,\n                  300\n                ]\n              }\n            ]\n          },\n          \"entityId\": \"card\",\n          \"keyframes\": [\n            {\n              \"easing\": \"ease_in_out\",\n              \"frame\": 0,\n              \"position\": [\n                -0.15,\n                0.62,\n                0\n              ]\n            },\n            {\n              \"easing\": \"ease_in_out\",\n              \"frame\": 30,\n              \"position\": [\n                -0.15,\n                0.88,\n                0\n              ]\n            },\n            {\n              \"easing\": \"ease_in_out\",\n              \"frame\": 59,\n              \"position\": [\n                -0.15,\n                0.64,\n                0\n              ]\n            }\n          ],\n          \"maskColorHex\": \"#38bdf8\",\n          \"position\": [\n            -0.15,\n            0.72,\n            0\n          ],\n          \"role\": \"hero\",\n          \"variantKeyframes\": [\n            {\n              \"frame\": 20,\n              \"slot\": \"phase\",\n              \"value\": \"phase_02\"\n            },\n            {\n              \"frame\": 40,\n              \"slot\": \"phase\",\n              \"value\": \"phase_03\"\n            }\n          ],\n          \"variants\": {\n            \"phase\": \"phase_01\"\n          }\n        }\n      ]\n    }\n  ]\n}\n",
+        "sdkTs": "import { createScene, puppet2d, serializeScene, shot } from '@judexlabs/rostra';\n\nexport function buildScene() {\n  return createScene('2d-vertical-card', 'short-vertical')\n    .seed(102)\n    .fps(30)\n    .resolution(540, 960)\n    .look({\n      preset: 'toon-clean',\n      toneMapping: 'agx',\n      lighting: 'flat',\n      backgroundColor: '#0e131d',\n      outline: { enabled: false, widthPx: 0, color: '#0b0d12' },\n    })\n    .asset(\n      puppet2d('motion_card')\n        .svgPath('assets/card_graphic.svg')\n        .size(380, 480)\n        .cardMode(false)\n        .joint({ name: 'dial_arm', pivot: [190, 212], minAngleDeg: 0, maxAngleDeg: 360 })\n        .variant('phase', ['phase_01', 'phase_02', 'phase_03']),\n    )\n    .asset({\n      id: 'vertical_caption',\n      type: 'typography',\n      text: 'Safe Margins: 8% / 5% / 12% / 20%',\n      fontSizePx: 22,\n      color: '#ffffff',\n      backingColor: '#0f172af0',\n      cardMode: false,\n    })\n    .shot(\n      shot('shot_01')\n        .durationFrames(60)\n        .scale('mcu')\n        .primarySubject('card')\n        .camera({\n          mode: 'orthographic',\n          position: [0, 0, 5],\n          target: [0, 0, 0],\n          orthoHeight: 9.6,\n          depthRange: [0.1, 20],\n        })\n        .stage({\n          entityId: 'card',\n          assetId: 'motion_card',\n          role: 'hero',\n          maskColorHex: '#38bdf8',\n          position: [-0.15, 0.72, 0],\n          keyframes: [\n            { frame: 0, position: [-0.15, 0.62, 0], easing: 'ease_in_out' },\n            { frame: 30, position: [-0.15, 0.88, 0], easing: 'ease_in_out' },\n            { frame: 59, position: [-0.15, 0.64, 0], easing: 'ease_in_out' },\n          ],\n          boneKeyframes: {\n            dial_arm: [\n              { frame: 0, rotationDeg: [0, 0, 0], easing: 'linear' },\n              { frame: 30, rotationDeg: [0, 0, 145], easing: 'ease_in_out' },\n              { frame: 59, rotationDeg: [0, 0, 300], easing: 'ease_in_out' },\n            ],\n          },\n          variants: { phase: 'phase_01' },\n          variantKeyframes: [\n            { frame: 20, slot: 'phase', value: 'phase_02' },\n            { frame: 40, slot: 'phase', value: 'phase_03' },\n          ],\n        })\n        .caption({\n          text: '9:16 Vertical Gate / WCAG >= 4.5',\n          startFrame: 0,\n          endFrame: 30,\n          assetId: 'vertical_caption',\n        })\n        .caption({\n          text: 'Bottom 20% Reserved & Cleared',\n          startFrame: 30,\n          endFrame: 60,\n          assetId: 'vertical_caption',\n        }),\n    );\n}\n\nif (import.meta.main) {\n  process.stdout.write(serializeScene(buildScene()));\n}\n",
+        "cliCommands": {
+          "check": "rostra check examples/2d-vertical-card/rostra.scene.json",
+          "render": "rostra render examples/2d-vertical-card/rostra.scene.json --out out/beauty.mp4 --control-pack out/control-pack"
+        }
+      }
+    },
+    {
+      "slug": "3d-csg-turntable",
+      "category": "3d",
+      "profile": "product-showcase",
+      "aspectRatio": "16:9",
+      "resolution": [
+        960,
+        540
+      ],
+      "fps": 30,
+      "totalFrames": 60,
+      "durationSec": 2,
+      "lookPreset": "minimal-pbr",
+      "sourceSha256": "b3010b00f5101957c22be26b8fa5438756e3ed40808f8f3e1a5a8341cdcc2858",
+      "backend": "wgpu",
+      "channels": [
+        "beauty",
+        "depth",
+        "normal",
+        "mask"
+      ],
+      "media": {
+        "videoUrl": "/showcase/3d-csg-turntable/beauty.mp4",
+        "posterUrl": "/showcase/3d-csg-turntable/poster.webp",
+        "turntableUrls": [
+          "/showcase/3d-csg-turntable/turntable/00.webp",
+          "/showcase/3d-csg-turntable/turntable/01.webp",
+          "/showcase/3d-csg-turntable/turntable/02.webp",
+          "/showcase/3d-csg-turntable/turntable/03.webp",
+          "/showcase/3d-csg-turntable/turntable/04.webp",
+          "/showcase/3d-csg-turntable/turntable/05.webp",
+          "/showcase/3d-csg-turntable/turntable/06.webp",
+          "/showcase/3d-csg-turntable/turntable/07.webp",
+          "/showcase/3d-csg-turntable/turntable/08.webp",
+          "/showcase/3d-csg-turntable/turntable/09.webp",
+          "/showcase/3d-csg-turntable/turntable/10.webp",
+          "/showcase/3d-csg-turntable/turntable/11.webp",
+          "/showcase/3d-csg-turntable/turntable/12.webp",
+          "/showcase/3d-csg-turntable/turntable/13.webp",
+          "/showcase/3d-csg-turntable/turntable/14.webp",
+          "/showcase/3d-csg-turntable/turntable/15.webp",
+          "/showcase/3d-csg-turntable/turntable/16.webp",
+          "/showcase/3d-csg-turntable/turntable/17.webp",
+          "/showcase/3d-csg-turntable/turntable/18.webp",
+          "/showcase/3d-csg-turntable/turntable/19.webp",
+          "/showcase/3d-csg-turntable/turntable/20.webp",
+          "/showcase/3d-csg-turntable/turntable/21.webp",
+          "/showcase/3d-csg-turntable/turntable/22.webp",
+          "/showcase/3d-csg-turntable/turntable/23.webp"
+        ],
+        "fourViewUrl": "/showcase/3d-csg-turntable/4view.webp",
+        "glbUrl": "/showcase/3d-csg-turntable/model.glb",
+        "glbBytes": 145760
+      },
+      "keyframes": [
+        {
+          "frameIndex": 0,
+          "frameNumber": 1,
+          "shotId": "shot_01",
+          "blake3Hash": "3edddabe28bb10655287ca490bb5c69189ff914f02d869dbe4233f390e047c74",
+          "channels": {
+            "beauty": "/showcase/3d-csg-turntable/kf/000001/beauty.webp",
+            "depth": "/showcase/3d-csg-turntable/kf/000001/depth.webp",
+            "normal": "/showcase/3d-csg-turntable/kf/000001/normal.webp",
+            "mask": "/showcase/3d-csg-turntable/kf/000001/mask.webp"
+          },
+          "camera": {
+            "mode": "orbit",
+            "position": [
+              0,
+              0.82,
+              1.48
+            ],
+            "target": [
+              0,
+              0.29,
+              0
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 8,
+          "frameNumber": 9,
+          "shotId": "shot_01",
+          "blake3Hash": "47a7d03750d9051b82c78a9d67bd777a1aa68ce3901a4c204f42fbe24c9b83bb",
+          "channels": {
+            "beauty": "/showcase/3d-csg-turntable/kf/000009/beauty.webp",
+            "depth": "/showcase/3d-csg-turntable/kf/000009/depth.webp",
+            "normal": "/showcase/3d-csg-turntable/kf/000009/normal.webp",
+            "mask": "/showcase/3d-csg-turntable/kf/000009/mask.webp"
+          },
+          "camera": {
+            "mode": "orbit",
+            "position": [
+              1.114,
+              0.82,
+              0.975
+            ],
+            "target": [
+              0,
+              0.29,
+              0
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 17,
+          "frameNumber": 18,
+          "shotId": "shot_01",
+          "blake3Hash": "0a4c7b0a3f978835d0041c7d815a27fb2dd2b75a11d9eb671cdbb9a6b50e9287",
+          "channels": {
+            "beauty": "/showcase/3d-csg-turntable/kf/000018/beauty.webp",
+            "depth": "/showcase/3d-csg-turntable/kf/000018/depth.webp",
+            "normal": "/showcase/3d-csg-turntable/kf/000018/normal.webp",
+            "mask": "/showcase/3d-csg-turntable/kf/000018/mask.webp"
+          },
+          "camera": {
+            "mode": "orbit",
+            "position": [
+              1.438,
+              0.82,
+              -0.351
+            ],
+            "target": [
+              0,
+              0.29,
+              0
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 25,
+          "frameNumber": 26,
+          "shotId": "shot_01",
+          "blake3Hash": "b8458c1b6d4cd80a633b15ee406a19fa04cd4f7fe8f6c51eca09ae5630e418e1",
+          "channels": {
+            "beauty": "/showcase/3d-csg-turntable/kf/000026/beauty.webp",
+            "depth": "/showcase/3d-csg-turntable/kf/000026/depth.webp",
+            "normal": "/showcase/3d-csg-turntable/kf/000026/normal.webp",
+            "mask": "/showcase/3d-csg-turntable/kf/000026/mask.webp"
+          },
+          "camera": {
+            "mode": "orbit",
+            "position": [
+              0.682,
+              0.82,
+              -1.313
+            ],
+            "target": [
+              0,
+              0.29,
+              0
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 34,
+          "frameNumber": 35,
+          "shotId": "shot_01",
+          "blake3Hash": "6bc7547995e7d6ee080fb9aacbbf1ff2f66b7f05271751df58854250c2de38fc",
+          "channels": {
+            "beauty": "/showcase/3d-csg-turntable/kf/000035/beauty.webp",
+            "depth": "/showcase/3d-csg-turntable/kf/000035/depth.webp",
+            "normal": "/showcase/3d-csg-turntable/kf/000035/normal.webp",
+            "mask": "/showcase/3d-csg-turntable/kf/000035/mask.webp"
+          },
+          "camera": {
+            "mode": "orbit",
+            "position": [
+              -0.682,
+              0.82,
+              -1.313
+            ],
+            "target": [
+              0,
+              0.29,
+              0
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 42,
+          "frameNumber": 43,
+          "shotId": "shot_01",
+          "blake3Hash": "5430767cd5f3e5962ddcf9ff61df04c505193505f3367693bc1197a39fad291a",
+          "channels": {
+            "beauty": "/showcase/3d-csg-turntable/kf/000043/beauty.webp",
+            "depth": "/showcase/3d-csg-turntable/kf/000043/depth.webp",
+            "normal": "/showcase/3d-csg-turntable/kf/000043/normal.webp",
+            "mask": "/showcase/3d-csg-turntable/kf/000043/mask.webp"
+          },
+          "camera": {
+            "mode": "orbit",
+            "position": [
+              -1.438,
+              0.82,
+              -0.351
+            ],
+            "target": [
+              0,
+              0.29,
+              0
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 51,
+          "frameNumber": 52,
+          "shotId": "shot_01",
+          "blake3Hash": "4f871da69d1bdabe0ddc39cd82ce6d2e5c04703e3e7481826dbb5710371e5a98",
+          "channels": {
+            "beauty": "/showcase/3d-csg-turntable/kf/000052/beauty.webp",
+            "depth": "/showcase/3d-csg-turntable/kf/000052/depth.webp",
+            "normal": "/showcase/3d-csg-turntable/kf/000052/normal.webp",
+            "mask": "/showcase/3d-csg-turntable/kf/000052/mask.webp"
+          },
+          "camera": {
+            "mode": "orbit",
+            "position": [
+              -1.114,
+              0.82,
+              0.975
+            ],
+            "target": [
+              0,
+              0.29,
+              0
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        },
+        {
+          "frameIndex": 59,
+          "frameNumber": 60,
+          "shotId": "shot_01",
+          "blake3Hash": "03657bf8f64bf9137e1296e062c413086c183b88d413e97962602df4648f590c",
+          "channels": {
+            "beauty": "/showcase/3d-csg-turntable/kf/000060/beauty.webp",
+            "depth": "/showcase/3d-csg-turntable/kf/000060/depth.webp",
+            "normal": "/showcase/3d-csg-turntable/kf/000060/normal.webp",
+            "mask": "/showcase/3d-csg-turntable/kf/000060/mask.webp"
+          },
+          "camera": {
+            "mode": "orbit",
+            "position": [
+              0,
+              0.82,
+              1.48
+            ],
+            "target": [
+              0,
+              0.29,
+              0
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 0,
+            "visibleKeypoints": 0
+          }
+        }
+      ],
+      "gateReport": {
+        "status": "pass",
+        "profile": "product-showcase",
+        "errorCount": 0,
+        "warnCount": 0,
+        "rulesEvaluated": 18,
+        "skippedChecks": []
+      },
+      "sources": {
+        "sceneJson": "{\n  \"schemaVersion\": \"1.0\",\n  \"project\": {\n    \"fps\": 30,\n    \"name\": \"3d-csg-turntable\",\n    \"pixelsPerUnit\": 100,\n    \"profile\": \"product-showcase\",\n    \"resolution\": [\n      960,\n      540\n    ],\n    \"seed\": 301\n  },\n  \"look\": {\n    \"backgroundColor\": \"#12161f\",\n    \"lighting\": \"studio-three-point\",\n    \"outline\": {\n      \"color\": \"#0b0d12\",\n      \"enabled\": false,\n      \"widthPx\": 0\n    },\n    \"preset\": \"minimal-pbr\",\n    \"toneMapping\": \"agx\"\n  },\n  \"assets\": [\n    {\n      \"id\": \"studio_floor\",\n      \"material\": {\n        \"color\": \"#1b212d\",\n        \"metallic\": 0.04,\n        \"roughness\": 0.92\n      },\n      \"primitive\": \"box\",\n      \"size\": [\n        12,\n        0.2,\n        12\n      ],\n      \"type\": \"parametric_3d\"\n    },\n    {\n      \"chamfer\": 0.015,\n      \"id\": \"plinth_base\",\n      \"material\": {\n        \"color\": \"#27303f\",\n        \"metallic\": 0.18,\n        \"roughness\": 0.72\n      },\n      \"primitive\": \"box\",\n      \"size\": [\n        0.92,\n        0.08,\n        0.92\n      ],\n      \"type\": \"parametric_3d\"\n    },\n    {\n      \"children\": [\n        {\n          \"children\": [\n            {\n              \"height\": 0.09,\n              \"offset\": [\n                0,\n                0.045,\n                0\n              ],\n              \"primitive\": \"cylinder\",\n              \"radius\": 0.34,\n              \"segments\": 32\n            },\n            {\n              \"height\": 0.42,\n              \"offset\": [\n                0,\n                0.25,\n                0\n              ],\n              \"primitive\": \"cylinder\",\n              \"radius\": 0.21,\n              \"segments\": 32\n            },\n            {\n              \"height\": 0.56,\n              \"offset\": [\n                0,\n                0.29,\n                0\n              ],\n              \"primitive\": \"cylinder\",\n              \"radius\": 0.125,\n              \"rotationDeg\": [\n                0,\n                0,\n                90\n              ],\n              \"segments\": 28\n            }\n          ],\n          \"op\": \"union\"\n        },\n        {\n          \"height\": 0.62,\n          \"offset\": [\n            0,\n            0.25,\n            0\n          ],\n          \"primitive\": \"cylinder\",\n          \"radius\": 0.09,\n          \"segments\": 28\n        },\n        {\n          \"height\": 0.68,\n          \"offset\": [\n            0,\n            0.29,\n            0\n          ],\n          \"primitive\": \"cylinder\",\n          \"radius\": 0.055,\n          \"rotationDeg\": [\n            0,\n            0,\n            90\n          ],\n          \"segments\": 24\n        }\n      ],\n      \"id\": \"hero_housing\",\n      \"material\": {\n        \"color\": \"#94a3b8\",\n        \"metallic\": 0.8,\n        \"roughness\": 0.26\n      },\n      \"op\": \"diff\",\n      \"type\": \"parametric_3d\"\n    },\n    {\n      \"children\": [\n        {\n          \"height\": 0.075,\n          \"primitive\": \"cylinder\",\n          \"radius\": 0.235,\n          \"segments\": 32\n        },\n        {\n          \"height\": 0.14,\n          \"primitive\": \"cylinder\",\n          \"radius\": 0.095,\n          \"segments\": 28\n        }\n      ],\n      \"id\": \"accent_collar\",\n      \"material\": {\n        \"color\": \"#e04f3e\",\n        \"metallic\": 0.36,\n        \"roughness\": 0.3\n      },\n      \"op\": \"diff\",\n      \"type\": \"parametric_3d\"\n    }\n  ],\n  \"cast\": [],\n  \"constraints\": [\n    {\n      \"entityId\": \"plinth\",\n      \"mode\": \"rest\",\n      \"type\": \"on_ground\"\n    },\n    {\n      \"entityId\": \"housing\",\n      \"supportId\": \"plinth\",\n      \"type\": \"on_top_of\"\n    },\n    {\n      \"entityId\": \"collar\",\n      \"supportId\": \"housing\",\n      \"type\": \"on_top_of\"\n    }\n  ],\n  \"shots\": [\n    {\n      \"camera\": {\n        \"depthRange\": [\n          0.2,\n          12\n        ],\n        \"endAngleDeg\": 360,\n        \"fovDeg\": 38,\n        \"mode\": \"orbit\",\n        \"orbitCenter\": [\n          0,\n          0.29,\n          0\n        ],\n        \"orbitRadius\": 1.48,\n        \"position\": [\n          0,\n          0.82,\n          1.48\n        ],\n        \"startAngleDeg\": 0,\n        \"target\": [\n          0,\n          0.29,\n          0\n        ]\n      },\n      \"durationFrames\": 60,\n      \"id\": \"shot_01\",\n      \"primarySubject\": \"housing\",\n      \"scale\": \"ms\",\n      \"stage\": [\n        {\n          \"assetId\": \"studio_floor\",\n          \"entityId\": \"floor\",\n          \"position\": [\n            0,\n            -0.1,\n            0\n          ],\n          \"role\": \"floor\"\n        },\n        {\n          \"assetId\": \"plinth_base\",\n          \"entityId\": \"plinth\",\n          \"maskColorHex\": \"#64748b\",\n          \"position\": [\n            0,\n            0.04,\n            0\n          ],\n          \"role\": \"prop\"\n        },\n        {\n          \"assetId\": \"hero_housing\",\n          \"entityId\": \"housing\",\n          \"maskColorHex\": \"#38bdf8\",\n          \"position\": [\n            0,\n            0.08,\n            0\n          ],\n          \"role\": \"hero\"\n        },\n        {\n          \"assetId\": \"accent_collar\",\n          \"entityId\": \"collar\",\n          \"maskColorHex\": \"#e04f3e\",\n          \"position\": [\n            0,\n            0.5775,\n            0\n          ],\n          \"role\": \"prop\"\n        }\n      ]\n    }\n  ],\n  \"outputs\": {\n    \"controlPack\": {\n      \"channels\": [\n        \"depth\",\n        \"normal\",\n        \"mask\",\n        \"camera\"\n      ],\n      \"dir\": \"out/control-pack\",\n      \"enabled\": true\n    }\n  }\n}\n",
+        "sdkTs": "import { createScene, parametric3d, serializeScene, shot } from '@judexlabs/rostra';\n\nexport function buildScene() {\n  const floor = parametric3d('studio_floor')\n    .box([12, 0.2, 12])\n    .material({ color: '#1b212d', roughness: 0.92, metallic: 0.04 });\n\n  const plinth = parametric3d('plinth_base')\n    .box([0.92, 0.08, 0.92])\n    .chamfer(0.015)\n    .material({ color: '#27303f', roughness: 0.72, metallic: 0.18 });\n\n  const housingBody = parametric3d('housing_body')\n    .op('union')\n    .child(parametric3d('flange').cylinder(0.34, 0.09, 32).offset([0, 0.045, 0]))\n    .child(parametric3d('barrel').cylinder(0.21, 0.42, 32).offset([0, 0.25, 0]))\n    .child(\n      parametric3d('cross_boss')\n        .cylinder(0.125, 0.56, 28)\n        .rotationDeg([0, 0, 90])\n        .offset([0, 0.29, 0]),\n    );\n\n  const housing = parametric3d('hero_housing')\n    .op('diff')\n    .child(housingBody)\n    .child(parametric3d('shaft_bore').cylinder(0.09, 0.62, 28).offset([0, 0.25, 0]))\n    .child(\n      parametric3d('cross_bore')\n        .cylinder(0.055, 0.68, 24)\n        .rotationDeg([0, 0, 90])\n        .offset([0, 0.29, 0]),\n    )\n    .material({ color: '#94a3b8', metallic: 0.8, roughness: 0.26 });\n\n  const collar = parametric3d('accent_collar')\n    .op('diff')\n    .child(parametric3d('collar_outer').cylinder(0.235, 0.075, 32))\n    .child(parametric3d('collar_bore').cylinder(0.095, 0.14, 28))\n    .material({ color: '#e04f3e', metallic: 0.36, roughness: 0.3 });\n\n  return createScene('3d-csg-turntable', 'product-showcase')\n    .seed(301)\n    .fps(30)\n    .resolution(960, 540)\n    .look({\n      preset: 'minimal-pbr',\n      toneMapping: 'agx',\n      lighting: 'studio-three-point',\n      backgroundColor: '#12161f',\n      outline: { enabled: false, widthPx: 0, color: '#0b0d12' },\n    })\n    .asset(floor)\n    .asset(plinth)\n    .asset(housing)\n    .asset(collar)\n    .constraint({ type: 'on_ground', entityId: 'plinth', mode: 'rest' })\n    .constraint({ type: 'on_top_of', entityId: 'housing', supportId: 'plinth' })\n    .constraint({ type: 'on_top_of', entityId: 'collar', supportId: 'housing' })\n    .shot(\n      shot('shot_01')\n        .durationFrames(60)\n        .scale('ms')\n        .primarySubject('housing')\n        .camera({\n          mode: 'orbit',\n          position: [0, 0.82, 1.48],\n          target: [0, 0.29, 0],\n          orbitCenter: [0, 0.29, 0],\n          orbitRadius: 1.48,\n          startAngleDeg: 0,\n          endAngleDeg: 360,\n          fovDeg: 38,\n          depthRange: [0.2, 12],\n        })\n        .stage({\n          entityId: 'floor',\n          assetId: 'studio_floor',\n          role: 'floor',\n          position: [0, -0.1, 0],\n        })\n        .stage({\n          entityId: 'plinth',\n          assetId: 'plinth_base',\n          role: 'prop',\n          maskColorHex: '#64748b',\n          position: [0, 0.04, 0],\n        })\n        .stage({\n          entityId: 'housing',\n          assetId: 'hero_housing',\n          role: 'hero',\n          maskColorHex: '#38bdf8',\n          position: [0, 0.08, 0],\n        })\n        .stage({\n          entityId: 'collar',\n          assetId: 'accent_collar',\n          role: 'prop',\n          maskColorHex: '#e04f3e',\n          position: [0, 0.5775, 0],\n        }),\n    )\n    .controlPack(true, 'out/control-pack', ['depth', 'normal', 'mask', 'camera']);\n}\n\nif (import.meta.main) {\n  process.stdout.write(serializeScene(buildScene()));\n}\n",
+        "cliCommands": {
+          "check": "rostra check examples/3d-csg-turntable/rostra.scene.json",
+          "render": "rostra render examples/3d-csg-turntable/rostra.scene.json --out out/beauty.mp4 --control-pack out/control-pack",
+          "inspect": "rostra inspect examples/3d-csg-turntable/rostra.scene.json --views 4view --frames 15 --out-dir out/inspect",
+          "exportScene": "rostra export-scene examples/3d-csg-turntable/rostra.scene.json --out out/model.glb",
+          "exportModel": "rostra export-model examples/3d-csg-turntable/rostra.scene.json --asset hero_housing --out out/hero_housing.glb"
+        }
+      }
+    },
+    {
+      "slug": "3d-toon-dialogue",
+      "category": "3d",
+      "profile": "cinematic-16x9",
+      "aspectRatio": "16:9",
+      "resolution": [
+        960,
+        540
+      ],
+      "fps": 24,
+      "totalFrames": 72,
+      "durationSec": 3,
+      "lookPreset": "toon-editorial",
+      "sourceSha256": "5f27e2c9f94b9a0fbe5c05187c4259d1a1529fa9eede3dfe8c4ee193a6b77f36",
+      "backend": "wgpu",
+      "channels": [
+        "beauty",
+        "depth",
+        "normal",
+        "mask",
+        "pose"
+      ],
+      "media": {
+        "videoUrl": "/showcase/3d-toon-dialogue/beauty.mp4",
+        "posterUrl": "/showcase/3d-toon-dialogue/poster.webp",
+        "fourViewUrl": "/showcase/3d-toon-dialogue/4view.webp",
+        "glbUrl": "/showcase/3d-toon-dialogue/model.glb",
+        "glbBytes": 1410388
+      },
+      "keyframes": [
+        {
+          "frameIndex": 0,
+          "frameNumber": 1,
+          "shotId": "shot_01",
+          "blake3Hash": "b8ed522895e7ad1191e36a61f5e6dcc60b8616a5945623d7d012a4a3cf0c2d01",
+          "channels": {
+            "beauty": "/showcase/3d-toon-dialogue/kf/000001/beauty.webp",
+            "depth": "/showcase/3d-toon-dialogue/kf/000001/depth.webp",
+            "normal": "/showcase/3d-toon-dialogue/kf/000001/normal.webp",
+            "mask": "/showcase/3d-toon-dialogue/kf/000001/mask.webp",
+            "pose": "/showcase/3d-toon-dialogue/kf/000001/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              0,
+              1.38,
+              4.35
+            ],
+            "target": [
+              0,
+              0.86,
+              -0.1
+            ],
+            "fovDeg": 40
+          },
+          "pose": {
+            "actorCount": 2,
+            "visibleKeypoints": 36
+          }
+        },
+        {
+          "frameIndex": 10,
+          "frameNumber": 11,
+          "shotId": "shot_01",
+          "blake3Hash": "fb04f3d82ed49c14f8fba647cae42cb7a8a146ed67debd3c9a362c400bfb3047",
+          "channels": {
+            "beauty": "/showcase/3d-toon-dialogue/kf/000011/beauty.webp",
+            "depth": "/showcase/3d-toon-dialogue/kf/000011/depth.webp",
+            "normal": "/showcase/3d-toon-dialogue/kf/000011/normal.webp",
+            "mask": "/showcase/3d-toon-dialogue/kf/000011/mask.webp",
+            "pose": "/showcase/3d-toon-dialogue/kf/000011/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              0,
+              1.38,
+              4.35
+            ],
+            "target": [
+              0,
+              0.86,
+              -0.1
+            ],
+            "fovDeg": 40
+          },
+          "pose": {
+            "actorCount": 2,
+            "visibleKeypoints": 36
+          }
+        },
+        {
+          "frameIndex": 20,
+          "frameNumber": 21,
+          "shotId": "shot_01",
+          "blake3Hash": "1614e8cf4782565fc1b902137cf283a6be3bbcfd30d5975a1d71988cd1c9bb12",
+          "channels": {
+            "beauty": "/showcase/3d-toon-dialogue/kf/000021/beauty.webp",
+            "depth": "/showcase/3d-toon-dialogue/kf/000021/depth.webp",
+            "normal": "/showcase/3d-toon-dialogue/kf/000021/normal.webp",
+            "mask": "/showcase/3d-toon-dialogue/kf/000021/mask.webp",
+            "pose": "/showcase/3d-toon-dialogue/kf/000021/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              0,
+              1.38,
+              4.35
+            ],
+            "target": [
+              0,
+              0.86,
+              -0.1
+            ],
+            "fovDeg": 40
+          },
+          "pose": {
+            "actorCount": 2,
+            "visibleKeypoints": 36
+          }
+        },
+        {
+          "frameIndex": 30,
+          "frameNumber": 31,
+          "shotId": "shot_01",
+          "blake3Hash": "9be8e33f9b489e80943f29c64fbed2195f780529c5be0f23020b509f82cef9c9",
+          "channels": {
+            "beauty": "/showcase/3d-toon-dialogue/kf/000031/beauty.webp",
+            "depth": "/showcase/3d-toon-dialogue/kf/000031/depth.webp",
+            "normal": "/showcase/3d-toon-dialogue/kf/000031/normal.webp",
+            "mask": "/showcase/3d-toon-dialogue/kf/000031/mask.webp",
+            "pose": "/showcase/3d-toon-dialogue/kf/000031/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              0,
+              1.38,
+              4.35
+            ],
+            "target": [
+              0,
+              0.86,
+              -0.1
+            ],
+            "fovDeg": 40
+          },
+          "pose": {
+            "actorCount": 2,
+            "visibleKeypoints": 36
+          }
+        },
+        {
+          "frameIndex": 36,
+          "frameNumber": 37,
+          "shotId": "shot_02",
+          "blake3Hash": "512fe1ccb385a7ba603524ed38d0e483e2f069a7a08ea8912a260c4d5c82646c",
+          "channels": {
+            "beauty": "/showcase/3d-toon-dialogue/kf/000037/beauty.webp",
+            "depth": "/showcase/3d-toon-dialogue/kf/000037/depth.webp",
+            "normal": "/showcase/3d-toon-dialogue/kf/000037/normal.webp",
+            "mask": "/showcase/3d-toon-dialogue/kf/000037/mask.webp",
+            "pose": "/showcase/3d-toon-dialogue/kf/000037/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              -1.45,
+              1.32,
+              3.85
+            ],
+            "target": [
+              0.1,
+              0.88,
+              -0.05
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 2,
+            "visibleKeypoints": 36
+          }
+        },
+        {
+          "frameIndex": 41,
+          "frameNumber": 42,
+          "shotId": "shot_02",
+          "blake3Hash": "2714c9b4797fe5a0a0c577a58a1cbbe765db28c22049c111cc64b3d199b71868",
+          "channels": {
+            "beauty": "/showcase/3d-toon-dialogue/kf/000042/beauty.webp",
+            "depth": "/showcase/3d-toon-dialogue/kf/000042/depth.webp",
+            "normal": "/showcase/3d-toon-dialogue/kf/000042/normal.webp",
+            "mask": "/showcase/3d-toon-dialogue/kf/000042/mask.webp",
+            "pose": "/showcase/3d-toon-dialogue/kf/000042/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              -1.45,
+              1.32,
+              3.85
+            ],
+            "target": [
+              0.1,
+              0.88,
+              -0.05
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 2,
+            "visibleKeypoints": 36
+          }
+        },
+        {
+          "frameIndex": 51,
+          "frameNumber": 52,
+          "shotId": "shot_02",
+          "blake3Hash": "19cd8966de9a4f1590dd975b78ec1be474130db50b758d2eb332835baf0ad45a",
+          "channels": {
+            "beauty": "/showcase/3d-toon-dialogue/kf/000052/beauty.webp",
+            "depth": "/showcase/3d-toon-dialogue/kf/000052/depth.webp",
+            "normal": "/showcase/3d-toon-dialogue/kf/000052/normal.webp",
+            "mask": "/showcase/3d-toon-dialogue/kf/000052/mask.webp",
+            "pose": "/showcase/3d-toon-dialogue/kf/000052/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              -1.45,
+              1.32,
+              3.85
+            ],
+            "target": [
+              0.1,
+              0.88,
+              -0.05
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 2,
+            "visibleKeypoints": 36
+          }
+        },
+        {
+          "frameIndex": 71,
+          "frameNumber": 72,
+          "shotId": "shot_02",
+          "blake3Hash": "20b250ba757752c305c69bc2ba764c075e9e16dee119c7b39a271c4caa5dfadf",
+          "channels": {
+            "beauty": "/showcase/3d-toon-dialogue/kf/000072/beauty.webp",
+            "depth": "/showcase/3d-toon-dialogue/kf/000072/depth.webp",
+            "normal": "/showcase/3d-toon-dialogue/kf/000072/normal.webp",
+            "mask": "/showcase/3d-toon-dialogue/kf/000072/mask.webp",
+            "pose": "/showcase/3d-toon-dialogue/kf/000072/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              -1.45,
+              1.32,
+              3.85
+            ],
+            "target": [
+              0.1,
+              0.88,
+              -0.05
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 2,
+            "visibleKeypoints": 36
+          }
+        }
+      ],
+      "gateReport": {
+        "status": "pass",
+        "profile": "cinematic-16x9",
+        "errorCount": 0,
+        "warnCount": 0,
+        "rulesEvaluated": 18,
+        "skippedChecks": []
+      },
+      "sources": {
+        "sceneJson": "{\n  \"schemaVersion\": \"1.0\",\n  \"project\": {\n    \"fps\": 24,\n    \"name\": \"3d-toon-dialogue\",\n    \"pixelsPerUnit\": 100,\n    \"profile\": \"cinematic-16x9\",\n    \"resolution\": [\n      960,\n      540\n    ],\n    \"seed\": 302\n  },\n  \"look\": {\n    \"backgroundColor\": \"#181d29\",\n    \"lighting\": \"studio-three-point\",\n    \"outline\": {\n      \"color\": \"#0b0d12\",\n      \"enabled\": true,\n      \"widthPx\": 1.5\n    },\n    \"preset\": \"toon-editorial\",\n    \"toneMapping\": \"agx\"\n  },\n  \"assets\": [\n    {\n      \"id\": \"floor_slab\",\n      \"material\": {\n        \"color\": \"#242b38\",\n        \"metallic\": 0,\n        \"roughness\": 0.9\n      },\n      \"primitive\": \"box\",\n      \"size\": [\n        12,\n        0.2,\n        12\n      ],\n      \"type\": \"parametric_3d\"\n    },\n    {\n      \"chamfer\": 0.025,\n      \"id\": \"stage_podium\",\n      \"material\": {\n        \"color\": \"#475569\",\n        \"metallic\": 0.15,\n        \"roughness\": 0.55\n      },\n      \"primitive\": \"box\",\n      \"size\": [\n        0.42,\n        0.68,\n        0.42\n      ],\n      \"type\": \"parametric_3d\"\n    },\n    {\n      \"children\": [\n        {\n          \"height\": 0.06,\n          \"offset\": [\n            0,\n            0.03,\n            0\n          ],\n          \"primitive\": \"cylinder\",\n          \"radius\": 0.11,\n          \"segments\": 20\n        },\n        {\n          \"offset\": [\n            0,\n            0.15,\n            0\n          ],\n          \"primitive\": \"sphere\",\n          \"radius\": 0.095,\n          \"segments\": 20\n        }\n      ],\n      \"id\": \"stage_beacon\",\n      \"material\": {\n        \"color\": \"#f59e0b\",\n        \"metallic\": 0.4,\n        \"roughness\": 0.3\n      },\n      \"op\": \"union\",\n      \"type\": \"parametric_3d\"\n    },\n    {\n      \"faceStyle\": \"sharp\",\n      \"hairPreset\": \"short\",\n      \"headRatio\": 0.25,\n      \"heightMeters\": 1.68,\n      \"id\": \"lead_rig\",\n      \"outfitPreset\": \"jacket\",\n      \"palette\": {\n        \"accent\": \"#f59e0b\",\n        \"hair\": \"#1e293b\",\n        \"primary\": \"#2563eb\",\n        \"secondary\": \"#1e293b\",\n        \"skin\": \"#f0c8a8\"\n      },\n      \"type\": \"stylized_humanoid\"\n    },\n    {\n      \"accessories\": [\n        \"glasses\"\n      ],\n      \"faceStyle\": \"cute\",\n      \"hairPreset\": \"bob\",\n      \"headRatio\": 0.26,\n      \"heightMeters\": 1.62,\n      \"id\": \"cohost_rig\",\n      \"outfitPreset\": \"casual\",\n      \"palette\": {\n        \"accent\": \"#e2e8f0\",\n        \"hair\": \"#4a2c2a\",\n        \"primary\": \"#e04f3e\",\n        \"secondary\": \"#334155\",\n        \"skin\": \"#e5b48e\"\n      },\n      \"type\": \"stylized_humanoid\"\n    }\n  ],\n  \"cast\": [\n    {\n      \"actorId\": \"lead\",\n      \"assetId\": \"lead_rig\",\n      \"heightMeters\": 1.68,\n      \"maskColorHex\": \"#22c55e\"\n    },\n    {\n      \"actorId\": \"cohost\",\n      \"assetId\": \"cohost_rig\",\n      \"heightMeters\": 1.62,\n      \"maskColorHex\": \"#38bdf8\"\n    }\n  ],\n  \"constraints\": [\n    {\n      \"entityId\": \"lead\",\n      \"mode\": \"rest\",\n      \"type\": \"on_ground\"\n    },\n    {\n      \"entityId\": \"cohost\",\n      \"mode\": \"rest\",\n      \"type\": \"on_ground\"\n    },\n    {\n      \"entityId\": \"podium\",\n      \"mode\": \"rest\",\n      \"type\": \"on_ground\"\n    },\n    {\n      \"entityId\": \"beacon\",\n      \"supportId\": \"podium\",\n      \"type\": \"on_top_of\"\n    }\n  ],\n  \"shots\": [\n    {\n      \"camera\": {\n        \"depthRange\": [\n          0.5,\n          18\n        ],\n        \"fovDeg\": 40,\n        \"mode\": \"static\",\n        \"position\": [\n          0,\n          1.38,\n          4.35\n        ],\n        \"target\": [\n          0,\n          0.86,\n          -0.1\n        ]\n      },\n      \"durationFrames\": 36,\n      \"id\": \"shot_01\",\n      \"primarySubject\": \"lead\",\n      \"scale\": \"mcu\",\n      \"stage\": [\n        {\n          \"assetId\": \"floor_slab\",\n          \"entityId\": \"floor\",\n          \"position\": [\n            0,\n            -0.1,\n            0\n          ],\n          \"role\": \"floor\"\n        },\n        {\n          \"assetId\": \"stage_podium\",\n          \"entityId\": \"podium\",\n          \"maskColorHex\": \"#94a3b8\",\n          \"position\": [\n            0,\n            0.34,\n            -0.62\n          ],\n          \"role\": \"prop\"\n        },\n        {\n          \"assetId\": \"stage_beacon\",\n          \"entityId\": \"beacon\",\n          \"maskColorHex\": \"#f59e0b\",\n          \"position\": [\n            0,\n            0.68,\n            -0.62\n          ],\n          \"role\": \"prop\"\n        },\n        {\n          \"actions\": [\n            {\n              \"endFrame\": 36,\n              \"primitive\": \"present_gesture\",\n              \"startFrame\": 0,\n              \"weight\": 0.9\n            },\n            {\n              \"endFrame\": 32,\n              \"primitive\": \"wave\",\n              \"startFrame\": 8,\n              \"weight\": 0.6\n            }\n          ],\n          \"actorId\": \"lead\",\n          \"entityId\": \"lead\",\n          \"position\": [\n            -0.66,\n            0,\n            0\n          ],\n          \"role\": \"hero\",\n          \"rotationDeg\": [\n            0,\n            18,\n            0\n          ]\n        },\n        {\n          \"actions\": [\n            {\n              \"endFrame\": 36,\n              \"primitive\": \"idle_breath\",\n              \"startFrame\": 0,\n              \"weight\": 0.8\n            },\n            {\n              \"endFrame\": 34,\n              \"primitive\": \"nod\",\n              \"startFrame\": 12,\n              \"weight\": 0.9\n            }\n          ],\n          \"actorId\": \"cohost\",\n          \"entityId\": \"cohost\",\n          \"position\": [\n            0.66,\n            0,\n            0\n          ],\n          \"role\": \"hero\",\n          \"rotationDeg\": [\n            0,\n            -18,\n            0\n          ]\n        }\n      ]\n    },\n    {\n      \"allowAxisCross\": false,\n      \"camera\": {\n        \"depthRange\": [\n          0.5,\n          18\n        ],\n        \"fovDeg\": 38,\n        \"mode\": \"static\",\n        \"position\": [\n          -1.45,\n          1.32,\n          3.85\n        ],\n        \"target\": [\n          0.1,\n          0.88,\n          -0.05\n        ]\n      },\n      \"durationFrames\": 36,\n      \"id\": \"shot_02\",\n      \"primarySubject\": \"cohost\",\n      \"scale\": \"mcu\",\n      \"stage\": [\n        {\n          \"assetId\": \"floor_slab\",\n          \"entityId\": \"floor\",\n          \"position\": [\n            0,\n            -0.1,\n            0\n          ],\n          \"role\": \"floor\"\n        },\n        {\n          \"assetId\": \"stage_podium\",\n          \"entityId\": \"podium\",\n          \"maskColorHex\": \"#94a3b8\",\n          \"position\": [\n            0,\n            0.34,\n            -0.62\n          ],\n          \"role\": \"prop\"\n        },\n        {\n          \"assetId\": \"stage_beacon\",\n          \"entityId\": \"beacon\",\n          \"maskColorHex\": \"#f59e0b\",\n          \"position\": [\n            0,\n            0.68,\n            -0.62\n          ],\n          \"role\": \"prop\"\n        },\n        {\n          \"actions\": [\n            {\n              \"endFrame\": 36,\n              \"primitive\": \"idle_breath\",\n              \"startFrame\": 0,\n              \"weight\": 0.8\n            },\n            {\n              \"endFrame\": 30,\n              \"primitive\": \"nod\",\n              \"startFrame\": 6,\n              \"weight\": 0.8\n            }\n          ],\n          \"actorId\": \"lead\",\n          \"entityId\": \"lead\",\n          \"position\": [\n            -0.66,\n            0,\n            0\n          ],\n          \"role\": \"hero\",\n          \"rotationDeg\": [\n            0,\n            26,\n            0\n          ]\n        },\n        {\n          \"actions\": [\n            {\n              \"endFrame\": 36,\n              \"primitive\": \"point_at\",\n              \"startFrame\": 0,\n              \"weight\": 1\n            },\n            {\n              \"endFrame\": 36,\n              \"primitive\": \"idle_breath\",\n              \"startFrame\": 0,\n              \"weight\": 0.5\n            }\n          ],\n          \"actorId\": \"cohost\",\n          \"entityId\": \"cohost\",\n          \"position\": [\n            0.66,\n            0,\n            0\n          ],\n          \"role\": \"hero\",\n          \"rotationDeg\": [\n            0,\n            -24,\n            0\n          ]\n        }\n      ]\n    }\n  ],\n  \"outputs\": {\n    \"controlPack\": {\n      \"channels\": [\n        \"depth\",\n        \"normal\",\n        \"mask\",\n        \"pose\",\n        \"camera\"\n      ],\n      \"dir\": \"out/control-pack\",\n      \"enabled\": true\n    }\n  }\n}\n",
+        "sdkTs": "import {\n  createScene,\n  parametric3d,\n  serializeScene,\n  shot,\n  stylizedHumanoid,\n} from '@judexlabs/rostra';\n\nexport function buildScene() {\n  const floor = parametric3d('floor_slab')\n    .box([12, 0.2, 12])\n    .material({ color: '#242b38', roughness: 0.9, metallic: 0.0 });\n\n  const podium = parametric3d('stage_podium')\n    .box([0.42, 0.68, 0.42])\n    .chamfer(0.025)\n    .material({ color: '#475569', roughness: 0.55, metallic: 0.15 });\n\n  const beacon = parametric3d('stage_beacon')\n    .op('union')\n    .child(parametric3d('base').cylinder(0.11, 0.06, 20).offset([0, 0.03, 0]))\n    .child(parametric3d('orb').sphere(0.095, 20).offset([0, 0.15, 0]))\n    .material({ color: '#f59e0b', roughness: 0.3, metallic: 0.4 });\n\n  const leadRig = stylizedHumanoid('lead_rig')\n    .height(1.68)\n    .headRatio(0.25)\n    .hair('short')\n    .outfit('jacket')\n    .faceStyle('sharp')\n    .palette({\n      skin: '#f0c8a8',\n      hair: '#1e293b',\n      primary: '#2563eb',\n      secondary: '#1e293b',\n      accent: '#f59e0b',\n    });\n\n  const cohostRig = stylizedHumanoid('cohost_rig')\n    .height(1.62)\n    .headRatio(0.26)\n    .hair('bob')\n    .outfit('casual')\n    .faceStyle('cute')\n    .accessories(['glasses'])\n    .palette({\n      skin: '#e5b48e',\n      hair: '#4a2c2a',\n      primary: '#e04f3e',\n      secondary: '#334155',\n      accent: '#e2e8f0',\n    });\n\n  return createScene('3d-toon-dialogue', 'cinematic-16x9')\n    .seed(302)\n    .fps(24)\n    .resolution(960, 540)\n    .look({\n      preset: 'toon-editorial',\n      toneMapping: 'agx',\n      lighting: 'studio-three-point',\n      backgroundColor: '#181d29',\n      outline: { enabled: true, widthPx: 1.5, color: '#0b0d12' },\n    })\n    .asset(floor)\n    .asset(podium)\n    .asset(beacon)\n    .asset(leadRig)\n    .asset(cohostRig)\n    .cast({\n      actorId: 'lead',\n      assetId: 'lead_rig',\n      heightMeters: 1.68,\n      maskColorHex: '#22c55e',\n    })\n    .cast({\n      actorId: 'cohost',\n      assetId: 'cohost_rig',\n      heightMeters: 1.62,\n      maskColorHex: '#38bdf8',\n    })\n    .constraint({ type: 'on_ground', entityId: 'lead', mode: 'rest' })\n    .constraint({ type: 'on_ground', entityId: 'cohost', mode: 'rest' })\n    .constraint({ type: 'on_ground', entityId: 'podium', mode: 'rest' })\n    .constraint({ type: 'on_top_of', entityId: 'beacon', supportId: 'podium' })\n    .shot(\n      shot('shot_01')\n        .durationFrames(36)\n        .scale('mcu')\n        .primarySubject('lead')\n        .camera({\n          mode: 'static',\n          position: [0.0, 1.38, 4.35],\n          target: [0.0, 0.86, -0.1],\n          fovDeg: 40,\n          depthRange: [0.5, 18],\n        })\n        .stage({\n          entityId: 'floor',\n          assetId: 'floor_slab',\n          role: 'floor',\n          position: [0, -0.1, 0],\n        })\n        .stage({\n          entityId: 'podium',\n          assetId: 'stage_podium',\n          role: 'prop',\n          maskColorHex: '#94a3b8',\n          position: [0.0, 0.34, -0.62],\n        })\n        .stage({\n          entityId: 'beacon',\n          assetId: 'stage_beacon',\n          role: 'prop',\n          maskColorHex: '#f59e0b',\n          position: [0.0, 0.68, -0.62],\n        })\n        .stage({\n          entityId: 'lead',\n          actorId: 'lead',\n          role: 'hero',\n          position: [-0.66, 0, 0],\n          rotationDeg: [0, 18, 0],\n          actions: [\n            { primitive: 'present_gesture', startFrame: 0, endFrame: 36, weight: 0.9 },\n            { primitive: 'wave', startFrame: 8, endFrame: 32, weight: 0.6 },\n          ],\n        })\n        .stage({\n          entityId: 'cohost',\n          actorId: 'cohost',\n          role: 'hero',\n          position: [0.66, 0, 0],\n          rotationDeg: [0, -18, 0],\n          actions: [\n            { primitive: 'idle_breath', startFrame: 0, endFrame: 36, weight: 0.8 },\n            { primitive: 'nod', startFrame: 12, endFrame: 34, weight: 0.9 },\n          ],\n        }),\n    )\n    .shot(\n      shot('shot_02')\n        .durationFrames(36)\n        .scale('mcu')\n        .primarySubject('cohost')\n        .allowAxisCross(false)\n        .camera({\n          mode: 'static',\n          position: [-1.45, 1.32, 3.85],\n          target: [0.1, 0.88, -0.05],\n          fovDeg: 38,\n          depthRange: [0.5, 18],\n        })\n        .stage({\n          entityId: 'floor',\n          assetId: 'floor_slab',\n          role: 'floor',\n          position: [0, -0.1, 0],\n        })\n        .stage({\n          entityId: 'podium',\n          assetId: 'stage_podium',\n          role: 'prop',\n          maskColorHex: '#94a3b8',\n          position: [0.0, 0.34, -0.62],\n        })\n        .stage({\n          entityId: 'beacon',\n          assetId: 'stage_beacon',\n          role: 'prop',\n          maskColorHex: '#f59e0b',\n          position: [0.0, 0.68, -0.62],\n        })\n        .stage({\n          entityId: 'lead',\n          actorId: 'lead',\n          role: 'hero',\n          position: [-0.66, 0, 0],\n          rotationDeg: [0, 26, 0],\n          actions: [\n            { primitive: 'idle_breath', startFrame: 0, endFrame: 36, weight: 0.8 },\n            { primitive: 'nod', startFrame: 6, endFrame: 30, weight: 0.8 },\n          ],\n        })\n        .stage({\n          entityId: 'cohost',\n          actorId: 'cohost',\n          role: 'hero',\n          position: [0.66, 0, 0],\n          rotationDeg: [0, -24, 0],\n          actions: [\n            { primitive: 'point_at', startFrame: 0, endFrame: 36, weight: 1.0 },\n            { primitive: 'idle_breath', startFrame: 0, endFrame: 36, weight: 0.5 },\n          ],\n        }),\n    )\n    .controlPack(true, 'out/control-pack');\n}\n\nif (import.meta.main) {\n  process.stdout.write(serializeScene(buildScene()));\n}\n",
+        "cliCommands": {
+          "check": "rostra check examples/3d-toon-dialogue/rostra.scene.json",
+          "render": "rostra render examples/3d-toon-dialogue/rostra.scene.json --out out/beauty.mp4 --control-pack out/control-pack",
+          "inspect": "rostra inspect examples/3d-toon-dialogue/rostra.scene.json --views 4view --frames 18 --out-dir out/inspect",
+          "exportScene": "rostra export-scene examples/3d-toon-dialogue/rostra.scene.json --out out/model.glb"
+        }
+      }
+    },
+    {
+      "slug": "hybrid-control-stage",
+      "category": "hybrid",
+      "profile": "control-pack",
+      "aspectRatio": "16:9",
+      "resolution": [
+        960,
+        540
+      ],
+      "fps": 30,
+      "totalFrames": 60,
+      "durationSec": 2,
+      "lookPreset": "toon-clean",
+      "sourceSha256": "50c97e3017c2b021b48f961fafda910cbde430bb38655becd81330fd370d976f",
+      "backend": "wgpu",
+      "channels": [
+        "beauty",
+        "depth",
+        "normal",
+        "mask",
+        "pose"
+      ],
+      "media": {
+        "videoUrl": "/showcase/hybrid-control-stage/beauty.mp4",
+        "posterUrl": "/showcase/hybrid-control-stage/poster.webp",
+        "fourViewUrl": "/showcase/hybrid-control-stage/4view.webp"
+      },
+      "keyframes": [
+        {
+          "frameIndex": 0,
+          "frameNumber": 1,
+          "shotId": "shot_01",
+          "blake3Hash": "75a211990ef26699a85f4ed6ff1100c042757d39aa3e2c337ec893d7e3c07b1e",
+          "channels": {
+            "beauty": "/showcase/hybrid-control-stage/kf/000001/beauty.webp",
+            "depth": "/showcase/hybrid-control-stage/kf/000001/depth.webp",
+            "normal": "/showcase/hybrid-control-stage/kf/000001/normal.webp",
+            "mask": "/showcase/hybrid-control-stage/kf/000001/mask.webp",
+            "pose": "/showcase/hybrid-control-stage/kf/000001/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              0.35,
+              1.38,
+              4.95
+            ],
+            "target": [
+              0.25,
+              0.9,
+              -0.15
+            ],
+            "fovDeg": 40
+          },
+          "pose": {
+            "actorCount": 1,
+            "visibleKeypoints": 18
+          }
+        },
+        {
+          "frameIndex": 8,
+          "frameNumber": 9,
+          "shotId": "shot_01",
+          "blake3Hash": "e5d526947caa05bf529ee9db839647873abd12cc3dbd55403ad0b81600ec47c7",
+          "channels": {
+            "beauty": "/showcase/hybrid-control-stage/kf/000009/beauty.webp",
+            "depth": "/showcase/hybrid-control-stage/kf/000009/depth.webp",
+            "normal": "/showcase/hybrid-control-stage/kf/000009/normal.webp",
+            "mask": "/showcase/hybrid-control-stage/kf/000009/mask.webp",
+            "pose": "/showcase/hybrid-control-stage/kf/000009/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              0.35,
+              1.38,
+              4.95
+            ],
+            "target": [
+              0.25,
+              0.9,
+              -0.15
+            ],
+            "fovDeg": 40
+          },
+          "pose": {
+            "actorCount": 1,
+            "visibleKeypoints": 18
+          }
+        },
+        {
+          "frameIndex": 17,
+          "frameNumber": 18,
+          "shotId": "shot_01",
+          "blake3Hash": "4bf4b1613f137fb357f9e2f7d92942ed842562e0a9de22133f15a574b7de14ab",
+          "channels": {
+            "beauty": "/showcase/hybrid-control-stage/kf/000018/beauty.webp",
+            "depth": "/showcase/hybrid-control-stage/kf/000018/depth.webp",
+            "normal": "/showcase/hybrid-control-stage/kf/000018/normal.webp",
+            "mask": "/showcase/hybrid-control-stage/kf/000018/mask.webp",
+            "pose": "/showcase/hybrid-control-stage/kf/000018/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              0.35,
+              1.38,
+              4.95
+            ],
+            "target": [
+              0.25,
+              0.9,
+              -0.15
+            ],
+            "fovDeg": 40
+          },
+          "pose": {
+            "actorCount": 1,
+            "visibleKeypoints": 18
+          }
+        },
+        {
+          "frameIndex": 25,
+          "frameNumber": 26,
+          "shotId": "shot_01",
+          "blake3Hash": "b06882d846f5fbe134d1db09e2ad628b9388240a37d74aeed65ea31da6eb100b",
+          "channels": {
+            "beauty": "/showcase/hybrid-control-stage/kf/000026/beauty.webp",
+            "depth": "/showcase/hybrid-control-stage/kf/000026/depth.webp",
+            "normal": "/showcase/hybrid-control-stage/kf/000026/normal.webp",
+            "mask": "/showcase/hybrid-control-stage/kf/000026/mask.webp",
+            "pose": "/showcase/hybrid-control-stage/kf/000026/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              0.35,
+              1.38,
+              4.95
+            ],
+            "target": [
+              0.25,
+              0.9,
+              -0.15
+            ],
+            "fovDeg": 40
+          },
+          "pose": {
+            "actorCount": 1,
+            "visibleKeypoints": 18
+          }
+        },
+        {
+          "frameIndex": 30,
+          "frameNumber": 31,
+          "shotId": "shot_02",
+          "blake3Hash": "dc9f41f7d5cc8ab0b261add9c29a61710468b9aa26c37cc508675bcebbecbb3a",
+          "channels": {
+            "beauty": "/showcase/hybrid-control-stage/kf/000031/beauty.webp",
+            "depth": "/showcase/hybrid-control-stage/kf/000031/depth.webp",
+            "normal": "/showcase/hybrid-control-stage/kf/000031/normal.webp",
+            "mask": "/showcase/hybrid-control-stage/kf/000031/mask.webp",
+            "pose": "/showcase/hybrid-control-stage/kf/000031/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              -1.85,
+              1.48,
+              3.85
+            ],
+            "target": [
+              0.35,
+              0.92,
+              -0.2
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 1,
+            "visibleKeypoints": 18
+          }
+        },
+        {
+          "frameIndex": 34,
+          "frameNumber": 35,
+          "shotId": "shot_02",
+          "blake3Hash": "b7a1442d6d1cb307442d1e930cba0d8b655dc07f4b4d61c7393a466c0b686036",
+          "channels": {
+            "beauty": "/showcase/hybrid-control-stage/kf/000035/beauty.webp",
+            "depth": "/showcase/hybrid-control-stage/kf/000035/depth.webp",
+            "normal": "/showcase/hybrid-control-stage/kf/000035/normal.webp",
+            "mask": "/showcase/hybrid-control-stage/kf/000035/mask.webp",
+            "pose": "/showcase/hybrid-control-stage/kf/000035/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              -1.85,
+              1.48,
+              3.85
+            ],
+            "target": [
+              0.35,
+              0.92,
+              -0.2
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 1,
+            "visibleKeypoints": 18
+          }
+        },
+        {
+          "frameIndex": 42,
+          "frameNumber": 43,
+          "shotId": "shot_02",
+          "blake3Hash": "33639186b7fa89543650b4b6d65f435e471722a0f36b5603c264986629a924e3",
+          "channels": {
+            "beauty": "/showcase/hybrid-control-stage/kf/000043/beauty.webp",
+            "depth": "/showcase/hybrid-control-stage/kf/000043/depth.webp",
+            "normal": "/showcase/hybrid-control-stage/kf/000043/normal.webp",
+            "mask": "/showcase/hybrid-control-stage/kf/000043/mask.webp",
+            "pose": "/showcase/hybrid-control-stage/kf/000043/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              -1.85,
+              1.48,
+              3.85
+            ],
+            "target": [
+              0.35,
+              0.92,
+              -0.2
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 1,
+            "visibleKeypoints": 18
+          }
+        },
+        {
+          "frameIndex": 59,
+          "frameNumber": 60,
+          "shotId": "shot_02",
+          "blake3Hash": "5f3a0194509992170b49ec20c12374b801c3ee9dee3b0e53ddf9608917a7b1dc",
+          "channels": {
+            "beauty": "/showcase/hybrid-control-stage/kf/000060/beauty.webp",
+            "depth": "/showcase/hybrid-control-stage/kf/000060/depth.webp",
+            "normal": "/showcase/hybrid-control-stage/kf/000060/normal.webp",
+            "mask": "/showcase/hybrid-control-stage/kf/000060/mask.webp",
+            "pose": "/showcase/hybrid-control-stage/kf/000060/pose.webp"
+          },
+          "camera": {
+            "mode": "static",
+            "position": [
+              -1.85,
+              1.48,
+              3.85
+            ],
+            "target": [
+              0.35,
+              0.92,
+              -0.2
+            ],
+            "fovDeg": 38
+          },
+          "pose": {
+            "actorCount": 1,
+            "visibleKeypoints": 18
+          }
+        }
+      ],
+      "gateReport": {
+        "status": "pass",
+        "profile": "control-pack",
+        "errorCount": 0,
+        "warnCount": 0,
+        "rulesEvaluated": 18,
+        "skippedChecks": []
+      },
+      "sources": {
+        "sceneJson": "{\n  \"schemaVersion\": \"1.0\",\n  \"project\": {\n    \"fps\": 30,\n    \"name\": \"hybrid-control-stage\",\n    \"pixelsPerUnit\": 100,\n    \"profile\": \"control-pack\",\n    \"resolution\": [\n      960,\n      540\n    ],\n    \"seed\": 401\n  },\n  \"look\": {\n    \"backgroundColor\": \"#151923\",\n    \"lighting\": \"studio-three-point\",\n    \"outline\": {\n      \"color\": \"#0b0d12\",\n      \"enabled\": true,\n      \"widthPx\": 1.2\n    },\n    \"preset\": \"toon-clean\",\n    \"toneMapping\": \"agx\"\n  },\n  \"assets\": [\n    {\n      \"id\": \"floor_slab\",\n      \"material\": {\n        \"color\": \"#222836\",\n        \"metallic\": 0,\n        \"roughness\": 0.9\n      },\n      \"primitive\": \"box\",\n      \"size\": [\n        12,\n        0.2,\n        12\n      ],\n      \"type\": \"parametric_3d\"\n    },\n    {\n      \"chamfer\": 0.025,\n      \"id\": \"pedestal\",\n      \"material\": {\n        \"color\": \"#334155\",\n        \"metallic\": 0.2,\n        \"roughness\": 0.52\n      },\n      \"primitive\": \"box\",\n      \"size\": [\n        0.52,\n        0.62,\n        0.52\n      ],\n      \"type\": \"parametric_3d\"\n    },\n    {\n      \"children\": [\n        {\n          \"children\": [\n            {\n              \"height\": 0.08,\n              \"offset\": [\n                0,\n                0.04,\n                0\n              ],\n              \"primitive\": \"cylinder\",\n              \"radius\": 0.18,\n              \"segments\": 24\n            },\n            {\n              \"height\": 0.28,\n              \"offset\": [\n                0,\n                0.18,\n                0\n              ],\n              \"primitive\": \"cylinder\",\n              \"radius\": 0.12,\n              \"segments\": 24\n            }\n          ],\n          \"op\": \"union\"\n        },\n        {\n          \"height\": 0.4,\n          \"offset\": [\n            0,\n            0.18,\n            0\n          ],\n          \"primitive\": \"cylinder\",\n          \"radius\": 0.055,\n          \"segments\": 20\n        }\n      ],\n      \"id\": \"csg_artifact\",\n      \"material\": {\n        \"color\": \"#e04f3e\",\n        \"metallic\": 0.38,\n        \"roughness\": 0.3\n      },\n      \"op\": \"diff\",\n      \"type\": \"parametric_3d\"\n    },\n    {\n      \"faceStyle\": \"minimal\",\n      \"hairPreset\": \"short\",\n      \"headRatio\": 0.26,\n      \"heightMeters\": 1.65,\n      \"id\": \"host_rig\",\n      \"outfitPreset\": \"jacket\",\n      \"palette\": {\n        \"accent\": \"#e04f3e\",\n        \"hair\": \"#1e293b\",\n        \"primary\": \"#0f766e\",\n        \"secondary\": \"#1e293b\",\n        \"skin\": \"#f0c8a8\"\n      },\n      \"type\": \"stylized_humanoid\"\n    },\n    {\n      \"cardMode\": true,\n      \"heightPx\": 220,\n      \"id\": \"hud_card\",\n      \"svgPath\": \"assets/hud_card.svg\",\n      \"type\": \"puppet_2d\",\n      \"variants\": {\n        \"state\": [\n          \"state_gbuffer\",\n          \"state_verified\"\n        ]\n      },\n      \"widthPx\": 180\n    }\n  ],\n  \"cast\": [\n    {\n      \"actorId\": \"host\",\n      \"assetId\": \"host_rig\",\n      \"heightMeters\": 1.65,\n      \"maskColorHex\": \"#22c55e\"\n    }\n  ],\n  \"constraints\": [\n    {\n      \"entityId\": \"host\",\n      \"mode\": \"rest\",\n      \"type\": \"on_ground\"\n    },\n    {\n      \"entityId\": \"pedestal\",\n      \"mode\": \"rest\",\n      \"type\": \"on_ground\"\n    },\n    {\n      \"entityId\": \"artifact\",\n      \"supportId\": \"pedestal\",\n      \"type\": \"on_top_of\"\n    }\n  ],\n  \"shots\": [\n    {\n      \"camera\": {\n        \"depthRange\": [\n          0.5,\n          18\n        ],\n        \"fovDeg\": 40,\n        \"mode\": \"static\",\n        \"position\": [\n          0.35,\n          1.38,\n          4.95\n        ],\n        \"target\": [\n          0.25,\n          0.9,\n          -0.15\n        ]\n      },\n      \"durationFrames\": 30,\n      \"id\": \"shot_01\",\n      \"primarySubject\": \"host\",\n      \"scale\": \"mcu\",\n      \"stage\": [\n        {\n          \"assetId\": \"floor_slab\",\n          \"entityId\": \"floor\",\n          \"position\": [\n            0,\n            -0.1,\n            0\n          ],\n          \"role\": \"floor\"\n        },\n        {\n          \"actions\": [\n            {\n              \"endFrame\": 30,\n              \"primitive\": \"idle_breath\",\n              \"startFrame\": 0,\n              \"weight\": 0.9\n            }\n          ],\n          \"actorId\": \"host\",\n          \"entityId\": \"host\",\n          \"position\": [\n            -0.85,\n            0,\n            0\n          ],\n          \"role\": \"hero\",\n          \"rotationDeg\": [\n            0,\n            14,\n            0\n          ]\n        },\n        {\n          \"assetId\": \"pedestal\",\n          \"entityId\": \"pedestal\",\n          \"maskColorHex\": \"#64748b\",\n          \"position\": [\n            0.25,\n            0.31,\n            -0.15\n          ],\n          \"role\": \"prop\"\n        },\n        {\n          \"assetId\": \"csg_artifact\",\n          \"entityId\": \"artifact\",\n          \"maskColorHex\": \"#e04f3e\",\n          \"position\": [\n            0.25,\n            0.62,\n            -0.15\n          ],\n          \"role\": \"prop\"\n        },\n        {\n          \"assetId\": \"hud_card\",\n          \"entityId\": \"hud\",\n          \"maskColorHex\": \"#f59e0b\",\n          \"position\": [\n            1.55,\n            1.15,\n            -0.35\n          ],\n          \"role\": \"prop\",\n          \"rotationDeg\": [\n            0,\n            -14,\n            0\n          ],\n          \"variants\": {\n            \"state\": \"state_gbuffer\"\n          }\n        }\n      ]\n    },\n    {\n      \"allowAxisCross\": false,\n      \"camera\": {\n        \"depthRange\": [\n          0.5,\n          18\n        ],\n        \"fovDeg\": 38,\n        \"mode\": \"static\",\n        \"position\": [\n          -1.85,\n          1.48,\n          3.85\n        ],\n        \"target\": [\n          0.35,\n          0.92,\n          -0.2\n        ]\n      },\n      \"durationFrames\": 30,\n      \"id\": \"shot_02\",\n      \"primarySubject\": \"host\",\n      \"scale\": \"cu\",\n      \"stage\": [\n        {\n          \"assetId\": \"floor_slab\",\n          \"entityId\": \"floor\",\n          \"position\": [\n            0,\n            -0.1,\n            0\n          ],\n          \"role\": \"floor\"\n        },\n        {\n          \"actions\": [\n            {\n              \"endFrame\": 30,\n              \"primitive\": \"point_at\",\n              \"startFrame\": 0,\n              \"weight\": 1\n            }\n          ],\n          \"actorId\": \"host\",\n          \"entityId\": \"host\",\n          \"position\": [\n            -0.85,\n            0,\n            0\n          ],\n          \"role\": \"hero\",\n          \"rotationDeg\": [\n            0,\n            22,\n            0\n          ]\n        },\n        {\n          \"assetId\": \"pedestal\",\n          \"entityId\": \"pedestal\",\n          \"maskColorHex\": \"#64748b\",\n          \"position\": [\n            0.25,\n            0.31,\n            -0.15\n          ],\n          \"role\": \"prop\"\n        },\n        {\n          \"assetId\": \"csg_artifact\",\n          \"entityId\": \"artifact\",\n          \"maskColorHex\": \"#e04f3e\",\n          \"position\": [\n            0.25,\n            0.62,\n            -0.15\n          ],\n          \"role\": \"prop\"\n        },\n        {\n          \"assetId\": \"hud_card\",\n          \"entityId\": \"hud\",\n          \"maskColorHex\": \"#f59e0b\",\n          \"position\": [\n            1.55,\n            1.15,\n            -0.35\n          ],\n          \"role\": \"prop\",\n          \"rotationDeg\": [\n            0,\n            -18,\n            0\n          ],\n          \"variants\": {\n            \"state\": \"state_verified\"\n          }\n        }\n      ]\n    }\n  ],\n  \"outputs\": {\n    \"controlPack\": {\n      \"channels\": [\n        \"depth\",\n        \"normal\",\n        \"mask\",\n        \"pose\",\n        \"camera\"\n      ],\n      \"dir\": \"out/control-pack\",\n      \"enabled\": true\n    }\n  }\n}\n",
+        "sdkTs": "import {\n  createScene,\n  parametric3d,\n  puppet2d,\n  serializeScene,\n  shot,\n  stylizedHumanoid,\n} from '@judexlabs/rostra';\n\nexport function buildScene() {\n  const floor = parametric3d('floor_slab')\n    .box([12, 0.2, 12])\n    .material({ color: '#222836', roughness: 0.9, metallic: 0.0 });\n\n  const pedestal = parametric3d('pedestal')\n    .box([0.52, 0.62, 0.52])\n    .chamfer(0.025)\n    .material({ color: '#334155', roughness: 0.52, metallic: 0.2 });\n\n  const artifact = parametric3d('csg_artifact')\n    .op('diff')\n    .child(\n      parametric3d('body')\n        .op('union')\n        .child(parametric3d('base').cylinder(0.18, 0.08, 24).offset([0, 0.04, 0]))\n        .child(parametric3d('hub').cylinder(0.12, 0.28, 24).offset([0, 0.18, 0])),\n    )\n    .child(parametric3d('bore').cylinder(0.055, 0.4, 20).offset([0, 0.18, 0]))\n    .material({ color: '#e04f3e', roughness: 0.3, metallic: 0.38 });\n\n  const hostRig = stylizedHumanoid('host_rig')\n    .height(1.65)\n    .headRatio(0.26)\n    .hair('short')\n    .outfit('jacket')\n    .faceStyle('minimal')\n    .palette({\n      skin: '#f0c8a8',\n      hair: '#1e293b',\n      primary: '#0f766e',\n      secondary: '#1e293b',\n      accent: '#e04f3e',\n    });\n\n  const hudCard = puppet2d('hud_card')\n    .svgPath('assets/hud_card.svg')\n    .size(180, 220)\n    .cardMode(true)\n    .variant('state', ['state_gbuffer', 'state_verified']);\n\n  return createScene('hybrid-control-stage', 'control-pack')\n    .seed(401)\n    .fps(30)\n    .resolution(960, 540)\n    .look({\n      preset: 'toon-clean',\n      toneMapping: 'agx',\n      lighting: 'studio-three-point',\n      backgroundColor: '#151923',\n      outline: { enabled: true, widthPx: 1.2, color: '#0b0d12' },\n    })\n    .asset(floor)\n    .asset(pedestal)\n    .asset(artifact)\n    .asset(hostRig)\n    .asset(hudCard)\n    .cast({\n      actorId: 'host',\n      assetId: 'host_rig',\n      heightMeters: 1.65,\n      maskColorHex: '#22c55e',\n    })\n    .constraint({ type: 'on_ground', entityId: 'host', mode: 'rest' })\n    .constraint({ type: 'on_ground', entityId: 'pedestal', mode: 'rest' })\n    .constraint({ type: 'on_top_of', entityId: 'artifact', supportId: 'pedestal' })\n    .shot(\n      shot('shot_01')\n        .durationFrames(30)\n        .scale('mcu')\n        .primarySubject('host')\n        .camera({\n          mode: 'static',\n          position: [0.35, 1.38, 4.95],\n          target: [0.25, 0.9, -0.15],\n          fovDeg: 40,\n          depthRange: [0.5, 18],\n        })\n        .stage({\n          entityId: 'floor',\n          assetId: 'floor_slab',\n          role: 'floor',\n          position: [0, -0.1, 0],\n        })\n        .stage({\n          entityId: 'host',\n          actorId: 'host',\n          role: 'hero',\n          position: [-0.85, 0, 0],\n          rotationDeg: [0, 14, 0],\n          actions: [{ primitive: 'idle_breath', startFrame: 0, endFrame: 30, weight: 0.9 }],\n        })\n        .stage({\n          entityId: 'pedestal',\n          assetId: 'pedestal',\n          role: 'prop',\n          maskColorHex: '#64748b',\n          position: [0.25, 0.31, -0.15],\n        })\n        .stage({\n          entityId: 'artifact',\n          assetId: 'csg_artifact',\n          role: 'prop',\n          maskColorHex: '#e04f3e',\n          position: [0.25, 0.62, -0.15],\n        })\n        .stage({\n          entityId: 'hud',\n          assetId: 'hud_card',\n          role: 'prop',\n          maskColorHex: '#f59e0b',\n          position: [1.55, 1.15, -0.35],\n          rotationDeg: [0, -14, 0],\n          variants: { state: 'state_gbuffer' },\n        }),\n    )\n    .shot(\n      shot('shot_02')\n        .durationFrames(30)\n        .scale('cu')\n        .primarySubject('host')\n        .allowAxisCross(false)\n        .camera({\n          mode: 'static',\n          position: [-1.85, 1.48, 3.85],\n          target: [0.35, 0.92, -0.2],\n          fovDeg: 38,\n          depthRange: [0.5, 18],\n        })\n        .stage({\n          entityId: 'floor',\n          assetId: 'floor_slab',\n          role: 'floor',\n          position: [0, -0.1, 0],\n        })\n        .stage({\n          entityId: 'host',\n          actorId: 'host',\n          role: 'hero',\n          position: [-0.85, 0, 0],\n          rotationDeg: [0, 22, 0],\n          actions: [{ primitive: 'point_at', startFrame: 0, endFrame: 30, weight: 1.0 }],\n        })\n        .stage({\n          entityId: 'pedestal',\n          assetId: 'pedestal',\n          role: 'prop',\n          maskColorHex: '#64748b',\n          position: [0.25, 0.31, -0.15],\n        })\n        .stage({\n          entityId: 'artifact',\n          assetId: 'csg_artifact',\n          role: 'prop',\n          maskColorHex: '#e04f3e',\n          position: [0.25, 0.62, -0.15],\n        })\n        .stage({\n          entityId: 'hud',\n          assetId: 'hud_card',\n          role: 'prop',\n          maskColorHex: '#f59e0b',\n          position: [1.55, 1.15, -0.35],\n          rotationDeg: [0, -18, 0],\n          variants: { state: 'state_verified' },\n        }),\n    )\n    .controlPack(true, 'out/control-pack');\n}\n\nif (import.meta.main) {\n  process.stdout.write(serializeScene(buildScene()));\n}\n",
+        "cliCommands": {
+          "check": "rostra check examples/hybrid-control-stage/rostra.scene.json",
+          "render": "rostra render examples/hybrid-control-stage/rostra.scene.json --out out/beauty.mp4 --control-pack out/control-pack",
+          "inspect": "rostra inspect examples/hybrid-control-stage/rostra.scene.json --views 4view --frames 15 --out-dir out/inspect"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+default_profile = "product-showcase"
+cache_dir = ".rostra/cache"

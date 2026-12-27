@@ -1,0 +1,379 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "fps": 30,
+    "name": "hybrid-control-stage",
+    "pixelsPerUnit": 100,
+    "profile": "control-pack",
+    "resolution": [
+      960,
+      540
+    ],
+    "seed": 401
+  },
+  "look": {
+    "backgroundColor": "#151923",
+    "lighting": "studio-three-point",
+    "outline": {
+      "color": "#0b0d12",
+      "enabled": true,
+      "widthPx": 1.2
+    },
+    "preset": "toon-clean",
+    "toneMapping": "agx"
+  },
+  "assets": [
+    {
+      "id": "floor_slab",
+      "material": {
+        "color": "#222836",
+        "metallic": 0,
+        "roughness": 0.9
+      },
+      "primitive": "box",
+      "size": [
+        12,
+        0.2,
+        12
+      ],
+      "type": "parametric_3d"
+    },
+    {
+      "chamfer": 0.025,
+      "id": "pedestal",
+      "material": {
+        "color": "#334155",
+        "metallic": 0.2,
+        "roughness": 0.52
+      },
+      "primitive": "box",
+      "size": [
+        0.52,
+        0.62,
+        0.52
+      ],
+      "type": "parametric_3d"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "height": 0.08,
+              "offset": [
+                0,
+                0.04,
+                0
+              ],
+              "primitive": "cylinder",
+              "radius": 0.18,
+              "segments": 24
+            },
+            {
+              "height": 0.28,
+              "offset": [
+                0,
+                0.18,
+                0
+              ],
+              "primitive": "cylinder",
+              "radius": 0.12,
+              "segments": 24
+            }
+          ],
+          "op": "union"
+        },
+        {
+          "height": 0.4,
+          "offset": [
+            0,
+            0.18,
+            0
+          ],
+          "primitive": "cylinder",
+          "radius": 0.055,
+          "segments": 20
+        }
+      ],
+      "id": "csg_artifact",
+      "material": {
+        "color": "#e04f3e",
+        "metallic": 0.38,
+        "roughness": 0.3
+      },
+      "op": "diff",
+      "type": "parametric_3d"
+    },
+    {
+      "faceStyle": "minimal",
+      "hairPreset": "short",
+      "headRatio": 0.26,
+      "heightMeters": 1.65,
+      "id": "host_rig",
+      "outfitPreset": "jacket",
+      "palette": {
+        "accent": "#e04f3e",
+        "hair": "#1e293b",
+        "primary": "#0f766e",
+        "secondary": "#1e293b",
+        "skin": "#f0c8a8"
+      },
+      "type": "stylized_humanoid"
+    },
+    {
+      "cardMode": true,
+      "heightPx": 220,
+      "id": "hud_card",
+      "svgPath": "assets/hud_card.svg",
+      "type": "puppet_2d",
+      "variants": {
+        "state": [
+          "state_gbuffer",
+          "state_verified"
+        ]
+      },
+      "widthPx": 180
+    }
+  ],
+  "cast": [
+    {
+      "actorId": "host",
+      "assetId": "host_rig",
+      "heightMeters": 1.65,
+      "maskColorHex": "#22c55e"
+    }
+  ],
+  "constraints": [
+    {
+      "entityId": "host",
+      "mode": "rest",
+      "type": "on_ground"
+    },
+    {
+      "entityId": "pedestal",
+      "mode": "rest",
+      "type": "on_ground"
+    },
+    {
+      "entityId": "artifact",
+      "supportId": "pedestal",
+      "type": "on_top_of"
+    }
+  ],
+  "shots": [
+    {
+      "camera": {
+        "depthRange": [
+          0.5,
+          18
+        ],
+        "fovDeg": 40,
+        "mode": "static",
+        "position": [
+          0.35,
+          1.38,
+          4.95
+        ],
+        "target": [
+          0.25,
+          0.9,
+          -0.15
+        ]
+      },
+      "durationFrames": 30,
+      "id": "shot_01",
+      "primarySubject": "host",
+      "scale": "mcu",
+      "stage": [
+        {
+          "assetId": "floor_slab",
+          "entityId": "floor",
+          "position": [
+            0,
+            -0.1,
+            0
+          ],
+          "role": "floor"
+        },
+        {
+          "actions": [
+            {
+              "endFrame": 30,
+              "primitive": "idle_breath",
+              "startFrame": 0,
+              "weight": 0.9
+            }
+          ],
+          "actorId": "host",
+          "entityId": "host",
+          "position": [
+            -0.85,
+            0,
+            0
+          ],
+          "role": "hero",
+          "rotationDeg": [
+            0,
+            14,
+            0
+          ]
+        },
+        {
+          "assetId": "pedestal",
+          "entityId": "pedestal",
+          "maskColorHex": "#64748b",
+          "position": [
+            0.25,
+            0.31,
+            -0.15
+          ],
+          "role": "prop"
+        },
+        {
+          "assetId": "csg_artifact",
+          "entityId": "artifact",
+          "maskColorHex": "#e04f3e",
+          "position": [
+            0.25,
+            0.62,
+            -0.15
+          ],
+          "role": "prop"
+        },
+        {
+          "assetId": "hud_card",
+          "entityId": "hud",
+          "maskColorHex": "#f59e0b",
+          "position": [
+            1.55,
+            1.15,
+            -0.35
+          ],
+          "role": "prop",
+          "rotationDeg": [
+            0,
+            -14,
+            0
+          ],
+          "variants": {
+            "state": "state_gbuffer"
+          }
+        }
+      ]
+    },
+    {
+      "allowAxisCross": false,
+      "camera": {
+        "depthRange": [
+          0.5,
+          18
+        ],
+        "fovDeg": 38,
+        "mode": "static",
+        "position": [
+          -1.85,
+          1.48,
+          3.85
+        ],
+        "target": [
+          0.35,
+          0.92,
+          -0.2
+        ]
+      },
+      "durationFrames": 30,
+      "id": "shot_02",
+      "primarySubject": "host",
+      "scale": "cu",
+      "stage": [
+        {
+          "assetId": "floor_slab",
+          "entityId": "floor",
+          "position": [
+            0,
+            -0.1,
+            0
+          ],
+          "role": "floor"
+        },
+        {
+          "actions": [
+            {
+              "endFrame": 30,
+              "primitive": "point_at",
+              "startFrame": 0,
+              "weight": 1
+            }
+          ],
+          "actorId": "host",
+          "entityId": "host",
+          "position": [
+            -0.85,
+            0,
+            0
+          ],
+          "role": "hero",
+          "rotationDeg": [
+            0,
+            22,
+            0
+          ]
+        },
+        {
+          "assetId": "pedestal",
+          "entityId": "pedestal",
+          "maskColorHex": "#64748b",
+          "position": [
+            0.25,
+            0.31,
+            -0.15
+          ],
+          "role": "prop"
+        },
+        {
+          "assetId": "csg_artifact",
+          "entityId": "artifact",
+          "maskColorHex": "#e04f3e",
+          "position": [
+            0.25,
+            0.62,
+            -0.15
+          ],
+          "role": "prop"
+        },
+        {
+          "assetId": "hud_card",
+          "entityId": "hud",
+          "maskColorHex": "#f59e0b",
+          "position": [
+            1.55,
+            1.15,
+            -0.35
+          ],
+          "role": "prop",
+          "rotationDeg": [
+            0,
+            -18,
+            0
+          ],
+          "variants": {
+            "state": "state_verified"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": {
+    "controlPack": {
+      "channels": [
+        "depth",
+        "normal",
+        "mask",
+        "pose",
+        "camera"
+      ],
+      "dir": "out/control-pack",
+      "enabled": true
+    }
+  }
+}

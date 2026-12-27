@@ -15,6 +15,11 @@ describe('SiteHeader and SiteFooter', () => {
     );
 
     expect(screen.getByRole('button', { name: /Search documentation/i })).toBeInTheDocument();
+    const showcaseLinks = screen.getAllByRole('link', { name: 'Showcase' });
+    expect(showcaseLinks).toHaveLength(2);
+    for (const link of showcaseLinks) {
+      expect(link).toHaveAttribute('href', '/showcase');
+    }
     const docsLinks = screen.getAllByRole('link', { name: 'Docs' });
     expect(docsLinks).toHaveLength(2);
     for (const link of docsLinks) {

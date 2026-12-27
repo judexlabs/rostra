@@ -1,0 +1,192 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "fps": 30,
+    "name": "2d-vertical-card",
+    "pixelsPerUnit": 100,
+    "profile": "short-vertical",
+    "resolution": [
+      540,
+      960
+    ],
+    "seed": 102
+  },
+  "look": {
+    "backgroundColor": "#0e131d",
+    "lighting": "flat",
+    "outline": {
+      "color": "#0b0d12",
+      "enabled": false,
+      "widthPx": 0
+    },
+    "preset": "toon-clean",
+    "toneMapping": "agx"
+  },
+  "assets": [
+    {
+      "cardMode": false,
+      "heightPx": 480,
+      "id": "motion_card",
+      "joints": [
+        {
+          "maxAngleDeg": 360,
+          "minAngleDeg": 0,
+          "name": "dial_arm",
+          "pivot": [
+            190,
+            212
+          ]
+        }
+      ],
+      "svgPath": "assets/card_graphic.svg",
+      "type": "puppet_2d",
+      "variants": {
+        "phase": [
+          "phase_01",
+          "phase_02",
+          "phase_03"
+        ]
+      },
+      "widthPx": 380
+    },
+    {
+      "backingColor": "#0f172af0",
+      "cardMode": false,
+      "color": "#ffffff",
+      "fontSizePx": 22,
+      "id": "vertical_caption",
+      "text": "Safe Margins: 8% / 5% / 12% / 20%",
+      "type": "typography"
+    }
+  ],
+  "cast": [],
+  "constraints": [],
+  "shots": [
+    {
+      "camera": {
+        "depthRange": [
+          0.1,
+          20
+        ],
+        "mode": "orthographic",
+        "orthoHeight": 9.6,
+        "position": [
+          0,
+          0,
+          5
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ]
+      },
+      "captions": [
+        {
+          "assetId": "vertical_caption",
+          "endFrame": 30,
+          "startFrame": 0,
+          "text": "9:16 Vertical Gate / WCAG >= 4.5"
+        },
+        {
+          "assetId": "vertical_caption",
+          "endFrame": 60,
+          "startFrame": 30,
+          "text": "Bottom 20% Reserved & Cleared"
+        }
+      ],
+      "durationFrames": 60,
+      "id": "shot_01",
+      "primarySubject": "card",
+      "scale": "mcu",
+      "stage": [
+        {
+          "assetId": "motion_card",
+          "boneKeyframes": {
+            "dial_arm": [
+              {
+                "easing": "linear",
+                "frame": 0,
+                "rotationDeg": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "easing": "ease_in_out",
+                "frame": 30,
+                "rotationDeg": [
+                  0,
+                  0,
+                  145
+                ]
+              },
+              {
+                "easing": "ease_in_out",
+                "frame": 59,
+                "rotationDeg": [
+                  0,
+                  0,
+                  300
+                ]
+              }
+            ]
+          },
+          "entityId": "card",
+          "keyframes": [
+            {
+              "easing": "ease_in_out",
+              "frame": 0,
+              "position": [
+                -0.15,
+                0.62,
+                0
+              ]
+            },
+            {
+              "easing": "ease_in_out",
+              "frame": 30,
+              "position": [
+                -0.15,
+                0.88,
+                0
+              ]
+            },
+            {
+              "easing": "ease_in_out",
+              "frame": 59,
+              "position": [
+                -0.15,
+                0.64,
+                0
+              ]
+            }
+          ],
+          "maskColorHex": "#38bdf8",
+          "position": [
+            -0.15,
+            0.72,
+            0
+          ],
+          "role": "hero",
+          "variantKeyframes": [
+            {
+              "frame": 20,
+              "slot": "phase",
+              "value": "phase_02"
+            },
+            {
+              "frame": 40,
+              "slot": "phase",
+              "value": "phase_03"
+            }
+          ],
+          "variants": {
+            "phase": "phase_01"
+          }
+        }
+      ]
+    }
+  ]
+}

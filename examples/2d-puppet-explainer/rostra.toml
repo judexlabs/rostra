@@ -1,0 +1,2 @@
+default_profile = "cinematic-16x9"
+cache_dir = ".rostra/cache"
