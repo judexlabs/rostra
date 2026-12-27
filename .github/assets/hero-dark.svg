@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" fill="none" role="img" aria-label="Rostra — Deterministic 2D/3D video compiler, continuity gate, and Control Pack exporter">
+  <title>Rostra</title>
+  <style>
+    @media (prefers-reduced-motion: reduce) {
+      .motion-only {
+        display: none;
+      }
+    }
+  </style>
+  <defs>
+    <clipPath id="rostra-dark-bar-clip">
+      <rect x="36" y="44" width="1128" height="4"/>
+    </clipPath>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="259" rx="16" fill="#0F1013" stroke="#25272E" stroke-width="1"/>
+
+  <text x="40" y="29" fill="#7E8391" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">JUDEX LABS &#183; 2D/3D STAGING</text>
+  <text x="1160" y="29" fill="#7E8391" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="500" letter-spacing="1.2" text-anchor="end">OPEN SOURCE &#183; MIT &#183; RUST + WGPU</text>
+  <line x1="36" y1="46" x2="1164" y2="46" stroke="#25272E" stroke-width="1"/>
+
+  <g class="motion-only" clip-path="url(#rostra-dark-bar-clip)">
+    <rect x="-120" y="45" width="120" height="2" rx="1" fill="#EA5444" opacity="0">
+      <animate attributeName="x" values="-120;1164" dur="7s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1"/>
+      <animate attributeName="opacity" values="0;0.8;0.8;0" keyTimes="0;0.1;0.9;1" dur="7s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <g>
+    <rect x="40" y="74" width="60" height="60" rx="12" fill="#15171C" stroke="#25272E" stroke-width="1"/>
+    <g transform="translate(48, 82) scale(0.44)">
+      <path d="M 50 10 A 40 40 0 1 1 10 50 H 30 A 20 20 0 0 0 50 70 Z" fill="#F3F2EE"/>
+      <path d="M 10.62 43 A 40 40 0 0 1 43 10.62 V 43 Z" fill="#EA5444"/>
+    </g>
+    <text x="118" y="118" fill="#F3F2EE" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="42" font-weight="700" letter-spacing="-1.2">Rostra</text>
+    <text x="40" y="164" fill="#A0A3AD" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="400">Deterministic 2D/3D video compiler,</text>
+    <text x="40" y="188" fill="#A0A3AD" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="400">continuity gate &amp; Control Pack exporter.</text>
+    <text x="40" y="224" fill="#7E8391" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="500" letter-spacing="0.4">18 RULES &#183; 5 CHANNELS &#183; BLAKE3 CACHE</text>
+  </g>
+
+  <g>
+    <rect x="596" y="66" width="564" height="172" rx="12" fill="#15171C" stroke="#25272E" stroke-width="1"/>
+    <text x="614" y="85" fill="#F3F2EE" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600">rostra render --control-pack ./cp</text>
+    <text x="1142" y="85" fill="#7E8391" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="500" text-anchor="end">18/18 PASS &#183; BLAKE3</text>
+    <line x1="596" y1="96" x2="1160" y2="96" stroke="#25272E" stroke-width="1"/>
+
+    <rect x="614" y="108" width="96" height="78" rx="7" fill="#0F1013" stroke="#25272E" stroke-width="1"/>
+    <polygon points="662,118 684,130 662,142 640,130" fill="#F3F2EE"/>
+    <polygon points="640,130 662,142 662,162 640,150" fill="#7E8391"/>
+    <polygon points="684,130 662,142 662,162 684,150" fill="#323540"/>
+    <text x="662" y="177" fill="#A0A3AD" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="600" letter-spacing="0.5" text-anchor="middle">BEAUTY</text>
+
+    <rect x="722" y="108" width="96" height="78" rx="7" fill="#0F1013" stroke="#25272E" stroke-width="1"/>
+    <rect x="734" y="120" width="72" height="10" rx="2" fill="#F3F2EE"/>
+    <rect x="734" y="132" width="72" height="10" rx="2" fill="#A0A3AD"/>
+    <rect x="734" y="144" width="72" height="10" rx="2" fill="#4E5260"/>
+    <rect x="734" y="156" width="72" height="8" rx="2" fill="#25272E"/>
+    <text x="770" y="177" fill="#A0A3AD" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="600" letter-spacing="0.5" text-anchor="middle">DEPTH</text>
+
+    <rect x="830" y="108" width="96" height="78" rx="7" fill="#0F1013" stroke="#25272E" stroke-width="1"/>
+    <circle cx="878" cy="141" r="18" fill="#1C1F26" stroke="#343844" stroke-width="1"/>
+    <line x1="878" y1="141" x2="878" y2="120" stroke="#EA5444" stroke-width="2" stroke-linecap="round"/>
+    <line x1="878" y1="141" x2="896" y2="149" stroke="#F3F2EE" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="878" y1="141" x2="862" y2="152" stroke="#7E8391" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="878" cy="141" r="2.5" fill="#F3F2EE"/>
+    <text x="878" y="177" fill="#A0A3AD" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="600" letter-spacing="0.5" text-anchor="middle">NORMAL</text>
+
+    <rect x="938" y="108" width="96" height="78" rx="7" fill="#F3F2EE" stroke="#F3F2EE" stroke-width="1"/>
+    <circle cx="986" cy="131" r="7" fill="#0F1013"/>
+    <rect x="975" y="140" width="22" height="22" rx="6" fill="#0F1013"/>
+    <text x="986" y="177" fill="#0F1013" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="600" letter-spacing="0.5" text-anchor="middle">MASK</text>
+
+    <rect x="1046" y="108" width="96" height="78" rx="7" fill="#0F1013" stroke="#25272E" stroke-width="1"/>
+    <line x1="1094" y1="130" x2="1094" y2="148" stroke="#F3F2EE" stroke-width="1.8"/>
+    <line x1="1080" y1="137" x2="1108" y2="137" stroke="#F3F2EE" stroke-width="1.8"/>
+    <line x1="1094" y1="148" x2="1084" y2="162" stroke="#F3F2EE" stroke-width="1.8"/>
+    <line x1="1094" y1="148" x2="1104" y2="162" stroke="#F3F2EE" stroke-width="1.8"/>
+    <circle cx="1094" cy="124" r="4" fill="#EA5444"/>
+    <circle cx="1094" cy="148" r="2.5" fill="#EA5444"/>
+    <circle cx="1080" cy="137" r="2" fill="#A0A3AD"/>
+    <circle cx="1108" cy="137" r="2" fill="#A0A3AD"/>
+    <text x="1094" y="177" fill="#A0A3AD" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9" font-weight="600" letter-spacing="0.5" text-anchor="middle">POSE</text>
+
+    <rect x="614" y="196" width="528" height="30" rx="6" fill="#0F1013" stroke="#25272E" stroke-width="1"/>
+    <text x="626" y="215" fill="#7E8391" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600">SHOT 01..04</text>
+    <rect x="714" y="207" width="76" height="8" rx="3" fill="#25272E"/>
+    <rect x="794" y="207" width="76" height="8" rx="3" fill="#A0A3AD"/>
+    <rect x="874" y="207" width="76" height="8" rx="3" fill="#25272E"/>
+    <rect x="954" y="207" width="76" height="8" rx="3" fill="#25272E"/>
+    <rect x="832" y="201" width="2.5" height="20" rx="1.25" fill="#EA5444"/>
+    <text x="1130" y="215" fill="#F3F2EE" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="end">180&#176; AXIS OK</text>
+  </g>
+</svg>
