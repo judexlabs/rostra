@@ -1,19 +1,24 @@
 ---
 title: TypeScript SDK 与故障排查
-description: 在本地工作区使用不可变 Scene IR v1 构造器 @judexlabs/rostra，并排查常见退出码、沙箱、字体、GPU 与 ffmpeg 错误。
+description: 安装并使用不可变 Scene IR v1 构造器 @judexlabs/rostra，并排查常见退出码、沙箱、字体、GPU 与 ffmpeg 错误。
 ---
 
 `@judexlabs/rostra`（`packages/rostra-sdk`，v<ProductVersion product="rostra" artifact="sdk" />）是一个极薄、不可变的 TypeScript 构造器 SDK，用于生成规范化的 `rostra.scene.json`（Scene IR v1）。
 
-<Aside type="note" title="本地工作区包">
-  `@judexlabs/rostra` 尚未发布至 npm；请直接在 `rostra` 仓库的根 pnpm workspace 中安装与校验。
-</Aside>
+## 安装
+
+```bash
+pnpm add @judexlabs/rostra
+# or
+npm install @judexlabs/rostra
+```
 
 ## 本地校验与测试
 
 ```bash
 pnpm install --frozen-lockfile
 cargo build --bin rostra
+pnpm sdk:build
 pnpm sdk:check
 pnpm sdk:test
 ```

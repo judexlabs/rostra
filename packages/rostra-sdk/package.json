@@ -2,24 +2,52 @@
   "name": "@judexlabs/rostra",
   "version": "0.1.0",
   "description": "Thin TypeScript builder SDK for Rostra Scene IR v1 (rostra.scene.json)",
+  "keywords": [
+    "2d",
+    "3d",
+    "ai-agent",
+    "control-pack",
+    "judexlabs",
+    "rostra",
+    "scene-ir",
+    "video"
+  ],
+  "homepage": "https://rostra.judexlabs.com",
+  "bugs": {
+    "url": "https://github.com/judexlabs/rostra/issues"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/judexlabs/rostra.git",
+    "url": "git+https://github.com/judexlabs/rostra.git",
     "directory": "packages/rostra-sdk"
   },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
   "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
-    }
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
-    "build": "vp build",
+    "build": "vp pack",
     "check": "vp check --deny-warnings",
     "format": "vp fmt",
     "lint": "vp check --deny-warnings",
+    "prepack": "pnpm run build",
     "test": "vp test"
   },
   "devDependencies": {

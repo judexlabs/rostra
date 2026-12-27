@@ -54,6 +54,18 @@ pnpm site:test
 pnpm site:preview
 ```
 
+### Release & Trusted Publishing (OIDC)
+
+- Pushing `rostra@<semver>` triggers `.github/workflows/release.yml` to verify the tag and Rust workspace, publish `rostra-ir`, `rostra-geom`, `rostra-gate`, `rostra-render`, and `rostra-cli` in topological order to crates.io via OIDC (`rust-lang/crates-io-auth-action@v1`), build 5-target release archives (`SHA256SUMS.txt` + `scripts/install.sh`), and create/update the GitHub Release (marking stable `rostra@*` tags as `--latest`).
+- Pushing `@judexlabs/rostra@<semver>` triggers `.github/workflows/release.yml` to verify the tag, build/check/smoke-pack `packages/rostra-sdk`, publish `@judexlabs/rostra` to npm with `--provenance` via OIDC (`NODE_AUTH_TOKEN: ''`), and create/update the GitHub Release with `--latest=false` (so `/releases/latest` stays pinned to `rostra@*` for `scripts/install.sh`).
+- Verify locally before tagging:
+  - `node tools/release/verify.mjs`
+  - `node tools/release/verify-tag.mjs --tag rostra@<semver>`
+  - `node tools/release/verify-tag.mjs --tag @judexlabs/rostra@<semver>`
+  - `pnpm sdk:build && pnpm sdk:check && pnpm sdk:smoke-pack`
+- **crates.io Trusted Publisher settings** (configure on all 5 crates after initial manual `cargo publish` bootstrap): GitHub owner `judexlabs`, repository `rostra`, workflow filename `release.yml`, blank environment name.
+- **npmjs.com Trusted Publisher settings** (configure on `@judexlabs/rostra`): Publisher `GitHub Actions`, owner `judexlabs`, repository `rostra`, workflow filename `release.yml`, blank environment name.
+
 ### Cloudflare Workers Git Build Settings (`judexlabs-rostra`)
 
 - Root directory: `/`

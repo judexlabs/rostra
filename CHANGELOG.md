@@ -4,9 +4,9 @@ All notable changes to Rostra are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-27
 
-Initial Phase 1 release candidate (source-only; not yet published to GitHub Releases, crates.io, or npm).
+Initial public `0.1.0` release: Rust crates (`rostra-ir`, `rostra-geom`, `rostra-gate`, `rostra-render`, `rostra-cli`) on crates.io, prebuilt 5-platform CLI binaries on GitHub Releases, and the `@judexlabs/rostra` TypeScript Scene IR v1 builder SDK on npm.
 
 ### Added
 
@@ -19,6 +19,8 @@ Initial Phase 1 release candidate (source-only; not yet published to GitHub Rele
 - **Multi-harness plugin (`plugins/rostra`):** Manifests for Claude Code, Codex, and Antigravity, MCP configs (`.mcp.json`, `mcp_config.json`), concise `rules/AGENTS.md`, and `skills/rostra/SKILL.md`.
 - **TypeScript SDK (`packages/rostra-sdk`):** `@judexlabs/rostra` thin Scene IR v1 builder (`createScene`, `serializeScene`, `parametric3d`, `puppet2d`, `stylizedHumanoid`, `shot`).
 - **Offline benchmark (`benchmarks/`):** 12-task L1–L4 suite (`suite.json`) and optional BYO-Agent ablation scorer via `rostra bench`.
+- **Interactive showcase & docs site (`examples/`, `apps/site`):** 5 curated 2D/3D/hybrid runnable examples with offline showcase compiler (`scripts/build-examples.mjs`) and standalone bilingual (`en` + `zh-cn`) product/docs site for `rostra.judexlabs.com`.
+- **Release & packaging pipeline:** `.github/workflows/release.yml` with OIDC Trusted Publishing for crates.io and npm (`@judexlabs/rostra`), 5-target GitHub Release binary archives with `SHA256SUMS.txt` and `scripts/install.sh`, `tools/release/verify-tag.mjs`, `tools/release/smoke-pack-sdk.mjs`, crate-local embedded `catalog.json`, and root plugin marketplace manifests.
 - **Tooling & docs:** `scripts/install.sh` (POSIX `sh`, mandatory SHA-256 verification), `tools/release/verify.mjs` (version, manifest, spec, license, and public-hygiene checks), `.github/workflows/ci.yml`, `README.md`, and `INSTALL.md`.
 
 ### Security

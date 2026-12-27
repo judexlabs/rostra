@@ -1,0 +1,32 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "rostra",
+  "version": "0.1.0",
+  "license": "MIT",
+  "homepage": "https://rostra.judexlabs.com",
+  "repository": "https://github.com/judexlabs/rostra",
+  "metadata": {
+    "description": "Deterministic 2D/2.5D/3D video compiler, 18-rule continuity gate, 5-channel Control Pack exporter, and workspace-sandboxed stdio MCP server."
+  },
+  "owner": {
+    "name": "Judex Labs",
+    "url": "https://github.com/judexlabs/rostra"
+  },
+  "plugins": [
+    {
+      "name": "rostra",
+      "description": "Author declarative Scene IR v1 scenes, enforce 18 deterministic continuity gates, inspect 4-view snapshots, render 5-channel Control Packs, and export watertight 3D meshes via Rostra MCP.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "author": {
+        "name": "Judex Labs",
+        "url": "https://github.com/judexlabs/rostra"
+      },
+      "source": "./plugins/rostra",
+      "category": "development",
+      "homepage": "https://rostra.judexlabs.com",
+      "repository": "https://github.com/judexlabs/rostra",
+      "tags": ["rostra", "3d", "2d", "video", "continuity-gate", "control-pack", "mcp"]
+    }
+  ]
+}

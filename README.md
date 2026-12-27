@@ -15,18 +15,27 @@
   <a href="https://github.com/judexlabs/rostra/releases">Releases</a>
 </p>
 
-> **Status (`0.1.0`):** Pre-release build — install from source today via [INSTALL.md](./INSTALL.md).
-
 ## Quick Start
 
 ```bash
-cargo install --path crates/rostra-cli
+# Prebuilt POSIX binary (macOS / Linux) with mandatory SHA-256 verification
+curl -fsSL https://github.com/judexlabs/rostra/releases/latest/download/install.sh | sh
+
+# Or install via Cargo (Rust >= 1.88, edition 2024)
+cargo install rostra-cli
+
 rostra init --template hybrid --profile cinematic-16x9 --out ./demo
 rostra check ./demo/rostra.scene.json
 rostra render ./demo/rostra.scene.json --out ./demo/out.mp4 --control-pack ./demo/cp
 ```
 
-Requires **Rust `>=1.88`** (edition 2024). `ffmpeg` is optional (falls back to lossless PNG frames), and `wgpu` falls back to software rendering unless `--strict-gpu` is passed. See [`INSTALL.md`](./INSTALL.md) for Linux Vulkan setup and MCP harness wiring.
+TypeScript Scene IR v1 builder SDK:
+
+```bash
+pnpm add @judexlabs/rostra
+```
+
+`ffmpeg` is optional (falls back to lossless PNG frames), and `wgpu` falls back to software rendering unless `--strict-gpu` is passed. See [`INSTALL.md`](./INSTALL.md) for Windows archives, pinned versions, Linux Vulkan setup, building from source, and MCP harness wiring.
 
 ## Core Capabilities
 

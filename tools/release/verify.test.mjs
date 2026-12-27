@@ -18,8 +18,57 @@ function makeMinimalFixture() {
     if (mode !== undefined) fs.chmodSync(full, mode);
   };
 
-  write('Cargo.toml', '[workspace.package]\nversion = "0.1.0"\n');
-  write('packages/rostra-sdk/package.json', JSON.stringify({ name: '@judexlabs/rostra', version: '0.1.0' }));
+  write(
+    'Cargo.toml',
+    [
+      '[workspace.package]',
+      'version = "0.1.0"',
+      '',
+      '[workspace.dependencies]',
+      'rostra-ir = { version = "0.1.0", path = "crates/rostra-ir" }',
+      'rostra-geom = { version = "0.1.0", path = "crates/rostra-geom" }',
+      'rostra-gate = { version = "0.1.0", path = "crates/rostra-gate" }',
+      'rostra-render = { version = "0.1.0", path = "crates/rostra-render" }',
+      '',
+    ].join('\n'),
+  );
+  write(
+    'packages/rostra-sdk/package.json',
+    JSON.stringify({
+      name: '@judexlabs/rostra',
+      version: '0.1.0',
+      main: './dist/index.js',
+      types: './dist/index.d.ts',
+      exports: { '.': { types: './dist/index.d.ts', import: './dist/index.js' } },
+      files: ['dist', 'LICENSE', 'NOTICE', 'README.md'],
+      publishConfig: { access: 'public' },
+    }),
+  );
+  write('packages/rostra-sdk/README.md', '# @judexlabs/rostra\n');
+  write('packages/rostra-sdk/LICENSE', 'MIT License\n');
+  write('packages/rostra-sdk/NOTICE', 'Judex Labs\n');
+  write(
+    '.claude-plugin/marketplace.json',
+    JSON.stringify({
+      name: 'rostra',
+      version: '0.1.0',
+      plugins: [{ name: 'rostra', version: '0.1.0', source: './plugins/rostra' }],
+    }),
+  );
+  write(
+    '.agents/plugins/marketplace.json',
+    JSON.stringify({
+      name: 'rostra',
+      version: '0.1.0',
+      plugins: [
+        {
+          name: 'rostra',
+          version: '0.1.0',
+          source: { source: 'local', path: './plugins/rostra' },
+        },
+      ],
+    }),
+  );
   for (const rel of [
     'plugins/rostra/.claude-plugin/plugin.json',
     'plugins/rostra/.codex-plugin/plugin.json',
@@ -51,21 +100,55 @@ test('verifyRepository passes on the real rostra checkout', () => {
   assert.equal(result.summary.ruleCount, 18);
 });
 
-test('verifyRepository fails on version drift across plugin and SDK manifests', () => {
+test('verifyRepository fails on version drift across plugin, marketplace, workspace deps, and SDK manifests', () => {
   const fx = makeMinimalFixture();
   try {
     fx.write(
+      'Cargo.toml',
+      [
+        '[workspace.package]',
+        'version = "0.1.0"',
+        '',
+        '[workspace.dependencies]',
+        'rostra-ir = { version = "0.0.9", path = "crates/rostra-ir" }',
+        'rostra-geom = { version = "0.1.0", path = "crates/rostra-geom" }',
+        'rostra-gate = { version = "0.1.0", path = "crates/rostra-gate" }',
+        'rostra-render = { version = "0.1.0", path = "crates/rostra-render" }',
+        '',
+      ].join('\n'),
+    );
+    fx.write(
       'packages/rostra-sdk/package.json',
-      JSON.stringify({ name: '@judexlabs/rostra', version: '0.2.0' }),
+      JSON.stringify({
+        name: '@judexlabs/rostra',
+        version: '0.2.0',
+        main: './src/index.ts',
+        types: './src/index.ts',
+        exports: { '.': { types: './src/index.ts', import: './src/index.ts' } },
+        files: ['src'],
+      }),
     );
     fx.write(
       'plugins/rostra/.codex-plugin/plugin.json',
       JSON.stringify({ name: 'rostra', version: '0.1.1' }),
     );
+    fx.write(
+      '.claude-plugin/marketplace.json',
+      JSON.stringify({
+        name: 'rostra',
+        version: '0.1.1',
+        plugins: [{ name: 'rostra', version: '0.1.0', source: './plugins/rostra' }],
+      }),
+    );
     const result = verifyRepository(fx.dir, { checkSpecs: false });
     assert.equal(result.ok, false);
-    assert.match(result.errors.join('\n'), /packages\/rostra-sdk\/package\.json/);
-    assert.match(result.errors.join('\n'), /\.codex-plugin\/plugin\.json/);
+    const joined = result.errors.join('\n');
+    assert.match(joined, /\[workspace\.dependencies\]\.rostra-ir/);
+    assert.match(joined, /packages\/rostra-sdk\/package\.json/);
+    assert.match(joined, /exports\["\."\]/);
+    assert.match(joined, /publishConfig\.access/);
+    assert.match(joined, /\.codex-plugin\/plugin\.json/);
+    assert.match(joined, /\.claude-plugin\/marketplace\.json/);
   } finally {
     fs.rmSync(fx.dir, { recursive: true, force: true });
   }

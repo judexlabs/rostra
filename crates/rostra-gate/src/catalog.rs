@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 
-const EMBEDDED_CATALOG_JSON: &str = include_str!("../../../specs/dist/catalog.json");
+const EMBEDDED_CATALOG_JSON: &str = include_str!("../catalog/catalog.json");
 
 /// Fixture file paths registered for a rule in `specs/dist/catalog.json`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

@@ -1,19 +1,24 @@
 ---
 title: TypeScript SDK & Troubleshooting
-description: Use the local @judexlabs/rostra immutable Scene IR v1 builder SDK and diagnose common exit, sandbox, font, GPU, and ffmpeg errors.
+description: Install and use the @judexlabs/rostra immutable Scene IR v1 builder SDK and diagnose common exit, sandbox, font, GPU, and ffmpeg errors.
 ---
 
 `@judexlabs/rostra` (`packages/rostra-sdk`, v<ProductVersion product="rostra" artifact="sdk" />) is a thin, immutable TypeScript builder SDK that emits canonical Scene IR v1 JSON (`rostra.scene.json`).
 
-<Aside type="note" title="Local workspace package">
-  `@judexlabs/rostra` is not yet published to npm. Install and test it from the root pnpm workspace inside the `rostra` repository.
-</Aside>
+## Install
+
+```bash
+pnpm add @judexlabs/rostra
+# or
+npm install @judexlabs/rostra
+```
 
 ## Verify & Test Locally
 
 ```bash
 pnpm install --frozen-lockfile
 cargo build --bin rostra
+pnpm sdk:build
 pnpm sdk:check
 pnpm sdk:test
 ```

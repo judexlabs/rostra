@@ -4,15 +4,14 @@ import { defineConfig, type UserConfig } from 'vite-plus';
 const ignorePatterns = ['dist/**', 'node_modules/**'];
 
 export default defineConfig({
-  build: {
-    lib: {
-      entry: 'src/index.ts',
-      formats: ['es'],
-      fileName: 'index',
-    },
-    rolldownOptions: {
-      external: [/^node:/],
-    },
+  pack: {
+    entry: ['src/index.ts'],
+    format: ['esm'],
+    target: 'es2023',
+    outDir: 'dist',
+    clean: true,
+    fixedExtension: false,
+    dts: true,
   },
   fmt: {
     singleQuote: true,

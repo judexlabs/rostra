@@ -3,11 +3,7 @@ title: Rostra 文档
 description: 确定性 2D/2.5D/3D 视频编译器、18 条连续性门禁、无头 wgpu/Vello 渲染器与 5 通道 Control Pack 导出器。
 ---
 
-Rostra 将声明式 Scene IR v1 JSON（`rostra.scene.json`）编译为帧级可复现的 2D、2.5D 与 3D 画面，执行 <UpstreamCount source="rostra" metric="rules" /> 条确定性质量门禁，使用 `BLAKE3` 增量缓存渲染帧，并流式导出 5 通道 Control Pack 与可选 `ffmpeg` 编码视频。它通过单一 Rust CLI 二进制（`rostra`）或工作区沙箱 <UpstreamCount source="rostra" metric="mcpTools" /> 工具 `stdio` MCP 服务（`rostra mcp`）无头运行。
-
-<Aside type="note" title="预发布状态（仅限源码构建）">
-  CLI 版本 <ProductVersion product="rostra" artifact="cli" /> 与本地 TypeScript SDK（`@judexlabs/rostra` <ProductVersion product="rostra" artifact="sdk" />）目前仍处于预发布阶段，仅支持从源码构建。GitHub Releases 预编译包、crates.io 与 npm 包尚未发布。
-</Aside>
+Rostra 将声明式 Scene IR v1 JSON（`rostra.scene.json`）编译为帧级可复现的 2D、2.5D 与 3D 画面，执行 <UpstreamCount source="rostra" metric="rules" /> 条确定性质量门禁，使用 `BLAKE3` 增量缓存渲染帧，并流式导出 5 通道 Control Pack 与可选 `ffmpeg` 编码视频。它通过单一 Rust CLI 二进制（`rostra` v<ProductVersion product="rostra" artifact="cli" />）或工作区沙箱 <UpstreamCount source="rostra" metric="mcpTools" /> 工具 `stdio` MCP 服务（`rostra mcp`）无头运行，并提供已发布至 npm 的 `@judexlabs/rostra` v<ProductVersion product="rostra" artifact="sdk" /> TypeScript 构造器 SDK。
 
 ## 闭环编译工作流
 
@@ -39,7 +35,7 @@ Rostra 不让编码 Agent 靠猜代码判断空间对齐、遮挡或跨镜头连
 
 <CardGrid>
   <Card title="安装与环境配置" icon="rocket" href="/zh-cn/docs/installation">
-    使用 Cargo 从源码构建，配置无头 Linux Vulkan（Lavapipe）与 `ffmpeg` 解析规则。
+    通过 `install.sh`、`cargo install rostra-cli` 或源码安装，并配置无头 Linux Vulkan（Lavapipe）与 `ffmpeg`。
   </Card>
   <Card title="快速开始" icon="open-book" href="/zh-cn/docs/quick-start">
     初始化混合 2D/3D 示例工程并跑通 `check`、`inspect`、`fix` 与 `render`。

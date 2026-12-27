@@ -93,10 +93,10 @@ const ROSTRA_DICTIONARY: Readonly<Record<Locale, RostraDictionary>> = {
     hero: {
       heading: 'Deterministic staging and rendering for coding agents.',
       lead: 'Rostra compiles declarative Scene IR v1 JSON into frame-accurate 2D, 2.5D, and 3D renders, enforces 18 deterministic geometry, spatial, framing, and continuity rules, caches frames with BLAKE3, and streams 5-channel Control Packs through a single Rust CLI or sandboxed stdio MCP server.',
-      installCta: 'Build from Source',
+      installCta: 'Install Rostra',
       showcaseCta: 'Explore Showcase',
       docsCta: 'Read Docs',
-      metaLine: `v${ROSTRA_SITE_DATA.cliVersion} source-only · ${ruleCount} rules · ${cliCount} CLI subcommands · ${mcpCount} MCP tools · ${benchCount} benchmarks · MIT / CC BY 4.0`,
+      metaLine: `v${ROSTRA_SITE_DATA.cliVersion} · ${ruleCount} rules · ${cliCount} CLI subcommands · ${mcpCount} MCP tools · ${benchCount} benchmarks · MIT / CC BY 4.0`,
     },
     showcasePreview: {
       heading: 'Rendered outputs across 2D, 3D & Hybrid',
@@ -180,8 +180,8 @@ const ROSTRA_DICTIONARY: Readonly<Record<Locale, RostraDictionary>> = {
       },
     },
     install: {
-      heading: 'Get started from source',
-      lead: `Rostra ${ROSTRA_SITE_DATA.cliVersion} is currently pre-release (source-only). Build the Rust CLI from source today; prebuilt GitHub Releases, crates.io, and npm packages are not yet published.`,
+      heading: 'Install & get started',
+      lead: `Install Rostra ${ROSTRA_SITE_DATA.cliVersion} via prebuilt GitHub Release binaries, Cargo (crates.io), or the @judexlabs/rostra TypeScript SDK on npm.`,
       docsLinksHeading: 'Documentation shortcuts',
       docsLinks: {
         overview: 'Overview',
@@ -196,32 +196,32 @@ const ROSTRA_DICTIONARY: Readonly<Record<Locale, RostraDictionary>> = {
       copySnippet: 'Copy snippet',
       tabCommandAriaSuffix: 'primary command',
       tabSecondaryAriaSuffix: 'secondary snippet',
-      footerNotice: 'Pre-release 0.1.0 · source-only · no telemetry',
+      footerNotice: `v${ROSTRA_SITE_DATA.cliVersion} · MIT / CC BY 4.0 · no telemetry`,
       docsLinkLabel: 'Open full installation guide',
       tabs: {
-        source: {
-          label: 'Cargo (Source)',
-          commandLabel: 'Install CLI from checkout (Rust >= 1.88, edition 2024)',
+        release: {
+          label: 'install.sh',
+          commandLabel: 'Install prebuilt POSIX binary (macOS / Linux)',
           secondaryLabel: 'Initialize, check, inspect, and render a starter hybrid project',
+          note: 'install.sh verifies mandatory SHA-256 checksums and inspects tar entry types before extraction. Windows x86_64 .zip archives are available on GitHub Releases.',
+        },
+        cargo: {
+          label: 'Cargo',
+          commandLabel: 'Install from crates.io (Rust >= 1.88, edition 2024)',
+          secondaryLabel: 'Or build directly from a repository checkout',
           note: 'ffmpeg and a hardware GPU are optional: non-strict renders emit lossless PNG frames and fall back to CPU software rendering automatically.',
+        },
+        sdk: {
+          label: 'TS SDK',
+          commandLabel: 'Install @judexlabs/rostra from npm',
+          secondaryLabel: 'Immutable Scene IR v1 builder example',
+          note: 'Thin TypeScript builder emitting canonical Scene IR v1 JSON (rostra.scene.json) with deep-cloned immutable snapshots.',
         },
         mcp: {
           label: 'MCP Server',
           commandLabel: 'Run workspace-sandboxed stdio MCP server',
           secondaryLabel: 'Harness configuration (plugins/rostra/.mcp.json)',
           note: 'All MCP paths, glTF external URIs, fonts, cache, and symlink destinations are strictly confined to the workspace root (RST-SEC-001).',
-        },
-        sdk: {
-          label: 'TS SDK (Local)',
-          commandLabel: 'Verify @judexlabs/rostra inside this workspace',
-          secondaryLabel: 'Immutable Scene IR v1 builder example',
-          note: 'Not yet published to npm; consume directly from packages/rostra-sdk inside the repository.',
-        },
-        release: {
-          label: 'install.sh (Preview)',
-          commandLabel: 'Dry-run POSIX installer target preview',
-          secondaryLabel: 'Install command once rostra@0.1.0 is published',
-          note: 'Prebuilt release archives are not published yet. install.sh verifies mandatory SHA-256 digests and inspects tar entry types before extraction.',
         },
       },
     },
@@ -233,10 +233,10 @@ const ROSTRA_DICTIONARY: Readonly<Record<Locale, RostraDictionary>> = {
     hero: {
       heading: '面向编码 Agent 的确定性制片与渲染内核。',
       lead: 'Rostra 将声明式 Scene IR v1 JSON 编译为帧级可复现的 2D、2.5D 与 3D 画面，内置 18 条几何、空间、构图与连续性确定性规则、BLAKE3 帧级增量缓存与 5 通道 Control Pack 流式导出，通过单一 Rust CLI 或工作区沙箱 stdio MCP 服务运行。',
-      installCta: '从源码构建',
+      installCta: '安装 Rostra',
       showcaseCta: '查看成品展示',
       docsCta: '阅读文档',
-      metaLine: `v${ROSTRA_SITE_DATA.cliVersion} 源码构建 · ${ruleCount} 条规则 · ${cliCount} 个 CLI 子命令 · ${mcpCount} 个 MCP 工具 · ${benchCount} 道基准题 · MIT / CC BY 4.0`,
+      metaLine: `v${ROSTRA_SITE_DATA.cliVersion} · ${ruleCount} 条规则 · ${cliCount} 个 CLI 子命令 · ${mcpCount} 个 MCP 工具 · ${benchCount} 道基准题 · MIT / CC BY 4.0`,
     },
     showcasePreview: {
       heading: '2D、3D 与混合管线真实成品',
@@ -316,8 +316,8 @@ const ROSTRA_DICTIONARY: Readonly<Record<Locale, RostraDictionary>> = {
       },
     },
     install: {
-      heading: '从源码开始使用',
-      lead: `Rostra ${ROSTRA_SITE_DATA.cliVersion} 目前处于预发布阶段（源码构建）。请直接从仓库源码编译 Rust CLI；GitHub Releases 预编译包、crates.io 与 npm 包尚未发布。`,
+      heading: '安装与快速上手',
+      lead: `通过 GitHub Releases 预编译二进制、Cargo（crates.io）或 npm 上的 @judexlabs/rostra TypeScript SDK 安装 Rostra ${ROSTRA_SITE_DATA.cliVersion}。`,
       docsLinksHeading: '文档快捷入口',
       docsLinks: {
         overview: '文档概览',
@@ -332,32 +332,32 @@ const ROSTRA_DICTIONARY: Readonly<Record<Locale, RostraDictionary>> = {
       copySnippet: '复制代码片段',
       tabCommandAriaSuffix: '主命令',
       tabSecondaryAriaSuffix: '示例片段',
-      footerNotice: '预发布 0.1.0 · 源码构建 · 零遥测',
+      footerNotice: `v${ROSTRA_SITE_DATA.cliVersion} · MIT / CC BY 4.0 · 零遥测`,
       docsLinkLabel: '查看完整安装与环境指南',
       tabs: {
-        source: {
-          label: 'Cargo（源码）',
-          commandLabel: '从仓库源码安装 CLI（需 Rust >= 1.88，edition 2024）',
+        release: {
+          label: 'install.sh',
+          commandLabel: '安装 POSIX 预编译二进制（macOS / Linux）',
           secondaryLabel: '初始化、校验、检查并渲染混合示例工程',
+          note: 'install.sh 在解包前强制校验 SHA-256 并检查 tar 条目类型。Windows x86_64 .zip 归档可从 GitHub Releases 下载。',
+        },
+        cargo: {
+          label: 'Cargo',
+          commandLabel: '从 crates.io 安装（需 Rust >= 1.88，edition 2024）',
+          secondaryLabel: '或从仓库源码直接构建安装',
           note: 'ffmpeg 与硬件 GPU 均为可选：非严格模式下会自动输出无损 PNG 序列帧并回退至 CPU 软件渲染。',
+        },
+        sdk: {
+          label: 'TS SDK',
+          commandLabel: '从 npm 安装 @judexlabs/rostra',
+          secondaryLabel: '不可变 Scene IR v1 构造器示例',
+          note: '极薄的 TypeScript 构造器，通过深拷贝不可变快照输出规范化的 Scene IR v1 JSON（rostra.scene.json）。',
         },
         mcp: {
           label: 'MCP 服务',
           commandLabel: '启动工作区沙箱 stdio MCP 服务',
           secondaryLabel: '宿主配置（plugins/rostra/.mcp.json）',
           note: '所有 MCP 路径参数、glTF 外部 URI、字体、缓存及软链接目标均被严格限制在工作区根目录内（RST-SEC-001）。',
-        },
-        sdk: {
-          label: 'TS SDK（本地）',
-          commandLabel: '在仓库工作区内校验 @judexlabs/rostra',
-          secondaryLabel: '不可变 Scene IR v1 构造器示例',
-          note: '尚未发布至 npm；目前在仓库内通过 packages/rostra-sdk 工作区直接使用。',
-        },
-        release: {
-          label: 'install.sh（预览）',
-          commandLabel: '预览 POSIX 安装脚本解析的目标与 URL',
-          secondaryLabel: 'rostra@0.1.0 正式发布后的安装命令',
-          note: '预编译发布包尚未上线。install.sh 在解包前强制校验 SHA-256 并检查 tar 条目类型。',
         },
       },
     },

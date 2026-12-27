@@ -1,0 +1,24 @@
+{
+  "name": "rostra",
+  "version": "0.1.0",
+  "license": "MIT",
+  "homepage": "https://rostra.judexlabs.com",
+  "repository": "https://github.com/judexlabs/rostra",
+  "interface": {
+    "displayName": "Rostra"
+  },
+  "plugins": [
+    {
+      "name": "rostra",
+      "version": "0.1.0",
+      "source": {
+        "source": "local",
+        "path": "./plugins/rostra"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

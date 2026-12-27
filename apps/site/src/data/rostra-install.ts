@@ -1,4 +1,4 @@
-export type InstallTabId = 'source' | 'mcp' | 'sdk' | 'release';
+export type InstallTabId = 'release' | 'cargo' | 'sdk' | 'mcp';
 
 export interface RostraInstallTab {
   readonly id: InstallTabId;
@@ -8,18 +8,38 @@ export interface RostraInstallTab {
 
 export const ROSTRA_INSTALL_TABS: readonly RostraInstallTab[] = [
   {
-    id: 'source',
-    command: [
-      'git clone https://github.com/judexlabs/rostra.git',
-      'cd rostra',
-      'cargo install --path crates/rostra-cli',
-      'rostra --version',
-    ].join('\n'),
+    id: 'release',
+    command:
+      'curl -fsSL https://github.com/judexlabs/rostra/releases/latest/download/install.sh | sh',
     secondaryCommand: [
       'rostra init --template hybrid --profile cinematic-16x9 --out ./demo',
       'rostra check ./demo/rostra.scene.json',
       'rostra inspect ./demo/rostra.scene.json --frames 0 --views 4view --out-dir ./demo/inspect',
       'rostra render ./demo/rostra.scene.json --out ./demo/out.mp4 --control-pack ./demo/cp',
+    ].join('\n'),
+  },
+  {
+    id: 'cargo',
+    command: 'cargo install rostra-cli',
+    secondaryCommand: [
+      'git clone https://github.com/judexlabs/rostra.git',
+      'cd rostra',
+      'cargo install --path crates/rostra-cli',
+      'rostra --version',
+    ].join('\n'),
+  },
+  {
+    id: 'sdk',
+    command: 'pnpm add @judexlabs/rostra',
+    secondaryCommand: [
+      "import { createScene, parametric3d, serializeScene, shot } from '@judexlabs/rostra';",
+      '',
+      "const pedestal = parametric3d('pedestal').box([0.5, 0.6, 0.5]).chamfer(0.02);",
+      "const scene = createScene('demo')",
+      "  .profile('product-showcase')",
+      '  .asset(pedestal)',
+      "  .shot(shot('s1').durationFrames(12).stage({ entityId: 'pedestal', assetId: 'pedestal', position: [0, 0.3, 0] }));",
+      'console.log(serializeScene(scene));',
     ].join('\n'),
   },
   {
@@ -37,31 +57,6 @@ export const ROSTRA_INSTALL_TABS: readonly RostraInstallTab[] = [
       null,
       2,
     ),
-  },
-  {
-    id: 'sdk',
-    command: [
-      'pnpm install --frozen-lockfile',
-      'cargo build --bin rostra',
-      'pnpm sdk:check',
-      'pnpm sdk:test',
-    ].join('\n'),
-    secondaryCommand: [
-      "import { createScene, parametric3d, serializeScene, shot } from '@judexlabs/rostra';",
-      '',
-      "const pedestal = parametric3d('pedestal').box([0.5, 0.6, 0.5]).chamfer(0.02);",
-      "const scene = createScene('demo')",
-      "  .profile('product-showcase')",
-      '  .asset(pedestal)',
-      "  .shot(shot('s1').durationFrames(12).stage({ entityId: 'pedestal', assetId: 'pedestal', position: [0, 0.3, 0] }));",
-      'console.log(serializeScene(scene));',
-    ].join('\n'),
-  },
-  {
-    id: 'release',
-    command: 'ROSTRA_VERSION=0.1.0 ./scripts/install.sh --dry-run',
-    secondaryCommand:
-      'ROSTRA_INSTALL_DIR="$HOME/.local/bin" ROSTRA_VERSION=0.1.0 ./scripts/install.sh',
   },
 ] as const;
 

@@ -5,6 +5,8 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
 keywords.workspace = true
 categories.workspace = true
 description = "Headless wgpu 3D renderer, vello_hybrid/vello_cpu 2D compositor, and Control Pack exporter for Rostra"
@@ -17,8 +19,8 @@ fontdb = "0.23"
 glam.workspace = true
 image = { version = "0.25", default-features = false, features = ["png"] }
 pollster = "0.4"
-rostra-geom = { path = "../rostra-geom" }
-rostra-ir = { path = "../rostra-ir" }
+rostra-geom.workspace = true
+rostra-ir.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

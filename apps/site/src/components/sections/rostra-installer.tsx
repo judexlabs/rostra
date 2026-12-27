@@ -10,7 +10,7 @@ export interface RostraInstallerProps {
   readonly locale: Locale;
 }
 
-const DEFAULT_TAB_ID = ROSTRA_INSTALL_TABS[0]?.id ?? 'source';
+const DEFAULT_TAB_ID = ROSTRA_INSTALL_TABS[0]?.id ?? 'release';
 
 export function RostraInstaller({ locale }: RostraInstallerProps) {
   const common = getCommonDictionary(locale);

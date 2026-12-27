@@ -14,6 +14,8 @@ edition = "2024"
 rust-version = "1.88"
 license = "MIT"
 repository = "https://github.com/judexlabs/rostra"
+homepage = "https://rostra.judexlabs.com"
+readme = "README.md"
 keywords = ["3d", "2d", "rendering", "ai-agent", "continuity-gate"]
 categories = ["graphics", "command-line-utilities", "multimedia::video"]
 
@@ -26,6 +28,10 @@ dbg_macro = "deny"
 let_underscore_must_use = "deny"
 
 [workspace.dependencies]
+rostra-ir = { version = "0.1.0", path = "crates/rostra-ir" }
+rostra-geom = { version = "0.1.0", path = "crates/rostra-geom" }
+rostra-gate = { version = "0.1.0", path = "crates/rostra-gate" }
+rostra-render = { version = "0.1.0", path = "crates/rostra-render" }
 blake3 = "1.8"
 clap = { version = "4", features = ["derive"] }
 glam = "0.34"

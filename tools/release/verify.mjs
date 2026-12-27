@@ -25,10 +25,25 @@ const BINARY_EXTS = new Set([
   '.gz',
 ]);
 
+const INTERNAL_CRATES = ['rostra-ir', 'rostra-geom', 'rostra-gate', 'rostra-render'];
+
+const REQUIRED_SDK_FILES = ['dist', 'LICENSE', 'NOTICE', 'README.md'];
+
+const REQUIRED_SDK_STATIC = [
+  'packages/rostra-sdk/README.md',
+  'packages/rostra-sdk/LICENSE',
+  'packages/rostra-sdk/NOTICE',
+];
+
 const PLUGIN_MANIFESTS = [
   'plugins/rostra/.claude-plugin/plugin.json',
   'plugins/rostra/.codex-plugin/plugin.json',
   'plugins/rostra/.antigravity-plugin/plugin.json',
+];
+
+const MARKETPLACE_MANIFESTS = [
+  '.claude-plugin/marketplace.json',
+  '.agents/plugins/marketplace.json',
 ];
 
 const MCP_CONFIGS = ['plugins/rostra/.mcp.json', 'plugins/rostra/mcp_config.json'];
@@ -158,23 +173,143 @@ function collectFiles(rootDir) {
   return results.sort();
 }
 
+function extractWorkspaceSection(cargoToml, sectionName) {
+  const entries = new Map();
+  let inSection = false;
+  for (const rawLine of cargoToml.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line.startsWith('[')) {
+      inSection = line === `[${sectionName}]`;
+      continue;
+    }
+    if (!inSection || line.length === 0 || line.startsWith('#')) continue;
+    const eqIdx = line.indexOf('=');
+    if (eqIdx === -1) continue;
+    const key = line.slice(0, eqIdx).trim();
+    const val = line.slice(eqIdx + 1).trim();
+    entries.set(key, val);
+  }
+  return entries;
+}
+
+function extractInlineVersion(rawValue) {
+  const match = /\bversion\s*=\s*"([^"]+)"/.exec(rawValue);
+  return match ? (match[1] ?? null) : null;
+}
+
+function checkWorkspaceCrateVersions(cargoToml, version, errors) {
+  const deps = extractWorkspaceSection(cargoToml, 'workspace.dependencies');
+  for (const crateName of INTERNAL_CRATES) {
+    const raw = deps.get(crateName);
+    if (!raw) {
+      errors.push(`missing [workspace.dependencies].${crateName} in Cargo.toml`);
+      continue;
+    }
+    const depVersion = extractInlineVersion(raw);
+    if (depVersion !== version) {
+      errors.push(
+        `version mismatch: [workspace.dependencies].${crateName} has ${depVersion}, expected ${version}`,
+      );
+    }
+  }
+}
+
+function checkMarketplaceManifests(rootDir, version, errors) {
+  const claudePath = '.claude-plugin/marketplace.json';
+  const claude = readJson(rootDir, claudePath, errors);
+  if (claude) {
+    if (claude.name !== 'rostra') {
+      errors.push(`${claudePath} name mismatch: ${claude.name}`);
+    }
+    if (claude.version !== version) {
+      errors.push(`version mismatch: ${claudePath} has ${claude.version}, expected ${version}`);
+    }
+    const plugin = Array.isArray(claude.plugins) ? claude.plugins[0] : null;
+    if (!plugin || plugin.name !== 'rostra' || plugin.source !== './plugins/rostra') {
+      errors.push(`${claudePath} plugins[0] must target name "rostra" at "./plugins/rostra"`);
+    } else if (plugin.version !== version) {
+      errors.push(
+        `version mismatch: ${claudePath} plugins[0] has ${plugin.version}, expected ${version}`,
+      );
+    }
+  }
+
+  const agentsPath = '.agents/plugins/marketplace.json';
+  const agents = readJson(rootDir, agentsPath, errors);
+  if (agents) {
+    if (agents.name !== 'rostra') {
+      errors.push(`${agentsPath} name mismatch: ${agents.name}`);
+    }
+    if (agents.version !== version) {
+      errors.push(`version mismatch: ${agentsPath} has ${agents.version}, expected ${version}`);
+    }
+    const plugin = Array.isArray(agents.plugins) ? agents.plugins[0] : null;
+    if (!plugin || plugin.name !== 'rostra' || plugin.source?.path !== './plugins/rostra') {
+      errors.push(
+        `${agentsPath} plugins[0] must target name "rostra" with source.path "./plugins/rostra"`,
+      );
+    } else if (plugin.version !== version) {
+      errors.push(
+        `version mismatch: ${agentsPath} plugins[0] has ${plugin.version}, expected ${version}`,
+      );
+    }
+  }
+}
+
 function checkVersionsAndPlugins(rootDir, errors) {
   const cargoPath = path.join(rootDir, 'Cargo.toml');
   if (!fs.existsSync(cargoPath)) {
     errors.push('missing Cargo.toml');
     return null;
   }
-  const version = extractWorkspaceVersion(fs.readFileSync(cargoPath, 'utf8'));
+  const cargoToml = fs.readFileSync(cargoPath, 'utf8');
+  const version = extractWorkspaceVersion(cargoToml);
   if (!version || !SEMVER_RE.test(version)) {
     errors.push(`invalid or missing [workspace.package].version in Cargo.toml: ${version}`);
     return null;
   }
 
+  checkWorkspaceCrateVersions(cargoToml, version, errors);
+
   const sdkPkg = readJson(rootDir, 'packages/rostra-sdk/package.json', errors);
-  if (sdkPkg && sdkPkg.version !== version) {
-    errors.push(
-      `version mismatch: packages/rostra-sdk/package.json has ${sdkPkg.version}, expected ${version}`,
-    );
+  if (sdkPkg) {
+    if (sdkPkg.version !== version) {
+      errors.push(
+        `version mismatch: packages/rostra-sdk/package.json has ${sdkPkg.version}, expected ${version}`,
+      );
+    }
+    if (sdkPkg.main !== './dist/index.js') {
+      errors.push(
+        `packages/rostra-sdk/package.json main must be "./dist/index.js" (got ${sdkPkg.main})`,
+      );
+    }
+    if (sdkPkg.types !== './dist/index.d.ts') {
+      errors.push(
+        `packages/rostra-sdk/package.json types must be "./dist/index.d.ts" (got ${sdkPkg.types})`,
+      );
+    }
+    const rootExport = sdkPkg.exports?.['.'];
+    if (rootExport?.import !== './dist/index.js' || rootExport?.types !== './dist/index.d.ts') {
+      errors.push(
+        'packages/rostra-sdk/package.json exports["."] must map import -> "./dist/index.js" and types -> "./dist/index.d.ts"',
+      );
+    }
+    if (sdkPkg.publishConfig?.access !== 'public') {
+      errors.push('packages/rostra-sdk/package.json publishConfig.access must be "public"');
+    }
+    const files = Array.isArray(sdkPkg.files) ? sdkPkg.files : [];
+    for (const requiredFile of REQUIRED_SDK_FILES) {
+      if (!files.includes(requiredFile)) {
+        errors.push(`packages/rostra-sdk/package.json files must include "${requiredFile}"`);
+      }
+    }
+  }
+
+  for (const rel of REQUIRED_SDK_STATIC) {
+    const full = path.join(rootDir, rel);
+    if (!fs.existsSync(full) || fs.statSync(full).size === 0) {
+      errors.push(`missing or empty SDK package file: ${rel}`);
+    }
   }
 
   for (const rel of PLUGIN_MANIFESTS) {
@@ -186,6 +321,10 @@ function checkVersionsAndPlugins(rootDir, errors) {
     if (manifest.version !== version) {
       errors.push(`version mismatch: ${rel} has ${manifest.version}, expected ${version}`);
     }
+  }
+
+  if (MARKETPLACE_MANIFESTS.length > 0) {
+    checkMarketplaceManifests(rootDir, version, errors);
   }
 
   for (const rel of MCP_CONFIGS) {

@@ -1,0 +1,483 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'rostra@*'
+      - '@judexlabs/rostra@*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to verify and publish (e.g. rostra@0.1.0 or @judexlabs/rostra@0.1.0)'
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify-cli:
+    if: startsWith(github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name, 'rostra@')
+    name: Verify Rostra CLI Tag & Rust Workspace
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      package_name: ${{ steps.verify.outputs.package_name }}
+      version: ${{ steps.verify.outputs.version }}
+      is_prerelease: ${{ steps.verify.outputs.is_prerelease }}
+      is_latest_release: ${{ steps.verify.outputs.is_latest_release }}
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: package.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install headless software Vulkan (Lavapipe) and ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libvulkan1 mesa-vulkan-drivers
+
+      - name: Verify release tag, manifests, and changelog
+        id: verify
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: node tools/release/verify-tag.mjs --tag "${TAG}" --github-output "${GITHUB_OUTPUT}"
+
+      - name: Verify specs, hygiene, and installer syntax
+        run: |
+          node scripts/build-specs.mjs --check
+          node tools/release/verify.mjs
+          sh -n scripts/install.sh
+
+      - name: Run Rust fmt, clippy, and test suite
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+
+  publish-crates:
+    needs: verify-cli
+    if: startsWith(github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name, 'rostra@')
+    name: Publish Crates (crates.io OIDC)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check which crates still need publishing on crates.io
+        id: check_published
+        env:
+          VERSION: ${{ needs.verify-cli.outputs.version }}
+        run: |
+          USER_AGENT="judexlabs-rostra-release/${VERSION} (https://github.com/judexlabs/rostra)"
+          PENDING=""
+          for CRATE in rostra-ir rostra-geom rostra-gate rostra-render rostra-cli; do
+            HTTP_CODE="$(curl -sS -o /dev/null -w '%{http_code}' -A "${USER_AGENT}" "https://crates.io/api/v1/crates/${CRATE}/${VERSION}")"
+            if [ "${HTTP_CODE}" = "200" ]; then
+              echo "${CRATE}@${VERSION} is already published on crates.io; skipping."
+            elif [ "${HTTP_CODE}" = "404" ]; then
+              echo "${CRATE}@${VERSION} is pending publish."
+              if [ -z "${PENDING}" ]; then
+                PENDING="${CRATE}"
+              else
+                PENDING="${PENDING} ${CRATE}"
+              fi
+            else
+              echo "Unexpected HTTP status ${HTTP_CODE} querying crates.io for ${CRATE}@${VERSION}." >&2
+              exit 1
+            fi
+          done
+          echo "pending_crates=${PENDING}" >> "${GITHUB_OUTPUT}"
+          if [ -n "${PENDING}" ]; then
+            echo "has_pending=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "has_pending=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Authenticate with crates.io via Trusted Publishing (OIDC)
+        if: steps.check_published.outputs.has_pending == 'true'
+        id: crates_auth
+        uses: rust-lang/crates-io-auth-action@v1
+
+      - name: Publish pending crates in topological order
+        if: steps.check_published.outputs.has_pending == 'true'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates_auth.outputs.token }}
+          VERSION: ${{ needs.verify-cli.outputs.version }}
+          PENDING_CRATES: ${{ steps.check_published.outputs.pending_crates }}
+        run: |
+          USER_AGENT="judexlabs-rostra-release/${VERSION} (https://github.com/judexlabs/rostra)"
+          for CRATE in ${PENDING_CRATES}; do
+            echo "Publishing ${CRATE}@${VERSION}..."
+            cargo publish -p "${CRATE}"
+            if [ "${CRATE}" != "rostra-cli" ]; then
+              echo "Waiting for ${CRATE}@${VERSION} to propagate in crates.io sparse index..."
+              READY=0
+              for ATTEMPT in $(seq 1 36); do
+                if curl -fsSL -A "${USER_AGENT}" "https://index.crates.io/ro/st/${CRATE}" 2>/dev/null | grep -qF "\"vers\":\"${VERSION}\""; then
+                  READY=1
+                  echo "${CRATE}@${VERSION} is live in crates.io sparse index (attempt ${ATTEMPT})."
+                  break
+                fi
+                sleep 5
+              done
+              if [ "${READY}" -ne 1 ]; then
+                echo "Timed out waiting for ${CRATE}@${VERSION} to become visible on crates.io." >&2
+                exit 1
+              fi
+            fi
+          done
+
+  build-binaries:
+    needs: verify-cli
+    if: startsWith(github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name, 'rostra@')
+    name: Build Binary (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            os: macos-15
+            ext: tar.gz
+            bin: rostra
+            native_verify: true
+          - target: x86_64-apple-darwin
+            os: macos-15
+            ext: tar.gz
+            bin: rostra
+            native_verify: false
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            ext: tar.gz
+            bin: rostra
+            native_verify: true
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            ext: tar.gz
+            bin: rostra
+            native_verify: true
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            ext: zip
+            bin: rostra.exe
+            native_verify: true
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ matrix.target }}
+
+      - name: Build release binary
+        run: cargo build --release --locked --bin rostra --target ${{ matrix.target }}
+
+      - name: Package archive (Unix)
+        if: runner.os != 'Windows'
+        env:
+          VERSION: ${{ needs.verify-cli.outputs.version }}
+          TARGET: ${{ matrix.target }}
+          BIN_NAME: ${{ matrix.bin }}
+          NATIVE_VERIFY: ${{ matrix.native_verify }}
+        run: |
+          BIN_PATH="target/${TARGET}/release/${BIN_NAME}"
+          if [ "${NATIVE_VERIFY}" = "true" ]; then
+            OUT="$("${BIN_PATH}" --version)"
+            echo "Verified binary version: ${OUT}"
+            case "${OUT}" in
+              *"${VERSION}"*) ;;
+              *)
+                echo "Binary version mismatch: expected ${VERSION}, got ${OUT}" >&2
+                exit 1
+                ;;
+            esac
+          fi
+          ARCHIVE_DIR="rostra-${VERSION}-${TARGET}"
+          mkdir -p "dist-release/${ARCHIVE_DIR}"
+          cp "${BIN_PATH}" LICENSE LICENSE-DOCS NOTICE README.md "dist-release/${ARCHIVE_DIR}/"
+          chmod +x "dist-release/${ARCHIVE_DIR}/${BIN_NAME}"
+          COPYFILE_DISABLE=1 tar -czf "dist-release/${ARCHIVE_DIR}.tar.gz" -C dist-release "${ARCHIVE_DIR}"
+          rm -rf "dist-release/${ARCHIVE_DIR}"
+
+      - name: Package archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.verify-cli.outputs.version }}
+          TARGET: ${{ matrix.target }}
+          BIN_NAME: ${{ matrix.bin }}
+          NATIVE_VERIFY: ${{ matrix.native_verify }}
+        run: |
+          $binPath = "target/${env:TARGET}/release/${env:BIN_NAME}"
+          if ($env:NATIVE_VERIFY -eq "true") {
+            $out = & $binPath --version
+            Write-Host "Verified binary version: $out"
+            if ($out -notlike "*${env:VERSION}*") {
+              throw "Binary version mismatch: expected ${env:VERSION}, got $out"
+            }
+          }
+          $archiveDir = "rostra-${env:VERSION}-${env:TARGET}"
+          New-Item -ItemType Directory -Force -Path "dist-release/$archiveDir" | Out-Null
+          Copy-Item $binPath, "LICENSE", "LICENSE-DOCS", "NOTICE", "README.md" -Destination "dist-release/$archiveDir"
+          Compress-Archive -Path "dist-release/$archiveDir" -DestinationPath "dist-release/${archiveDir}.zip" -Force
+          Remove-Item -Recurse -Force "dist-release/$archiveDir"
+
+      - name: Upload release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: rostra-binary-${{ matrix.target }}
+          path: dist-release/rostra-${{ needs.verify-cli.outputs.version }}-${{ matrix.target }}.${{ matrix.ext }}
+          if-no-files-found: error
+
+  github-release-cli:
+    needs: [verify-cli, publish-crates, build-binaries]
+    if: startsWith(github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name, 'rostra@')
+    name: GitHub Release (rostra CLI)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Download binary artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rostra-binary-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Copy installer and generate SHA256SUMS.txt
+        run: |
+          cp scripts/install.sh release-assets/install.sh
+          chmod +x release-assets/install.sh
+          (
+            cd release-assets
+            LC_ALL=C ls -1 rostra-*.tar.gz rostra-*.zip | xargs sha256sum > SHA256SUMS.txt
+          )
+          cat release-assets/SHA256SUMS.txt
+
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: node tools/release/verify-tag.mjs --tag "${TAG}" --notes-out /tmp/release-notes.md
+
+      - name: Create or update GitHub Release and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          IS_PRERELEASE: ${{ needs.verify-cli.outputs.is_prerelease }}
+          IS_LATEST_RELEASE: ${{ needs.verify-cli.outputs.is_latest_release }}
+          NOTES_FILE: /tmp/release-notes.md
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            if [ "${IS_PRERELEASE}" = "true" ]; then
+              gh release edit "${TAG}" --title "${TAG}" --notes-file "${NOTES_FILE}" --prerelease=true --latest=false
+            elif [ "${IS_LATEST_RELEASE}" = "true" ]; then
+              gh release edit "${TAG}" --title "${TAG}" --notes-file "${NOTES_FILE}" --prerelease=false --latest=true
+            else
+              gh release edit "${TAG}" --title "${TAG}" --notes-file "${NOTES_FILE}" --prerelease=false --latest=false
+            fi
+          elif [ "${IS_PRERELEASE}" = "true" ]; then
+            gh release create "${TAG}" --title "${TAG}" --notes-file "${NOTES_FILE}" --prerelease --latest=false
+          elif [ "${IS_LATEST_RELEASE}" = "true" ]; then
+            gh release create "${TAG}" --title "${TAG}" --notes-file "${NOTES_FILE}" --latest
+          else
+            gh release create "${TAG}" --title "${TAG}" --notes-file "${NOTES_FILE}" --latest=false
+          fi
+          gh release upload "${TAG}" release-assets/* --clobber
+
+  publish-sdk:
+    if: startsWith(github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name, '@judexlabs/rostra@')
+    name: Publish @judexlabs/rostra (npm OIDC)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      package_name: ${{ steps.verify.outputs.package_name }}
+      version: ${{ steps.verify.outputs.version }}
+      is_prerelease: ${{ steps.verify.outputs.is_prerelease }}
+      dist_tag: ${{ steps.verify.outputs.dist_tag }}
+      is_latest_release: ${{ steps.verify.outputs.is_latest_release }}
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: package.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify release tag, manifest, and changelog
+        id: verify
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: node tools/release/verify-tag.mjs --tag "${TAG}" --github-output "${GITHUB_OUTPUT}"
+
+      - name: Build, check, smoke-pack SDK, and verify examples
+        run: |
+          pnpm sdk:build
+          pnpm sdk:check
+          node tools/release/smoke-pack-sdk.mjs
+          node scripts/build-examples.mjs --check
+
+      - name: Check whether version is already published on npm
+        id: check_published
+        env:
+          PKG_NAME: ${{ steps.verify.outputs.package_name }}
+          VERSION: ${{ steps.verify.outputs.version }}
+        run: |
+          STDERR_FILE="$(mktemp)"
+          trap 'rm -f "${STDERR_FILE}"' EXIT
+          set +e
+          PUBLISHED_VERSION="$(npm view "${PKG_NAME}@${VERSION}" version 2>"${STDERR_FILE}")"
+          STATUS=$?
+          set -e
+          if [ "${STATUS}" -eq 0 ] && [ "${PUBLISHED_VERSION}" = "${VERSION}" ]; then
+            echo "already_published=true" >> "${GITHUB_OUTPUT}"
+            echo "Package ${PKG_NAME}@${VERSION} is already published on npm; skipping publish."
+            exit 0
+          fi
+          if [ "${STATUS}" -eq 0 ]; then
+            echo "Unexpected version output from npm view for ${PKG_NAME}@${VERSION}: ${PUBLISHED_VERSION}" >&2
+            cat "${STDERR_FILE}" >&2
+            exit 1
+          fi
+          if grep -qE 'E404|404 Not Found|No match found for version|is not in this registry' "${STDERR_FILE}"; then
+            echo "already_published=false" >> "${GITHUB_OUTPUT}"
+            echo "Package ${PKG_NAME}@${VERSION} is not yet published on npm."
+            exit 0
+          fi
+          echo "Failed to query npm registry for ${PKG_NAME}@${VERSION}:" >&2
+          cat "${STDERR_FILE}" >&2
+          exit "${STATUS}"
+
+      - name: Publish package with npm Trusted Publishing (OIDC)
+        if: steps.check_published.outputs.already_published == 'false'
+        env:
+          NODE_AUTH_TOKEN: ''
+          PKG_NAME: ${{ steps.verify.outputs.package_name }}
+          DIST_TAG: ${{ steps.verify.outputs.dist_tag }}
+        run: |
+          PACK_DIR="$(mktemp -d)"
+          trap 'rm -rf "${PACK_DIR}"' EXIT
+          pnpm --filter "${PKG_NAME}" pack --pack-destination "${PACK_DIR}"
+          TARBALL="$(find "${PACK_DIR}" -maxdepth 1 -name '*.tgz' -print -quit)"
+          if [ -z "${TARBALL}" ]; then
+            echo "Failed to locate packed tarball for ${PKG_NAME}." >&2
+            exit 1
+          fi
+          npm publish "${TARBALL}" --provenance --access public --tag "${DIST_TAG}"
+
+  github-release-sdk:
+    needs: publish-sdk
+    if: startsWith(github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name, '@judexlabs/rostra@')
+    name: GitHub Release (@judexlabs/rostra)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: node tools/release/verify-tag.mjs --tag "${TAG}" --notes-out /tmp/release-notes.md
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          IS_PRERELEASE: ${{ needs.publish-sdk.outputs.is_prerelease }}
+          NOTES_FILE: /tmp/release-notes.md
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            if [ "${IS_PRERELEASE}" = "true" ]; then
+              gh release edit "${TAG}" --title "${TAG}" --notes-file "${NOTES_FILE}" --prerelease=true --latest=false
+            else
+              gh release edit "${TAG}" --title "${TAG}" --notes-file "${NOTES_FILE}" --prerelease=false --latest=false
+            fi
+          elif [ "${IS_PRERELEASE}" = "true" ]; then
+            gh release create "${TAG}" --title "${TAG}" --notes-file "${NOTES_FILE}" --prerelease --latest=false
+          else
+            gh release create "${TAG}" --title "${TAG}" --notes-file "${NOTES_FILE}" --latest=false
+          fi

@@ -5,6 +5,8 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
 keywords.workspace = true
 categories.workspace = true
 description = "CLI and local stdio MCP server for Rostra"
@@ -17,10 +19,10 @@ path = "src/main.rs"
 clap.workspace = true
 glam.workspace = true
 image.workspace = true
-rostra-gate = { path = "../rostra-gate" }
-rostra-geom = { path = "../rostra-geom" }
-rostra-ir = { path = "../rostra-ir" }
-rostra-render = { path = "../rostra-render" }
+rostra-gate.workspace = true
+rostra-geom.workspace = true
+rostra-ir.workspace = true
+rostra-render.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

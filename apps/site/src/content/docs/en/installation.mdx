@@ -1,20 +1,64 @@
 ---
 title: Installation & Environment
-description: Build Rostra from source with Cargo, configure optional ffmpeg and headless Vulkan software adapters, and preview the POSIX installer.
+description: Install Rostra via prebuilt GitHub Release binaries, Cargo (crates.io), npm, or source, and configure optional ffmpeg and headless Vulkan software adapters.
 ---
-
-<Aside type="caution" title="Source-only pre-release">
-  Rostra <ProductVersion product="rostra" artifact="cli" /> is currently distributed from source only. Prebuilt GitHub Release archives, crates.io crates, and npm packages (`@judexlabs/rostra`) are not yet published.
-</Aside>
 
 ## Prerequisites
 
 | Requirement | Notes |
 | --- | --- |
-| Rust `>= 1.88` (edition 2024) | Required to build and install the `rostra` CLI from `crates/rostra-cli` |
+| Rust `>= 1.88` (edition 2024) | Required only when installing via `cargo install rostra-cli` or building from source |
 | `ffmpeg` (optional) | Required to encode `.mp4`, `.mkv`, `.mov`, or `.webm` video and probe compressed audio (`mp3`, `flac`, `ogg`, `m4a`). Without it, non-strict renders emit lossless PNG frames; `--strict-env` fails with `RST-ENV-001` (exit `2`) |
 | GPU / software Vulkan (optional) | Headless `wgpu` uses a hardware GPU when present and falls back automatically to a CPU software adapter + `vello_cpu`. Pass `--strict-gpu` to reject software adapters (`RST-ENV-002`, exit `2`) |
-| Node.js `>= 24` & `pnpm@12.30.1` | Required only for `scripts/build-specs.mjs`, `tools/release/verify.mjs`, `packages/rostra-sdk`, and `apps/site` |
+| Node.js `>= 24` & `pnpm@12.30.1` | Required for `@judexlabs/rostra`, `scripts/build-specs.mjs`, `tools/release/verify.mjs`, and `apps/site` |
+
+## Prebuilt Binaries (GitHub Releases)
+
+Install the latest tagged `rostra@<version>` archive on macOS or Linux with mandatory SHA-256 verification against `SHA256SUMS.txt` and `tar -tvzf` entry-type validation:
+
+```bash
+curl -fsSL https://github.com/judexlabs/rostra/releases/latest/download/install.sh | sh
+```
+
+Pin a version or dry-run without downloading:
+
+```bash
+ROSTRA_VERSION=0.1.0 ./scripts/install.sh --dry-run
+ROSTRA_VERSION=0.1.0 ./scripts/install.sh
+```
+
+Supported targets: `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, and `x86_64-pc-windows-msvc` (`.zip` on GitHub Releases).
+
+| Environment Variable | Default | Purpose |
+| --- | --- | --- |
+| `ROSTRA_VERSION` | Latest `rostra@*` release tag | Explicit semver version (optional `rostra@` prefix stripped) |
+| `ROSTRA_INSTALL_DIR` | `$HOME/.local/bin` | Absolute destination directory (no `..` segments) |
+| `ROSTRA_RELEASE_BASE_URL` | `https://github.com/judexlabs/rostra/releases/download` | HTTPS release mirror base URL |
+
+## Install via Cargo (crates.io)
+
+```bash
+cargo install rostra-cli
+rostra --version
+```
+
+## TypeScript Builder SDK (`@judexlabs/rostra`)
+
+```bash
+pnpm add @judexlabs/rostra
+# or
+npm install @judexlabs/rostra
+```
+
+To verify the SDK inside a local checkout:
+
+```bash
+pnpm install --frozen-lockfile
+cargo build --bin rostra
+pnpm sdk:build
+pnpm sdk:check
+pnpm sdk:test
+```
 
 ## Build from Source
 
@@ -54,33 +98,6 @@ sudo apt-get install -y --no-install-recommends ffmpeg libvulkan1 mesa-vulkan-dr
 <Aside type="caution" title="No silent fallback & MCP security boundary">
   If an explicit `ffmpeg_path` or `ROSTRA_FFMPEG_PATH` points to a missing or unusable binary, Rostra does **not** fall back silently to `PATH`. In `rostra mcp` mode, workspace `rostra.toml` / `configPath` `ffmpeg_path` overrides are rejected with `RST-SEC-001` so only host `ROSTRA_FFMPEG_PATH` or `PATH` is accepted.
 </Aside>
-
-## Workspace Tools & TypeScript SDK
-
-To run spec checks, release hygiene verification, or the local `@judexlabs/rostra` builder SDK:
-
-```bash
-pnpm install --frozen-lockfile
-cargo build --bin rostra
-pnpm sdk:check
-pnpm sdk:test
-```
-
-## Pre-Release POSIX Installer (`scripts/install.sh`)
-
-Once tagged `rostra@<version>` archives are published on GitHub Releases, `scripts/install.sh` supports `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu`, and `aarch64-unknown-linux-gnu`. It mandatorily verifies SHA-256 digests against `SHA256SUMS.txt` and inspects archive entries with `tar -tvzf` to reject symlinks, hardlinks, special files, and traversal paths before extraction.
-
-Preview the resolved target and URLs today without downloading:
-
-```bash
-ROSTRA_VERSION=0.1.0 ./scripts/install.sh --dry-run
-```
-
-| Environment Variable | Default | Purpose |
-| --- | --- | --- |
-| `ROSTRA_VERSION` | Latest `rostra@*` release tag | Explicit semver version (optional `rostra@` prefix stripped) |
-| `ROSTRA_INSTALL_DIR` | `$HOME/.local/bin` | Absolute destination directory (no `..` segments) |
-| `ROSTRA_RELEASE_BASE_URL` | `https://github.com/judexlabs/rostra/releases/download` | HTTPS release mirror base URL |
 
 ## Strict Environment & Exit Codes
 

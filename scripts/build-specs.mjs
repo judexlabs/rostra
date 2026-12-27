@@ -430,6 +430,7 @@ export async function compileSpecs(repoRoot, options = {}) {
 
   const outputs = [
     { relPath: 'specs/dist/catalog.json', content: catalogJson },
+    { relPath: 'crates/rostra-gate/catalog/catalog.json', content: catalogJson },
     { relPath: 'plugins/rostra/skills/stage-craft/SKILL.md', content: renderSkillMd(rules) },
     ...CATEGORIES.map((cat) => ({
       relPath: `plugins/rostra/skills/stage-craft/references/${cat}.md`,

@@ -3,11 +3,7 @@ title: Rostra Documentation
 description: Deterministic 2D/2.5D/3D video compiler, 18-rule continuity gate, headless wgpu/Vello renderer, and 5-channel Control Pack exporter.
 ---
 
-Rostra compiles declarative Scene IR v1 JSON (`rostra.scene.json`) into frame-accurate 2D, 2.5D, and 3D renders, checks every scene against <UpstreamCount source="rostra" metric="rules" /> deterministic quality gates, caches frames with `BLAKE3`, and exports 5-channel Control Packs alongside optional `ffmpeg`-encoded video. It runs headless from a single Rust CLI binary (`rostra`) or a workspace-sandboxed <UpstreamCount source="rostra" metric="mcpTools" />-tool `stdio` MCP server (`rostra mcp`).
-
-<Aside type="note" title="Pre-release status (source-only)">
-  CLI version <ProductVersion product="rostra" artifact="cli" /> and local TypeScript SDK (`@judexlabs/rostra` <ProductVersion product="rostra" artifact="sdk" />) are currently pre-release builds available from source only. Prebuilt GitHub Release binaries, crates.io packages, and npm packages are not yet published.
-</Aside>
+Rostra compiles declarative Scene IR v1 JSON (`rostra.scene.json`) into frame-accurate 2D, 2.5D, and 3D renders, checks every scene against <UpstreamCount source="rostra" metric="rules" /> deterministic quality gates, caches frames with `BLAKE3`, and exports 5-channel Control Packs alongside optional `ffmpeg`-encoded video. It runs headless from a single Rust CLI binary (`rostra` v<ProductVersion product="rostra" artifact="cli" />) or a workspace-sandboxed <UpstreamCount source="rostra" metric="mcpTools" />-tool `stdio` MCP server (`rostra mcp`), with the `@judexlabs/rostra` v<ProductVersion product="rostra" artifact="sdk" /> TypeScript builder SDK available on npm.
 
 ## Closed-Loop Workflow
 
@@ -39,7 +35,7 @@ Instead of asking coding agents to guess spatial alignment, occlusion, or contin
 
 <CardGrid>
   <Card title="Installation" icon="rocket" href="/docs/installation">
-    Build from source with Cargo, configure headless Linux Vulkan (Lavapipe), and resolve `ffmpeg`.
+    Install via `install.sh`, `cargo install rostra-cli`, or source, and configure headless Linux Vulkan (Lavapipe) and `ffmpeg`.
   </Card>
   <Card title="Quick Start" icon="open-book" href="/docs/quick-start">
     Scaffold a starter hybrid project and run `check`, `inspect`, `fix`, and `render`.

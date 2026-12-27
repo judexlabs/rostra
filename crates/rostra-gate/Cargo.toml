@@ -5,6 +5,8 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
 keywords.workspace = true
 categories.workspace = true
 description = "Deterministic geometry, spatial, framing, and continuity gate for Rostra"
@@ -13,8 +15,8 @@ description = "Deterministic geometry, spatial, framing, and continuity gate for
 glam.workspace = true
 parry2d = "0.27"
 parry3d = "0.27"
-rostra-geom = { path = "../rostra-geom" }
-rostra-ir = { path = "../rostra-ir" }
+rostra-geom.workspace = true
+rostra-ir.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

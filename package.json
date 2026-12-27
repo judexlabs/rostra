@@ -7,6 +7,7 @@
     "examples:check": "node scripts/build-examples.mjs --check",
     "sdk:build": "pnpm --filter @judexlabs/rostra build",
     "sdk:check": "pnpm --filter @judexlabs/rostra check",
+    "sdk:smoke-pack": "node tools/release/smoke-pack-sdk.mjs",
     "sdk:test": "pnpm --filter @judexlabs/rostra test",
     "site:build": "pnpm --filter @judexlabs/rostra-site build",
     "site:check": "vp -C apps/site check --deny-warnings",

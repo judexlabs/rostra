@@ -62,9 +62,14 @@ test('reports drift without writing when check is true', async () => {
     const checkBefore = await compileSpecs(tmp, { check: true });
     assert.equal(checkBefore.ruleCount, 1);
     assert.ok(checkBefore.driftFiles.includes('specs/dist/catalog.json'));
+    assert.ok(checkBefore.driftFiles.includes('crates/rostra-gate/catalog/catalog.json'));
     assert.equal(fs.existsSync(path.join(tmp, 'specs/dist/catalog.json')), false);
+    assert.equal(fs.existsSync(path.join(tmp, 'crates/rostra-gate/catalog/catalog.json')), false);
 
     await compileSpecs(tmp, { check: false });
+    const distCatalog = fs.readFileSync(path.join(tmp, 'specs/dist/catalog.json'));
+    const crateCatalog = fs.readFileSync(path.join(tmp, 'crates/rostra-gate/catalog/catalog.json'));
+    assert.equal(crateCatalog.equals(distCatalog), true);
     const checkAfter = await compileSpecs(tmp, { check: true });
     assert.deepEqual(checkAfter.driftFiles, []);
   } finally {

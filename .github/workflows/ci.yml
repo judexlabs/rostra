@@ -30,13 +30,17 @@ jobs:
       - name: Run release, license, manifest, and hygiene verifier
         run: node tools/release/verify.mjs
       - name: Test release verifier
-        run: node --test tools/release/verify.test.mjs
+        run: |
+          node --test tools/release/verify.test.mjs
+          node --test tools/release/verify-tag.test.mjs
       - name: Check POSIX installer syntax
         run: sh -n scripts/install.sh
-      - name: Install and check TypeScript SDK
+      - name: Install, build, check, and smoke-pack TypeScript SDK
         run: |
           pnpm install --frozen-lockfile
+          pnpm sdk:build
           pnpm sdk:check
+          pnpm sdk:smoke-pack
       - name: Verify showcase examples manifest, drift, and budgets
         run: |
           node scripts/build-examples.mjs --check
@@ -94,6 +98,7 @@ jobs:
         run: |
           cargo build --bin rostra
           pnpm install --frozen-lockfile
+          pnpm sdk:build
           pnpm sdk:test
       - name: Check curated showcase examples with rostra check
         run: |
