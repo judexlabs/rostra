@@ -10,7 +10,6 @@
   <a href="https://rostra.judexlabs.com">Overview</a> &#183;
   <a href="https://rostra.judexlabs.com/showcase">Showcase</a> &#183;
   <a href="https://rostra.judexlabs.com/docs">Docs</a> &#183;
-  <a href="./INSTALL.md">Install</a> &#183;
   <a href="https://rostra.judexlabs.com/docs/rules">Rules</a> &#183;
   <a href="https://github.com/judexlabs/rostra/releases">Releases</a>
 </p>

@@ -4,9 +4,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "jsx": "react-jsx",
-    "jsxImportSource": "react",
-    "types": ["node", "@cloudflare/workers-types"],
+    "types": ["node"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": false,
@@ -22,6 +20,24 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts"],
-  "exclude": ["dist", ".tanstack", ".wrangler", "node_modules"]
+  "include": [
+    ".vitepress/**/*.ts",
+    ".vitepress/**/*.mts",
+    ".vitepress/**/*.vue",
+    "src/config/**/*.ts",
+    "src/data/cargo-version.ts",
+    "src/data/rostra-install.ts",
+    "src/data/showcase.ts",
+    "src/data/site-data.ts",
+    "src/i18n/dictionaries/showcase.ts",
+    "src/i18n/locales.ts",
+    "src/i18n/urls.ts",
+    "src/lib/upstream-markdown.ts",
+    "src/lib/ecosystem/catalog.ts",
+    "src/lib/ecosystem/types.ts",
+    "src/vite-env.d.ts",
+    "test/**/*.ts",
+    "vite.config.ts"
+  ],
+  "exclude": ["dist", ".vitepress/cache", ".vitepress/dist", ".wrangler", "node_modules"]
 }

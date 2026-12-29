@@ -10,8 +10,8 @@
     "sdk:smoke-pack": "node tools/release/smoke-pack-sdk.mjs",
     "sdk:test": "pnpm --filter @judexlabs/rostra test",
     "site:build": "pnpm --filter @judexlabs/rostra-site build",
-    "site:check": "vp -C apps/site check --deny-warnings",
-    "site:dev": "vp -C apps/site dev",
+    "site:check": "vp -C apps/site check --deny-warnings && pnpm --filter @judexlabs/rostra-site exec vue-tsc --noEmit",
+    "site:dev": "pnpm --filter @judexlabs/rostra-site dev",
     "site:preview": "pnpm --filter @judexlabs/rostra-site preview",
     "site:test": "vp -C apps/site test"
   },
