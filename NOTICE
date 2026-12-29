@@ -20,7 +20,7 @@ NOTICE file.
 - Source code, WGSL shaders, schemas, build scripts, site source, and tooling:
   MIT License (`MIT`, see `LICENSE`).
 - Specification documents, generated reference guides, documentation prose
-  under `apps/site/src/content/docs/**`, and public benchmark tasks: Creative
+  under `apps/site/docs/**` and `apps/site/zh-cn/docs/**`, and public benchmark tasks: Creative
   Commons Attribution 4.0 International (`CC BY 4.0`, see `LICENSE-DOCS`).
 
 ## Third-Party Font Assets
