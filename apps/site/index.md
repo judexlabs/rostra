@@ -84,7 +84,7 @@ pnpm add @judexlabs/rostra
 | `pose.jsonl` | Per-frame `BODY_18` keypoints |
 | `camera.jsonl` | Per-frame camera intrinsics and extrinsics |
 
-## Exit &amp; Environment Codes
+## Exit & Environment Codes
 
 | Code | Status | Trigger Condition |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ pnpm add @judexlabs/rostra
 | `RST-ENV-002` | Software GPU rejected | No hardware adapter found under `--strict-gpu`. |
 | `RST-ENV-003` | Strict font failure | Font fallback or missing glyph triggered under `--strict-env`. |
 
-## Documentation &amp; Showcase
+## Documentation & Showcase
 
 <DocsCardGrid>
 <DocsCard title="Interactive Showcase" description="Inspect Control Pack passes, 360° PBR turntables, and Scene IR / TS SDK source." href="/showcase" icon="laptop" />

@@ -302,7 +302,10 @@ describe('built VitePress artifacts, SEO head, sitemap, and headers', () => {
       ['index.html', enHome],
       ['zh-cn/index.html', zhHome],
     ] as const) {
-      const heroAndFeatures = html.slice(html.indexOf('VPHomeHero'), html.indexOf('class="vp-doc'));
+      const vpDocMatch = /class="[^"]*\bvp-doc\b[^"]*"/.exec(html);
+      const vpDocStart = vpDocMatch?.index ?? -1;
+      const heroAndFeatures = html.slice(html.indexOf('VPHomeHero'), vpDocStart);
+      expect(vpDocStart, `${label} missing vp-doc region`).toBeGreaterThan(0);
       expect(heroAndFeatures.length, `${label} missing hero/features region`).toBeGreaterThan(0);
 
       for (const bdiMatch of heroAndFeatures.matchAll(/<bdi\b[^>]*>([\s\S]*?)<\/bdi>/g)) {
@@ -322,7 +325,18 @@ describe('built VitePress artifacts, SEO head, sitemap, and headers', () => {
           /&(?!(?:amp|lt|gt|quot|#\d+|#x[0-9a-f]+);)/i,
         );
       }
+
+      const vpDoc = html.slice(vpDocStart);
+      expect(vpDoc, `${label} -amp- heading id`).not.toMatch(
+        /<h[1-6]\b[^>]*\bid="[^"]*-amp-[^"]*"/i,
+      );
+      expect(vpDoc, `${label} double-escaped aria-label`).not.toMatch(
+        /\baria-label="[^"]*&amp;amp;[^"]*"/i,
+      );
     }
+
+    expect(enHome).toContain('id="exit-environment-codes"');
+    expect(enHome).toContain('id="documentation-showcase"');
   });
 
   it('renders bilingual /showcase and /zh-cn/showcase SSR HTML with selector, stage, channels, and telemetry', () => {
